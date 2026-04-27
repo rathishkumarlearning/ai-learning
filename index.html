@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AI Genius — Mastery Bytes</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#0a0e1a;--card:#111827;--ink:#e5e7eb;--mute:#94a3b8;--ai:#a855f7;--neon:#22d3ee;--ring:#1f2937}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;min-height:100vh}
+.bg-glow{position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(circle at 50% 0%,rgba(168,85,247,.10),transparent 60%)}
+.wrap{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:64px 24px}
+.crumb{color:var(--mute);font-size:14px;margin-bottom:24px}
+.crumb a{color:var(--ai);text-decoration:none}
+.crumb a:hover{text-decoration:underline}
+.hero{text-align:center;margin-bottom:64px}
+.kicker{display:inline-block;color:var(--ai);font-size:13px;font-weight:600;letter-spacing:2px;text-transform:uppercase;margin-bottom:16px}
+.hero h1{font-size:56px;font-weight:800;margin-bottom:16px;background:linear-gradient(135deg,var(--ai),var(--neon));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{color:var(--mute);font-size:20px;max-width:640px;margin:0 auto 24px}
+.stat{display:inline-block;padding:8px 18px;border:1px solid var(--ai);border-radius:999px;color:var(--ai);font-weight:600;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px}
+.card{position:relative;background:var(--card);border:1px solid var(--ring);border-radius:18px;padding:32px;text-decoration:none;color:inherit;transition:all .25s;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--ai);transform:scaleX(0);transform-origin:left;transition:transform .25s}
+.card:hover::before{transform:scaleX(1)}
+.card:hover{transform:translateY(-4px);border-color:var(--ai);box-shadow:0 16px 32px rgba(168,85,247,.15)}
+.pillar-num{font-size:13px;font-weight:700;letter-spacing:1.5px;color:var(--ai);text-transform:uppercase;margin-bottom:8px}
+.card h2{font-size:22px;font-weight:700;margin-bottom:8px}
+.card .pitch{color:var(--mute);font-size:14px;margin-bottom:18px;min-height:60px}
+.card .count{display:inline-block;padding:4px 12px;background:rgba(168,85,247,.12);color:var(--ai);border-radius:8px;font-size:12px;font-weight:600}
+footer{text-align:center;color:var(--mute);font-size:14px;margin-top:64px;padding-top:32px;border-top:1px solid var(--ring)}
+footer a{color:var(--ai);text-decoration:none}
+@media(max-width:600px){.hero h1{font-size:40px}}
+</style>
+</head>
+<body>
+<div class="bg-glow"></div>
+<div class="wrap">
+
+  <div class="crumb"><a href="https://rathishkumarlearning.github.io/learning-bytes/">&larr; Mastery Bytes</a> &nbsp;/&nbsp; AI</div>
+
+  <div class="hero">
+    <span class="kicker">5 pillars &middot; complete</span>
+    <h1>AI Genius</h1>
+    <p>Zero to production AI engineer. LLMs, prompts, RAG, agents, deployment — taught in deep visual bytes.</p>
+    <span class="stat">125 BYTES &middot; SHIPPED</span>
+  </div>
+
+  <div class="grid">
+
+    <a class="card" href="bytes/ai-foundations/01-what-is-ai-ml-dl-genai.html">
+      <div class="pillar-num">Pillar 1</div>
+      <h2>AI Foundations</h2>
+      <p class="pitch">LLMs, tokens, embeddings, RLHF, multimodal, reasoning models, cost economics, evals.</p>
+      <span class="count">25 bytes</span>
+    </a>
+
+    <a class="card" href="bytes/prompt-engineering/01-prompt-anatomy.html">
+      <div class="pillar-num">Pillar 2</div>
+      <h2>Prompt Engineering</h2>
+      <p class="pitch">Few-shot, CoT, ToT, ReAct, JSON mode, structured outputs, injection defense.</p>
+      <span class="count">25 bytes</span>
+    </a>
+
+    <a class="card" href="bytes/ai-tools-apis/01-openai-api-basics.html">
+      <div class="pillar-num">Pillar 3</div>
+      <h2>Tools &amp; APIs</h2>
+      <p class="pitch">OpenAI, Claude, Bedrock, LangChain, LangGraph, Pinecone, pgvector, tracing, failover.</p>
+      <span class="count">25 bytes</span>
+    </a>
+
+    <a class="card" href="bytes/build-ai-apps/01-chatbot-end-to-end.html">
+      <div class="pillar-num">Pillar 4</div>
+      <h2>Build AI Apps</h2>
+      <p class="pitch">RAG end-to-end, agents (ReAct), multi-agent orchestration, memory, voice, evals.</p>
+      <span class="count">25 bytes</span>
+    </a>
+
+    <a class="card" href="bytes/deploy-ai/01-fastapi-for-ai.html">
+      <div class="pillar-num">Pillar 5</div>
+      <h2>Deploy AI</h2>
+      <p class="pitch">FastAPI, Vercel AI SDK, Lambda, SageMaker, observability, security, red-teaming.</p>
+      <span class="count">25 bytes</span>
+    </a>
+
+  </div>
+
+  <footer>
+    Built openly &middot; <a href="https://github.com/rathishkumarlearning/ai-learning">github.com/rathishkumarlearning/ai-learning</a>
+  </footer>
+
+</div>
+</body>
+</html>

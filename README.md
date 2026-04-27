@@ -1,17 +1,16 @@
-# AI Genius
+# AI Genius — 125 Mastery Bytes
 
-Standalone course content — 5 pillars, 125 bytes, v2 standard. Open any `.html` file directly in a browser, no build step required.
+Zero-to-production AI engineering, taught in small, visual, deeply detailed bytes.
+
+**Live:** https://rathishkumarlearning.github.io/ai-learning/
+**Hub:** https://rathishkumarlearning.github.io/learning-bytes/
 
 ## Pillars
 
-| # | Pillar | Dir | Bytes |
-|---|--------|-----|-------|
-| 1 | AI Foundations | `bytes/ai-foundations/` | 25 |
-| 2 | Prompt Engineering | `bytes/prompt-engineering/` | 25 |
-| 3 | AI Tools & APIs | `bytes/ai-tools-apis/` | 25 |
-| 4 | Build AI Apps | `bytes/build-ai-apps/` | 25 |
-| 5 | Deploy AI | `bytes/deploy-ai/` | 25 |
+1. **AI Foundations** (25) — LLMs, tokens, embeddings, RLHF, multimodal, reasoning, cost economics
+2. **Prompt Engineering** (25) — Few-shot, CoT, ToT, ReAct, JSON mode, injection defense, evals
+3. **Tools & APIs** (25) — OpenAI, Claude, Bedrock, LangGraph, Pinecone, tracing, failover
+4. **Build AI Apps** (25) — RAG, agents, multi-agent, memory, voice, evals
+5. **Deploy AI** (25) — FastAPI, Vercel AI SDK, Lambda, SageMaker, observability, security
 
-## v2 Byte Standard
-
-Each byte: ≥4 SVG visuals, hero diagram mandatory, 12-section zero-to-genius flow (Pain → Intuition → Definition → Visual → Code → Under the Hood → Mental Model → Ecosystem → Decision Framework → Pitfalls → Practice → Quiz), reviewer-gated DoD.
+Every byte: hero formula card, memory/flow diagram, before/after code, pitfall cards, interview probes.
