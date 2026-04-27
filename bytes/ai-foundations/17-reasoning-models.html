@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Reasoning Models — AI Genius Byte 17</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#when">When to Use</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 17 · Pillar 1 · AI Foundations</div>
+          <h1>Reasoning <span class="gradient">Models</span></h1>
+          <p>Reasoning models (OpenAI o1/o3, Claude with extended thinking) spend more compute at inference time by generating internal "thinking" tokens before producing the final answer. This test-time compute scaling dramatically improves performance on hard reasoning tasks — at the cost of higher latency and token usage.</p>
+          <div class="formula">thinking tokens + answer tokens = higher reasoning quality</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the difference</a>
+            <a class="btn" href="#when">When they shine</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 270" role="img" aria-label="Hero diagram comparing standard LLM single shot output versus reasoning model with thinking chain before final answer">
+            <rect x="20" y="20" width="320" height="230" rx="18" fill="rgba(139,92,246,0.05)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="180" y="44" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="900">Standard vs Reasoning Model</text>
+
+            <!-- Standard -->
+            <text x="80" y="66" text-anchor="middle" fill="#64748b" font-size="10">Standard LLM</text>
+            <rect x="30" y="74" width="100" height="28" rx="8" fill="rgba(34,211,238,0.15)" stroke="#22d3ee"/>
+            <text x="80" y="92" text-anchor="middle" fill="#67e8f9" font-size="10">Prompt</text>
+            <line x1="80" y1="104" x2="80" y2="122" stroke="#22d3ee" stroke-width="2"/>
+            <rect x="30" y="124" width="100" height="28" rx="8" fill="rgba(16,185,129,0.15)" stroke="#10b981"/>
+            <text x="80" y="142" text-anchor="middle" fill="#6ee7b7" font-size="10">Answer directly</text>
+            <text x="80" y="170" text-anchor="middle" fill="#64748b" font-size="9">Fast · May be wrong</text>
+
+            <!-- Reasoning model -->
+            <text x="260" y="66" text-anchor="middle" fill="#64748b" font-size="10">Reasoning Model</text>
+            <rect x="210" y="74" width="100" height="28" rx="8" fill="rgba(34,211,238,0.15)" stroke="#22d3ee"/>
+            <text x="260" y="92" text-anchor="middle" fill="#67e8f9" font-size="10">Prompt</text>
+            <line x1="260" y1="104" x2="260" y2="122" stroke="#8b5cf6" stroke-width="2"/>
+            <rect x="210" y="124" width="100" height="36" rx="8" fill="rgba(139,92,246,0.2)" stroke="#8b5cf6"/>
+            <text x="260" y="139" text-anchor="middle" fill="#c4b5fd" font-size="9" font-weight="700">Internal thinking</text>
+            <text x="260" y="152" text-anchor="middle" fill="#64748b" font-size="8">(hidden chain-of-thought)</text>
+            <line x1="260" y1="162" x2="260" y2="180" stroke="#8b5cf6" stroke-width="2"/>
+            <rect x="210" y="182" width="100" height="28" rx="8" fill="rgba(16,185,129,0.15)" stroke="#10b981"/>
+            <text x="260" y="200" text-anchor="middle" fill="#6ee7b7" font-size="10">Final answer</text>
+            <text x="260" y="226" text-anchor="middle" fill="#64748b" font-size="9">Slower · More accurate</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">When standard LLMs fail at reasoning</div>
+          <p>Standard LLMs are good at pattern matching but struggle with multi-step deduction, complex math, competitive programming, and tasks requiring systematic exploration of possibilities. They often produce confident but wrong answers to hard logic problems, because they generate the "most plausible sounding" answer rather than working through the reasoning step by step.</p>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Task type</th><th>Standard LLM failure mode</th><th>Reasoning model advantage</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Complex math proofs</td><td>Skips steps; pattern-matches similar proofs</td><td>Works through each step; verifies intermediate results</td></tr>
+            <tr><td>Multi-constraint planning</td><td>Misses edge cases; optimizes locally</td><td>Explores constraint space systematically</td></tr>
+            <tr><td>Competitive programming</td><td>Generates plausible-looking but wrong code</td><td>Reasons about correctness, edge cases, complexity</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">The core idea</div>
+          <p>Standard LLMs spend a fixed amount of compute per answer — one forward pass. Reasoning models spend variable compute: they generate many "thinking" tokens (internal monologue) before producing the final answer. More thinking tokens = more compute = better reasoning on hard problems. This is called test-time compute scaling.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-blue">Standard LLM</div>
+            <p>Fixed inference compute. Fast. Good for most tasks. Struggles with multi-step reasoning requiring systematic exploration.</p>
+            <div class="chips">
+              <span class="chip">fast</span>
+              <span class="chip">fixed compute</span>
+              <span class="chip">pattern matching</span>
+            </div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Reasoning model (o1/o3)</div>
+            <p>Variable inference compute. Thinks before answering. Far better on hard reasoning tasks. Higher cost, higher latency, overkill for simple tasks.</p>
+            <div class="chips">
+              <span class="chip">thinking tokens</span>
+              <span class="chip">variable compute</span>
+              <span class="chip">hard reasoning</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>The Formal Definition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p><strong>Test-time compute scaling</strong>: Allocating more compute during inference (generation) rather than only during training. Enables better performance on hard tasks without changing model weights.</p>
+        <p><strong>Chain-of-thought (CoT) in weights</strong>: Reasoning models are trained to generate step-by-step thinking internally. The "thinking" is not shown to users by default in o1 (it's hidden), but Claude's extended thinking can expose it.</p>
+        <table>
+          <thead>
+            <tr><th>Model</th><th>Approach</th><th>Thinking visibility</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>OpenAI o1</td><td>Internal CoT trained into model</td><td>Hidden from users</td></tr>
+            <tr><td>OpenAI o3</td><td>Extended o1 with more test-time compute</td><td>Hidden</td></tr>
+            <tr><td>Claude (extended thinking)</td><td>Explicit thinking budget parameter</td><td>Visible thinking tokens exposed</td></tr>
+            <tr><td>DeepSeek R1</td><td>Open-source reasoning model, RL-trained</td><td>Visible &lt;think&gt; blocks</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>The Visual</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 280" role="img" aria-label="Test time compute scaling chart showing reasoning model performance on hard math and coding problems improving with more thinking tokens">
+            <text x="380" y="28" text-anchor="middle" fill="#c4b5fd" font-size="14" font-weight="900">Test-Time Compute Scaling: More Thinking → Better Results</text>
+
+            <line x1="80" y1="240" x2="700" y2="240" stroke="rgba(255,255,255,0.1)" stroke-width="1.5"/>
+            <line x1="80" y1="60" x2="80" y2="240" stroke="rgba(255,255,255,0.1)" stroke-width="1.5"/>
+            <text x="390" y="262" text-anchor="middle" fill="#64748b" font-size="11">Thinking budget (tokens) →</text>
+            <text x="30" y="150" fill="#64748b" font-size="11" transform="rotate(-90 30 150)">Accuracy on hard tasks →</text>
+
+            <!-- Standard LLM flat line -->
+            <line x1="80" y1="180" x2="700" y2="180" stroke="#22d3ee" stroke-width="2" stroke-dasharray="6,4"/>
+            <text x="600" y="170" fill="#67e8f9" font-size="10">Standard LLM (fixed)</text>
+
+            <!-- Reasoning model improvement curve -->
+            <polyline points="80,175 150,165 250,148 380,122 500,98 620,78 700,68" fill="none" stroke="#8b5cf6" stroke-width="2.5"/>
+            <text x="620" y="64" fill="#c4b5fd" font-size="10">Reasoning model</text>
+
+            <!-- Annotations -->
+            <rect x="100" y="195" width="100" height="32" rx="8" fill="rgba(34,211,238,0.1)" stroke="#22d3ee"/>
+            <text x="150" y="213" text-anchor="middle" fill="#67e8f9" font-size="10">No thinking</text>
+            <text x="150" y="225" text-anchor="middle" fill="#64748b" font-size="9">Same as standard</text>
+
+            <rect x="560" y="80" width="100" height="32" rx="8" fill="rgba(139,92,246,0.15)" stroke="#8b5cf6"/>
+            <text x="610" y="98" text-anchor="middle" fill="#c4b5fd" font-size="10">Max thinking</text>
+            <text x="610" y="110" text-anchor="middle" fill="#64748b" font-size="9">Much better!</text>
+
+            <!-- Cost warning -->
+            <rect x="200" y="200" width="360" height="30" rx="8" fill="rgba(245,158,11,0.08)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="380" y="220" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">Tradeoff: more thinking = more tokens = higher latency + cost</text>
+          </svg>
+          <p style="font-size:12px; color:var(--soft); margin-top:8px; text-align:center;">Reasoning models improve accuracy on hard tasks by scaling inference compute. Simple tasks don't benefit; complex reasoning benefits dramatically.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="when">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>When Reasoning Models Shine</h2>
+        </div>
+      </div>
+      <div class="card">
+        <table>
+          <thead>
+            <tr><th>Task</th><th>Use reasoning model?</th><th>Why</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Competitive math (AMC, AIME)</td><td>Yes</td><td>Multi-step proof verification needed</td></tr>
+            <tr><td>Complex code debugging</td><td>Yes</td><td>Systematic hypothesis testing required</td></tr>
+            <tr><td>Multi-constraint planning</td><td>Yes</td><td>Trade-off exploration benefits from thinking</td></tr>
+            <tr><td>Simple Q&amp;A / summarization</td><td>No — overkill</td><td>Standard LLM faster, cheaper, equally good</td></tr>
+            <tr><td>Creative writing</td><td>No</td><td>Reasoning adds latency with no quality gain for creativity</td></tr>
+            <tr><td>Real-time chat</td><td>No</td><td>Thinking latency (5–30 sec) is unacceptable for chat UX</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Under the Hood</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">How o1-style reasoning is trained</div>
+          <p>Reasoning models like o1 are trained with reinforcement learning that rewards correct answers on hard problems. The model learns that generating more "thinking" steps (like exploring multiple approaches, verifying intermediate results, backtracking on wrong paths) leads to more correct final answers. The thinking is not hand-coded CoT prompting — it is behavior learned from RL training on hard problems.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 150" role="img" aria-label="Reasoning model training loop showing RL reward for correct answers on hard math and coding problems leading to learned thinking behavior">
+            <text x="380" y="22" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="900">RL Training for Reasoning: Reward Correct Answers on Hard Problems</text>
+
+            <rect x="30" y="44" width="130" height="60" rx="12" fill="rgba(59,130,246,0.08)" stroke="#3b82f6"/>
+            <text x="95" y="74" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="700">Hard problem</text>
+            <text x="95" y="90" text-anchor="middle" fill="#64748b" font-size="9">math / code / logic</text>
+
+            <line x1="162" y1="74" x2="192" y2="74" stroke="#8b5cf6" stroke-width="2"/>
+
+            <rect x="194" y="44" width="200" height="60" rx="12" fill="rgba(139,92,246,0.1)" stroke="#8b5cf6"/>
+            <text x="294" y="74" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="700">Model generates thinking</text>
+            <text x="294" y="90" text-anchor="middle" fill="#64748b" font-size="9">tries, verifies, backtracks</text>
+
+            <line x1="396" y1="74" x2="426" y2="74" stroke="#8b5cf6" stroke-width="2"/>
+
+            <rect x="428" y="44" width="130" height="60" rx="12" fill="rgba(16,185,129,0.08)" stroke="#10b981"/>
+            <text x="493" y="74" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="700">Final answer</text>
+            <text x="493" y="90" text-anchor="middle" fill="#64748b" font-size="9">correct or not</text>
+
+            <line x1="560" y1="74" x2="590" y2="74" stroke="#10b981" stroke-width="2"/>
+
+            <rect x="592" y="44" width="140" height="60" rx="12" fill="rgba(245,158,11,0.08)" stroke="#f59e0b"/>
+            <text x="662" y="74" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">RL reward</text>
+            <text x="662" y="90" text-anchor="middle" fill="#64748b" font-size="9">correct=+1, wrong=-1</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Mental Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>The scratchpad before the final answer</h3>
+        <p>A reasoning model is like a student who writes out all their work before writing the answer. The scratchpad might contain false starts, crossed-out attempts, and self-corrections. The final answer is much better because of that process. Standard LLMs go straight to the answer — faster, but prone to more errors on hard problems.</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>Reasoning models = test-time compute scaling via thinking tokens. Better on hard multi-step tasks (math, code, planning). Overkill for simple tasks. Higher latency (5–30s thinking) and cost (more tokens). Use them surgically — not for every call.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>Cost vs Performance</h2>
+        </div>
+      </div>
+      <div class="card">
+        <table>
+          <thead>
+            <tr><th>Model</th><th>Cost (input/output)</th><th>Thinking latency</th><th>Best for</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>GPT-4o</td><td>$2.50 / $10.00 per 1M</td><td>None (~1–3s)</td><td>General tasks, fast responses</td></tr>
+            <tr><td>o1-mini</td><td>$3.00 / $12.00 per 1M</td><td>5–15s thinking</td><td>Coding, math, structured tasks</td></tr>
+            <tr><td>o1</td><td>$15 / $60 per 1M</td><td>15–60s thinking</td><td>Hard reasoning, research-grade</td></tr>
+            <tr><td>o3 (high)</td><td>$10 / $40 per 1M</td><td>30–120s thinking</td><td>Frontier reasoning benchmarks</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Decision Framework</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Use reasoning models when</div>
+            <ul>
+              <li>Multi-step mathematical or logical deduction required.</li>
+              <li>Competitive programming / algorithm optimization.</li>
+              <li>Complex planning with many constraints and dependencies.</li>
+              <li>Scientific reasoning or research where systematic exploration matters.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Use standard models when</div>
+            <ul>
+              <li>Task is conversational, creative, or summarization.</li>
+              <li>Latency &lt; 3 seconds is required (reasoning models take 5–120s).</li>
+              <li>Calling the model thousands of times at scale (cost multiplies).</li>
+              <li>The task is straightforward fact retrieval or formatting.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1</div>
+          <p>Using o1/o3 for all tasks "because it's smarter." Reasoning models are significantly more expensive and slower. For summarization, Q&A, or chat, a standard model gives equal or better user experience at a fraction of the cost.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2</div>
+          <p>Expecting reasoning models to be immune to hallucination. Longer thinking reduces reasoning errors but doesn't eliminate factual hallucinations. For factual tasks, still use RAG and citations.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3</div>
+          <p>Providing chain-of-thought instructions to reasoning models. o1/o3 are trained to handle their own thinking internally — adding "think step by step" prompts wastes tokens without improving (and may degrade) output quality.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Model selection drill</div>
+          <p>Decide: standard LLM (GPT-4o/Claude) or reasoning model (o1/o3) for each task?</p>
+          <ul>
+            <li>Write a product description for a new sneaker</li>
+            <li>Prove that the sum of angles in a triangle is 180 degrees using Euclidean geometry axioms</li>
+            <li>Debug a complex recursive algorithm that produces wrong output on edge cases</li>
+            <li>Summarize a 50-page market research report</li>
+          </ul>
+        </div>
+        <details>
+          <summary>Suggested answers</summary>
+          <ul>
+            <li>Product description: Standard LLM — creative writing, no multi-step reasoning needed</li>
+            <li>Geometry proof: Reasoning model — formal multi-step mathematical deduction, needs systematic step-by-step verification</li>
+            <li>Algorithm debugging: Reasoning model (o1-mini) — systematic hypothesis testing about edge cases and control flow</li>
+            <li>Report summarization: Standard LLM — extractive/abstractive summarization is pattern matching, not hard reasoning</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>What is test-time compute scaling?</strong>
+              <p>Allocating more compute at inference time (generation) rather than training time. Reasoning models generate thinking tokens before answering, trading higher latency and cost for better performance on hard multi-step problems.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>Why do reasoning models outperform standard LLMs on hard math?</strong>
+              <p>They are trained (via RL on hard problems) to generate internal chain-of-thought reasoning — exploring multiple approaches, verifying intermediate steps, and backtracking on errors — before producing the final answer. Standard LLMs go directly to the most plausible-sounding answer.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>When is it wrong to use a reasoning model?</strong>
+              <p>For conversational chat, creative writing, summarization, or any task where latency &lt; 3 seconds is required. Reasoning models take 5–120 seconds to think, cost significantly more per call, and provide no quality benefit on tasks that don't require multi-step deduction.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaway</div>
+          <p>Reasoning models scale inference compute via thinking tokens to dramatically improve hard multi-step reasoning. Use them for math, complex code, and constraint planning. Skip them for chat, creative tasks, and summarization. They cost 3–10× more and add 5–120 seconds latency — use surgically.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="16-multimodal-ai.html">
+        <span>←</span>
+        <div>
+          <div class="dir">Previous</div>
+          <div class="title">Multimodal AI</div>
+        </div>
+      </a>
+      <a class="next" href="18-agents-vs-chat.html">
+        <div>
+          <div class="dir">Next</div>
+          <div class="title">Agents vs Chat</div>
+        </div>
+        <span>→</span>
+      </a>
+    </nav>
+
+    <footer class="footer">
+      AI Genius · Pillar 1 / Byte 17 · AI Foundations
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Scaling AI Services — AI Genius Byte 18</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#code">Code</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 18 · Pillar 5 · Deploy AI</div>
+          <h1>Scaling <span class="gradient">AI Services</span></h1>
+          <p>AI services must be stateless to scale horizontally. Keep conversation state in Redis or DynamoDB — never in memory. Decouple slow AI calls with a request queue (SQS or Redis Streams) and a worker pool. Auto-scale the workers on queue depth, not CPU, because LLM calls are I/O-bound, not compute-bound.</p>
+          <div class="formula">request queue → worker pool → scale on queue depth</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the architecture</a>
+            <a class="btn" href="#code">View the code</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Queue-based AI scaling: API gateway enqueues requests, worker pool dequeues and calls LLM, results stored in Redis">
+            <defs>
+              <linearGradient id="heroGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="rgba(34,211,238,0.18)"/>
+                <stop offset="100%" stop-color="rgba(139,92,246,0.10)"/>
+              </linearGradient>
+              <marker id="heroArrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L8,3 z" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <rect x="10" y="10" width="360" height="280" rx="16" fill="url(#heroGrad)" stroke="#22d3ee" stroke-width="1.5"/>
+            <!-- clients -->
+            <rect x="20" y="40" width="60" height="28" rx="6" fill="#1e293b" stroke="#22d3ee" stroke-width="1"/>
+            <text x="50" y="59" text-anchor="middle" fill="#a5f3fc" font-size="9">clients</text>
+            <!-- gateway -->
+            <rect x="100" y="40" width="80" height="28" rx="6" fill="#1e1b4b" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="140" y="59" text-anchor="middle" fill="#c4b5fd" font-size="9" font-weight="700">API Gateway</text>
+            <line x1="80" y1="54" x2="100" y2="54" stroke="#22d3ee" stroke-width="1" marker-end="url(#heroArrow)"/>
+            <!-- queue -->
+            <rect x="200" y="40" width="80" height="28" rx="6" fill="#1c1917" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="240" y="59" text-anchor="middle" fill="#fde68a" font-size="9" font-weight="700">SQS Queue</text>
+            <line x1="180" y1="54" x2="200" y2="54" stroke="#8b5cf6" stroke-width="1" marker-end="url(#heroArrow)"/>
+            <!-- depth label -->
+            <text x="240" y="82" text-anchor="middle" fill="#f59e0b" font-size="8">depth: 42 msgs</text>
+            <!-- workers -->
+            <rect x="120" y="130" width="60" height="24" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1"/>
+            <text x="150" y="147" text-anchor="middle" fill="#6ee7b7" font-size="9">worker 1</text>
+            <rect x="190" y="130" width="60" height="24" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1"/>
+            <text x="220" y="147" text-anchor="middle" fill="#6ee7b7" font-size="9">worker 2</text>
+            <rect x="260" y="130" width="60" height="24" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1"/>
+            <text x="290" y="147" text-anchor="middle" fill="#6ee7b7" font-size="9">worker 3</text>
+            <!-- arrows from queue to workers -->
+            <line x1="240" y1="68" x2="240" y2="118" stroke="#f59e0b" stroke-width="1" stroke-dasharray="3,2"/>
+            <line x1="240" y1="118" x2="155" y2="130" stroke="#f59e0b" stroke-width="1" marker-end="url(#heroArrow)"/>
+            <line x1="240" y1="118" x2="222" y2="130" stroke="#f59e0b" stroke-width="1" marker-end="url(#heroArrow)"/>
+            <line x1="240" y1="118" x2="280" y2="130" stroke="#f59e0b" stroke-width="1" marker-end="url(#heroArrow)"/>
+            <!-- LLM -->
+            <rect x="155" y="185" width="90" height="28" rx="6" fill="#0c4a6e" stroke="#22d3ee" stroke-width="1.5"/>
+            <text x="200" y="203" text-anchor="middle" fill="#7dd3fc" font-size="9" font-weight="700">LLM API</text>
+            <line x1="150" y1="154" x2="180" y2="185" stroke="#10b981" stroke-width="1" marker-end="url(#heroArrow)"/>
+            <line x1="220" y1="154" x2="205" y2="185" stroke="#10b981" stroke-width="1" marker-end="url(#heroArrow)"/>
+            <line x1="290" y1="154" x2="240" y2="185" stroke="#10b981" stroke-width="1" marker-end="url(#heroArrow)"/>
+            <!-- Redis result store -->
+            <rect x="130" y="240" width="140" height="28" rx="6" fill="#172554" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="200" y="259" text-anchor="middle" fill="#93c5fd" font-size="9" font-weight="700">Redis (results)</text>
+            <line x1="200" y1="213" x2="200" y2="240" stroke="#22d3ee" stroke-width="1" marker-end="url(#heroArrow)"/>
+            <!-- auto-scale label -->
+            <rect x="295" y="100" width="70" height="24" rx="6" fill="#450a0a" stroke="#f43f5e" stroke-width="1"/>
+            <text x="330" y="116" text-anchor="middle" fill="#fca5a5" font-size="8" font-weight="700">auto-scale ↑↓</text>
+            <text x="330" y="136" text-anchor="middle" fill="#64748b" font-size="8">on queue depth</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. Pain -->
+    <section class="section" id="pain">
+      <h2>The Problem</h2>
+      <div class="pain">
+        <p>Your AI service has one instance and a 30-second LLM timeout. At peak, 200 users request summarisation simultaneously. The instance queues requests in memory, runs out of threads, starts timing out, and crashes. Users see 502s. Restarting clears the in-flight queue — all work is lost.</p>
+      </div>
+    </section>
+
+    <!-- 2. Intuition -->
+    <section class="section" id="intuition">
+      <h2>The Intuition</h2>
+      <div class="insight">
+        <p>LLM calls are slow (1–30 seconds) and mostly waiting — they're I/O-bound, not CPU-bound. The scaling bottleneck is never your FastAPI process; it's the LLM API's rate limits and latency. A queue absorbs traffic bursts, workers drain at the rate the LLM allows, and auto-scaling adds more workers as the queue grows.</p>
+      </div>
+    </section>
+
+    <!-- 3. Formal Definition -->
+    <section class="section" id="definition">
+      <h2>The Stateless AI Microservice Pattern</h2>
+      <p>A scalable AI service has three rules:</p>
+      <div class="card">
+        <ol>
+          <li><strong>Stateless workers</strong> — no in-memory state between requests. Session data lives in Redis or DynamoDB.</li>
+          <li><strong>Queue-based decoupling</strong> — the API enqueues jobs instantly (202 Accepted). Workers dequeue and process asynchronously.</li>
+          <li><strong>Depth-based auto-scaling</strong> — scale workers on SQS <code>ApproximateNumberOfMessages</code>, not CPU utilisation. CPU will be &lt;10% even under load because the worker is blocking on network I/O.</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 4. Visual -->
+    <section class="section" id="visual">
+      <h2>Architecture: Queue-Backed Worker Pool</h2>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 320" style="width:100%;max-width:700px;display:block;margin:0 auto" role="img" aria-label="Complete scaling architecture with SQS queue, ECS worker pool, auto-scaling policy, and Redis result store">
+        <defs>
+          <marker id="flowArrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#8b5cf6"/>
+          </marker>
+        </defs>
+        <rect x="0" y="0" width="700" height="320" rx="16" fill="#0f172a"/>
+
+        <!-- Client -->
+        <rect x="15" y="130" width="80" height="50" rx="8" fill="#1e293b" stroke="#64748b" stroke-width="1"/>
+        <text x="55" y="153" text-anchor="middle" fill="#94a3b8" font-size="10">Client</text>
+        <text x="55" y="167" text-anchor="middle" fill="#64748b" font-size="8">POST /summarise</text>
+        <line x1="95" y1="155" x2="123" y2="155" stroke="#64748b" stroke-width="1.5" marker-end="url(#flowArrow)"/>
+
+        <!-- FastAPI -->
+        <rect x="123" y="120" width="100" height="70" rx="8" fill="#1e1b4b" stroke="#8b5cf6" stroke-width="1.5"/>
+        <text x="173" y="143" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="700">FastAPI</text>
+        <text x="173" y="158" text-anchor="middle" fill="#64748b" font-size="8">202 Accepted</text>
+        <text x="173" y="172" text-anchor="middle" fill="#64748b" font-size="8">job_id returned</text>
+        <text x="173" y="184" text-anchor="middle" fill="#64748b" font-size="8">enqueues to SQS</text>
+        <line x1="223" y1="155" x2="251" y2="155" stroke="#8b5cf6" stroke-width="1.5" marker-end="url(#flowArrow)"/>
+
+        <!-- SQS -->
+        <rect x="251" y="120" width="100" height="70" rx="8" fill="#1c1917" stroke="#f59e0b" stroke-width="1.5"/>
+        <text x="301" y="143" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="700">SQS Queue</text>
+        <text x="301" y="158" text-anchor="middle" fill="#64748b" font-size="8">job messages</text>
+        <text x="301" y="172" text-anchor="middle" fill="#f59e0b" font-size="9">depth = 42</text>
+        <line x1="351" y1="155" x2="379" y2="155" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#flowArrow)"/>
+
+        <!-- ECS Workers -->
+        <rect x="379" y="100" width="120" height="110" rx="8" fill="#042f2e" stroke="#10b981" stroke-width="1.5"/>
+        <text x="439" y="120" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="700">ECS Workers</text>
+        <rect x="389" y="128" width="45" height="18" rx="4" fill="#064e3b" stroke="#10b981" stroke-width="1"/>
+        <text x="411" y="141" text-anchor="middle" fill="#6ee7b7" font-size="8">worker 1</text>
+        <rect x="444" y="128" width="45" height="18" rx="4" fill="#064e3b" stroke="#10b981" stroke-width="1"/>
+        <text x="466" y="141" text-anchor="middle" fill="#6ee7b7" font-size="8">worker 2</text>
+        <rect x="389" y="154" width="45" height="18" rx="4" fill="#064e3b" stroke="#10b981" stroke-width="1"/>
+        <text x="411" y="167" text-anchor="middle" fill="#6ee7b7" font-size="8">worker 3</text>
+        <rect x="444" y="154" width="45" height="18" rx="4" fill="#1e293b" stroke="#334155" stroke-width="1" stroke-dasharray="3,2"/>
+        <text x="466" y="167" text-anchor="middle" fill="#475569" font-size="8">worker 4+</text>
+        <text x="439" y="200" text-anchor="middle" fill="#64748b" font-size="8">scale on queue depth</text>
+
+        <line x1="499" y1="155" x2="527" y2="155" stroke="#10b981" stroke-width="1.5" marker-end="url(#flowArrow)"/>
+
+        <!-- LLM API -->
+        <rect x="527" y="130" width="80" height="50" rx="8" fill="#0c4a6e" stroke="#22d3ee" stroke-width="1.5"/>
+        <text x="567" y="152" text-anchor="middle" fill="#7dd3fc" font-size="10" font-weight="700">LLM API</text>
+        <text x="567" y="167" text-anchor="middle" fill="#64748b" font-size="8">Claude/GPT</text>
+
+        <!-- result back via Redis -->
+        <line x1="527" y1="165" x2="439" y2="240" stroke="#22d3ee" stroke-width="1" stroke-dasharray="3,2"/>
+        <rect x="340" y="245" width="200" height="40" rx="8" fill="#172554" stroke="#3b82f6" stroke-width="1.5"/>
+        <text x="440" y="263" text-anchor="middle" fill="#93c5fd" font-size="10" font-weight="700">Redis — result store</text>
+        <text x="440" y="278" text-anchor="middle" fill="#64748b" font-size="8">GET /result/{job_id} polls here</text>
+
+        <!-- Auto-scale box -->
+        <rect x="379" y="35" width="120" height="45" rx="8" fill="#450a0a" stroke="#f43f5e" stroke-width="1"/>
+        <text x="439" y="55" text-anchor="middle" fill="#fca5a5" font-size="9" font-weight="700">Auto-Scaling Policy</text>
+        <text x="439" y="70" text-anchor="middle" fill="#64748b" font-size="8">target: 5 msgs/worker</text>
+        <line x1="439" y1="80" x2="439" y2="100" stroke="#f43f5e" stroke-width="1" stroke-dasharray="3,2"/>
+      </svg>
+    </section>
+
+    <!-- 5. Code -->
+    <section class="section" id="code">
+      <h2>Code: Queue Producer &amp; Worker</h2>
+      <div class="compare">
+        <div class="compare-card">
+          <div class="compare-label">FastAPI producer (enqueue job)</div>
+          <pre><code>import boto3, uuid, json
+from fastapi import FastAPI
+from pydantic import BaseModel
+
+app = FastAPI()
+sqs = boto3.client("sqs", region_name="us-east-1")
+QUEUE_URL = "https://sqs.us-east-1.amazonaws.com/..."
+
+class SummariseRequest(BaseModel):
+    text: str
+    user_id: str
+
+@app.post("/summarise", status_code=202)
+async def enqueue_summarise(req: SummariseRequest):
+    job_id = str(uuid.uuid4())
+    sqs.send_message(
+        QueueUrl=QUEUE_URL,
+        MessageBody=json.dumps({
+            "job_id":  job_id,
+            "text":    req.text,
+            "user_id": req.user_id,
+        }),
+    )
+    return {"job_id": job_id, "status": "queued"}
+
+@app.get("/result/{job_id}")
+async def get_result(job_id: str):
+    import redis
+    r = redis.Redis.from_url("redis://...")
+    val = r.get(f"result:{job_id}")
+    if val is None:
+        return {"status": "pending"}
+    return {"status": "done", "result": val.decode()}</code></pre>
+        </div>
+        <div class="compare-card">
+          <div class="compare-label">Worker (dequeue + LLM call)</div>
+          <pre><code>import boto3, json, redis, time
+from anthropic import Anthropic
+
+sqs     = boto3.client("sqs", region_name="us-east-1")
+r       = redis.Redis.from_url("redis://...")
+client  = Anthropic()   # module-level — reuse connection
+QUEUE_URL = "https://sqs.us-east-1.amazonaws.com/..."
+
+def process_message(body: dict) -> None:
+    job_id  = body["job_id"]
+    text    = body["text"]
+    user_id = body["user_id"]
+
+    resp = client.messages.create(
+        model="claude-3-haiku-20240307",
+        max_tokens=512,
+        messages=[{
+            "role": "user",
+            "content": f"Summarise in 3 bullets:\n\n{text}",
+        }],
+    )
+    summary = resp.content[0].text
+    r.setex(f"result:{job_id}", 3600, summary)   # TTL 1h
+
+def run_worker():
+    while True:
+        resp = sqs.receive_message(
+            QueueUrl=QUEUE_URL,
+            MaxNumberOfMessages=10,
+            WaitTimeSeconds=20,   # long-poll
+        )
+        for msg in resp.get("Messages", []):
+            body = json.loads(msg["Body"])
+            process_message(body)
+            sqs.delete_message(
+                QueueUrl=QUEUE_URL,
+                ReceiptHandle=msg["ReceiptHandle"],
+            )
+
+if __name__ == "__main__":
+    run_worker()</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Under the Hood -->
+    <section class="section" id="hood">
+      <h2>Under the Hood</h2>
+      <div class="hood">
+        <p>The SQS <strong>ApproximateNumberOfMessages</strong> metric is the key to depth-based auto-scaling. Configure an ECS Application Auto Scaling policy that targets 5 messages per worker. When the queue grows to 50 messages, the policy spins up 10 workers. When the queue drains, it scales back to 1. This is far more responsive than CPU-based scaling for I/O-bound workloads.</p>
+      </div>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 170" style="width:100%;max-width:560px;display:block;margin:1.5rem auto" role="img" aria-label="Auto-scaling policy: SQS depth metric drives ECS task count">
+        <rect x="0" y="0" width="560" height="170" rx="12" fill="#0f172a"/>
+        <!-- queue depth graph -->
+        <text x="20" y="20" fill="#fde68a" font-size="10" font-weight="700">SQS Queue Depth</text>
+        <rect x="20" y="28" width="200" height="60" rx="6" fill="#1e293b" stroke="#f59e0b" stroke-width="1"/>
+        <polyline points="25,80 50,78 75,55 100,38 125,35 150,50 175,70 200,72 220,80" fill="none" stroke="#f59e0b" stroke-width="2"/>
+        <text x="20" y="105" fill="#64748b" font-size="8">0:00               1:00h</text>
+
+        <!-- arrow -->
+        <defs>
+          <marker id="hoodArr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#10b981"/>
+          </marker>
+        </defs>
+        <line x1="240" y1="68" x2="268" y2="68" stroke="#10b981" stroke-width="1.5" marker-end="url(#hoodArr)"/>
+        <text x="244" y="62" fill="#6ee7b7" font-size="8">scaling policy</text>
+
+        <!-- ECS task count -->
+        <text x="275" y="20" fill="#6ee7b7" font-size="10" font-weight="700">ECS Task Count</text>
+        <rect x="275" y="28" width="200" height="60" rx="6" fill="#1e293b" stroke="#10b981" stroke-width="1"/>
+        <polyline points="280,85 305,85 330,72 355,58 380,55 405,65 430,78 455,82 478,85" fill="none" stroke="#10b981" stroke-width="2"/>
+        <text x="275" y="105" fill="#64748b" font-size="8">1 worker        10 workers</text>
+
+        <text x="280" y="135" fill="#94a3b8" font-size="9">Target tracking: 5 msgs/worker</text>
+        <text x="280" y="152" fill="#64748b" font-size="8">scale-out cooldown 60s · scale-in cooldown 300s</text>
+      </svg>
+    </section>
+
+    <!-- 7. Mental Model -->
+    <section class="section" id="mental-model">
+      <h2>Mental Model</h2>
+      <div class="insight">
+        <p>Think of your AI service like a restaurant kitchen. The queue is the ticket rail. Workers are cooks. The LLM API is the oven with limited capacity. The front-of-house (API Gateway) takes orders instantly and tells customers "your food is being prepared" (202 Accepted + job_id). More ticket demand → hire more cooks, not bigger ovens.</p>
+      </div>
+      <div class="memory-box">
+        <strong>Remember:</strong> Stateless workers + SQS queue + Redis results + scale on queue depth. Never scale on CPU for LLM workloads — they're I/O-bound.
+      </div>
+    </section>
+
+    <!-- 8. AWS Lens -->
+    <section class="section" id="aws">
+      <h2>AWS Lens</h2>
+      <table class="table">
+        <thead>
+          <tr><th>Component</th><th>AWS Service</th><th>Notes</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Queue</td><td>Amazon SQS (Standard)</td><td>FIFO if ordering matters; Standard for throughput</td></tr>
+          <tr><td>Worker runtime</td><td>ECS Fargate</td><td>Serverless containers; no EC2 to manage</td></tr>
+          <tr><td>Auto-scaling metric</td><td>SQS ApproximateNumberOfMessages</td><td>Target tracking policy on ECS service</td></tr>
+          <tr><td>Result store</td><td>ElastiCache Redis</td><td>TTL on results; client polls GET /result/{id}</td></tr>
+          <tr><td>State (sessions)</td><td>DynamoDB</td><td>Single-table design; TTL for session expiry</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 9. Decision Framework -->
+    <section class="section" id="decision">
+      <h2>Decision Framework</h2>
+      <div class="decision-grid">
+        <div class="decision-card">
+          <div class="decision-q">Sync vs async (queue-based)?</div>
+          <div class="decision-a">Use sync (streaming) for chat where the user is waiting. Use async queues for background jobs: document summarisation, batch classification, report generation. Rule of thumb: &gt;5s expected latency → use a queue.</div>
+        </div>
+        <div class="decision-card">
+          <div class="decision-q">SQS Standard vs FIFO?</div>
+          <div class="decision-a">Use Standard for maximum throughput (nearly unlimited msgs/sec) when order doesn't matter. Use FIFO when you need exactly-once processing or ordering — e.g., sequential conversation turns for a specific user.</div>
+        </div>
+        <div class="decision-card">
+          <div class="decision-q">Redis vs DynamoDB for results?</div>
+          <div class="decision-a">Redis is faster (sub-millisecond reads) and has TTL natively — ideal for temporary job results polled by the client. Use DynamoDB when results need to persist longer than a Redis TTL or when you need query patterns beyond key lookup.</div>
+        </div>
+        <div class="decision-card">
+          <div class="decision-q">How many messages per worker to target?</div>
+          <div class="decision-a">For LLM calls (5–30s each), target 5–10 messages per worker. A worker with 10 async coroutines can process 10 concurrent LLM calls. Tune based on the LLM provider's concurrent request limits per API key.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. Pitfalls -->
+    <section class="section" id="pitfalls">
+      <h2>Pitfalls &amp; Interview Prep</h2>
+      <div class="pitfall">
+        <strong>Pitfall: Scaling on CPU instead of queue depth.</strong> LLM workers sit at 2–5% CPU while blocked on network I/O. CPU-based auto-scaling will never trigger. Always use queue depth as the scaling metric for I/O-bound workloads.
+      </div>
+      <div class="pitfall">
+        <strong>Pitfall: In-memory conversation state.</strong> If your worker stores conversation history in a Python dict, all history is lost on restart or when traffic routes to a different worker. Store state in Redis (fast) or DynamoDB (durable).
+      </div>
+      <div class="interview">
+        <strong>Interview question:</strong> "How would you scale an AI summarisation service to handle 10 000 concurrent requests?"
+        <br><em>Answer:</em> The API enqueues jobs to SQS instantly (202 Accepted + job_id). A pool of stateless ECS Fargate workers dequeues messages and calls the LLM. Workers scale horizontally on SQS queue depth (target: 5 msgs/worker). Results are stored in Redis with a 1-hour TTL. Clients poll GET /result/{job_id}. All session state is in Redis or DynamoDB — workers are fully stateless.
+      </div>
+    </section>
+
+    <!-- 11. Practice -->
+    <section class="section" id="drill">
+      <h2>Practice</h2>
+      <div class="drill">
+        <strong>Drill:</strong> Convert a synchronous AI endpoint into a queue-backed async job system.
+      </div>
+      <details>
+        <summary>Step-by-step guide</summary>
+        <ol>
+          <li>Create an SQS Standard queue for AI jobs.</li>
+          <li>Change the POST endpoint to return 202 + job_id and send a message to SQS.</li>
+          <li>Write a worker script that long-polls SQS, calls the LLM, stores results in Redis with a 1-hour TTL.</li>
+          <li>Add a GET /result/{job_id} endpoint that reads from Redis.</li>
+          <li>Containerise the worker and deploy it as an ECS Fargate service.</li>
+          <li>Add an Application Auto Scaling policy targeting ApproximateNumberOfMessages / task_count = 5.</li>
+          <li>Load-test with 500 concurrent POST requests and verify workers scale up automatically.</li>
+        </ol>
+      </details>
+    </section>
+
+    <!-- 12. Quiz -->
+    <section class="section" id="quiz">
+      <h2>Quiz &amp; Takeaways</h2>
+      <div class="quiz">
+        <p><strong>Q1: Why should you scale AI workers on queue depth rather than CPU?</strong></p>
+        <div class="option correct">LLM calls are I/O-bound — workers spend most time waiting on network, keeping CPU very low even under heavy load</div>
+        <div class="option">Queue depth is always cheaper to monitor than CPU metrics</div>
+        <div class="option">CPU scaling is deprecated in ECS Fargate</div>
+      </div>
+      <div class="quiz">
+        <p><strong>Q2: What HTTP status code should a queue-backed AI endpoint return immediately?</strong></p>
+        <div class="option">200 OK — to indicate the request was received</div>
+        <div class="option correct">202 Accepted — to indicate the request is queued for async processing</div>
+        <div class="option">204 No Content — to indicate no response body</div>
+      </div>
+      <div class="quiz">
+        <p><strong>Q3: Where should conversation history be stored in a horizontally scaled AI service?</strong></p>
+        <div class="option">In a Python dict inside the worker process</div>
+        <div class="option">In the SQS message body</div>
+        <div class="option correct">In Redis or DynamoDB, keyed by session ID, so any worker can retrieve it</div>
+      </div>
+      <div class="memory-box">
+        <strong>Remember:</strong> Stateless workers + SQS queue + Redis results + scale on queue depth (not CPU). The API returns 202 immediately; clients poll for results.
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a href="17-cost-dashboards.html">← Byte 17: Cost Dashboards</a>
+      <a href="19-latency-optimization.html">Byte 19: Latency Optimization →</a>
+    </nav>
+
+    <footer>
+      <p>AI Genius · Pillar 5: Deploy AI · Byte 18 of 25</p>
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Auth &amp; API Keys — AI Genius Byte 18</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#code">Code</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 18 · Pillar 3 · AI Tools &amp; APIs</div>
+          <h1>Auth &amp; <span class="gradient">API Keys</span></h1>
+          <p>API keys are secrets — hardcoding them into source code leaks credentials to anyone who reads the repo. Always load keys from environment variables or secret managers, rotate them regularly, and scope them to the minimum necessary permissions.</p>
+          <div class="formula">os.environ["API_KEY"] → client → never in code</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the flow</a>
+            <a class="btn" href="#code">Jump to code</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="API key security flow from environment variable through client to API">
+            <defs>
+              <linearGradient id="akGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" style="stop-color:#6366f1;stop-opacity:0.3"/>
+                <stop offset="100%" style="stop-color:#22d3ee;stop-opacity:0.3"/>
+              </linearGradient>
+              <marker id="akArr" markerWidth="6" markerHeight="5" refX="6" refY="2.5" orient="auto">
+                <polygon points="0,0 6,2.5 0,5" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <text x="190" y="28" text-anchor="middle" fill="#64748b" font-size="11" font-weight="700">Secure Key Loading</text>
+            <!-- .env file -->
+            <rect x="20" y="50" width="120" height="60" rx="10" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="80" y="76" text-anchor="middle" fill="#86efac" font-size="12" font-weight="700">.env file</text>
+            <text x="80" y="97" text-anchor="middle" fill="#64748b" font-size="10">never commit</text>
+            <!-- Arrow -->
+            <line x1="142" y1="80" x2="172" y2="80" stroke="#22d3ee" stroke-width="2" marker-end="url(#akArr)"/>
+            <!-- os.environ -->
+            <rect x="174" y="50" width="120" height="60" rx="10" fill="rgba(99,102,241,0.1)" stroke="#6366f1" stroke-width="1.5"/>
+            <text x="234" y="76" text-anchor="middle" fill="#a5b4fc" font-size="11" font-weight="700">os.environ</text>
+            <text x="234" y="97" text-anchor="middle" fill="#64748b" font-size="10">loaded at runtime</text>
+            <!-- Arrow down -->
+            <line x1="234" y1="112" x2="234" y2="142" stroke="#22d3ee" stroke-width="2" marker-end="url(#akArr)"/>
+            <!-- Client -->
+            <rect x="174" y="144" width="120" height="60" rx="10" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="234" y="170" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">Client()</text>
+            <text x="234" y="191" text-anchor="middle" fill="#64748b" font-size="10">reads key once</text>
+            <!-- Arrow right -->
+            <line x1="296" y1="174" x2="326" y2="174" stroke="#22d3ee" stroke-width="2" marker-end="url(#akArr)"/>
+            <!-- API -->
+            <rect x="328" y="144" width="40" height="60" rx="10" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="348" y="174" text-anchor="middle" fill="#86efac" font-size="10" font-weight="700">API</text>
+            <!-- Bad path -->
+            <rect x="20" y="200" width="120" height="60" rx="10" fill="rgba(244,63,94,0.1)" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="80" y="226" text-anchor="middle" fill="#fca5a5" font-size="11" font-weight="700">Hardcoded key</text>
+            <text x="80" y="244" text-anchor="middle" fill="#fca5a5" font-size="9">in source code ✗</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 1</div><h2>The Pain</h2></div></div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">The leaked key disaster</div>
+          <p>A developer commits a file with <code>api_key = "sk-..."</code> in the source code. A secret scanner bot on GitHub detects it within minutes. Attackers use the key to rack up thousands of dollars in API calls. The key must be immediately revoked and rotated, and all systems using that key must be updated. This scenario is extremely common and entirely preventable.</p>
+        </div>
+        <table>
+          <thead><tr><th>Bad practice</th><th>Risk</th></tr></thead>
+          <tbody>
+            <tr><td>Hardcoded key in source file</td><td>Leaked to anyone with repo access, Git history, CI logs</td></tr>
+            <tr><td>Key in <code>.env</code> committed to git</td><td>Exposed in repository history — remove and rotate</td></tr>
+            <tr><td>Shared single key for all services</td><td>One breach compromises everything; can't scope revocation</td></tr>
+            <tr><td>Key logged in application logs</td><td>Key persists in log storage systems, audit trails</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 2</div><h2>The Intuition</h2></div></div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">Treat API keys like passwords</div>
+          <p>An API key is a password to someone else's computing resources. You wouldn't hardcode a password into source code. The same rule applies to API keys. Keep secrets in secrets — environment variables for local dev, dedicated secret managers (AWS Secrets Manager, GCP Secret Manager, HashiCorp Vault) for production. Code should never contain secrets.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">Unsafe — key in code</div>
+            <p>Key is visible in Git history, to every team member, in CI logs, and in any deployment artifact. Cannot be rotated without a code change.</p>
+            <div class="chips"><span class="chip">exposed in git</span><span class="chip">unrotatable</span></div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Safe — key in environment</div>
+            <p>Key lives outside the codebase. Rotate without touching code. Scope keys per environment (dev/staging/prod). Revoke instantly if compromised.</p>
+            <div class="chips"><span class="chip">out of source control</span><span class="chip">rotatable</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 3</div><h2>The Formal Definition</h2></div></div>
+      <div class="card">
+        <p>API authentication for LLM providers uses bearer tokens (API keys) passed in the <code>Authorization: Bearer sk-...</code> HTTP header. Most SDKs automatically read <code>OPENAI_API_KEY</code>, <code>ANTHROPIC_API_KEY</code>, <code>AWS_ACCESS_KEY_ID</code> etc. from environment variables. OpenAI also offers <strong>project keys</strong> (scoped to one project) vs <strong>org-level keys</strong> (access to all projects) — always prefer project keys for least privilege.</p>
+        <table>
+          <thead><tr><th>Key type</th><th>Scope</th><th>Use for</th></tr></thead>
+          <tbody>
+            <tr><td>OpenAI project key</td><td>One project</td><td>Each service / microservice</td></tr>
+            <tr><td>OpenAI org key</td><td>All projects</td><td>Admin / billing only</td></tr>
+            <tr><td>Anthropic API key</td><td>Organization</td><td>All Claude usage under org</td></tr>
+            <tr><td>AWS IAM role</td><td>Policy-defined</td><td>Bedrock — no static key needed</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head"><div><div class="section-kicker">Section 4</div><h2>The Visual</h2></div></div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 240" role="img" aria-label="Secret manager pattern showing production key flow from vault through environment injection to application">
+            <defs>
+              <marker id="smArr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- Dev flow -->
+            <text x="200" y="24" text-anchor="middle" fill="#64748b" font-size="11" font-weight="700">Local Dev</text>
+            <rect x="30" y="40" width="120" height="50" rx="10" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="90" y="65" text-anchor="middle" fill="#86efac" font-size="12" font-weight="700">.env file</text>
+            <text x="90" y="82" text-anchor="middle" fill="#64748b" font-size="10">python-dotenv</text>
+            <line x1="152" y1="65" x2="192" y2="65" stroke="#22d3ee" stroke-width="2" marker-end="url(#smArr)"/>
+            <rect x="194" y="40" width="120" height="50" rx="10" fill="rgba(99,102,241,0.1)" stroke="#6366f1" stroke-width="1.5"/>
+            <text x="254" y="65" text-anchor="middle" fill="#a5b4fc" font-size="11" font-weight="700">os.environ</text>
+            <text x="254" y="82" text-anchor="middle" fill="#64748b" font-size="10">runtime inject</text>
+            <line x1="316" y1="65" x2="356" y2="65" stroke="#22d3ee" stroke-width="2" marker-end="url(#smArr)"/>
+            <rect x="358" y="40" width="100" height="50" rx="10" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="408" y="65" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">SDK Client</text>
+            <text x="408" y="82" text-anchor="middle" fill="#64748b" font-size="10">auto-reads key</text>
+            <!-- Prod flow -->
+            <text x="200" y="144" text-anchor="middle" fill="#64748b" font-size="11" font-weight="700">Production</text>
+            <rect x="30" y="160" width="120" height="50" rx="10" fill="rgba(244,63,94,0.1)" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="90" y="182" text-anchor="middle" fill="#fca5a5" font-size="11" font-weight="700">Secret Manager</text>
+            <text x="90" y="198" text-anchor="middle" fill="#64748b" font-size="10">AWS / GCP / Vault</text>
+            <line x1="152" y1="185" x2="192" y2="185" stroke="#22d3ee" stroke-width="2" marker-end="url(#smArr)"/>
+            <rect x="194" y="160" width="120" height="50" rx="10" fill="rgba(99,102,241,0.1)" stroke="#6366f1" stroke-width="1.5"/>
+            <text x="254" y="182" text-anchor="middle" fill="#a5b4fc" font-size="11" font-weight="700">Injected at</text>
+            <text x="254" y="198" text-anchor="middle" fill="#a5b4fc" font-size="11">deploy time</text>
+            <line x1="316" y1="185" x2="356" y2="185" stroke="#22d3ee" stroke-width="2" marker-end="url(#smArr)"/>
+            <rect x="358" y="160" width="100" height="50" rx="10" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="408" y="182" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">SDK Client</text>
+            <text x="408" y="198" text-anchor="middle" fill="#64748b" font-size="10">same code</text>
+          </svg>
+          <p style="font-size:12px;color:var(--soft);margin-top:8px;text-align:center;">Same application code reads from os.environ regardless of environment — the secret source changes, not the code.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="code">
+      <div class="section-head"><div><div class="section-kicker">Section 5</div><h2>The Code</h2></div></div>
+      <div class="card">
+        <p>Load keys from environment — never hardcode. Use <code>python-dotenv</code> for local dev.</p>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">Never do this</div>
+            <div class="code"><span class="cm"># NEVER hardcode — this gets committed to git</span>
+client = OpenAI(api_key=<span class="str">"sk-abc123..."</span>)
+
+<span class="cm"># Also bad — still in source code</span>
+API_KEY = <span class="str">"sk-abc123..."</span>
+client = OpenAI(api_key=API_KEY)</div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Correct — environment variable</div>
+            <div class="code"><span class="kw">import</span> os
+<span class="kw">from</span> dotenv <span class="kw">import</span> load_dotenv  <span class="cm"># pip install python-dotenv</span>
+<span class="kw">from</span> openai <span class="kw">import</span> OpenAI
+
+load_dotenv()  <span class="cm"># loads .env in local dev, no-op in prod</span>
+
+<span class="cm"># SDK reads OPENAI_API_KEY automatically</span>
+client = OpenAI()
+
+<span class="cm"># Or explicit read (same result)</span>
+client = OpenAI(api_key=os.environ[<span class="str">"OPENAI_API_KEY"</span>])</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 6</div><h2>Under the Hood — Secret Managers</h2></div></div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">Production secret retrieval</div>
+          <p>In production, secrets are fetched from a secret manager at startup, injected into environment variables by the deployment platform (ECS task definitions, Kubernetes secrets, Heroku config vars, etc.), or retrieved dynamically via the secret manager SDK. The application code stays unchanged between environments — only the secret source differs.</p>
+        </div>
+        <div class="code"><span class="kw">import</span> boto3, os, json
+
+<span class="kw">def</span> <span class="fn">get_secret</span>(secret_name: str) -&gt; str:
+    client = boto3.client(<span class="str">"secretsmanager"</span>, region_name=<span class="str">"us-east-1"</span>)
+    response = client.get_secret_value(SecretId=secret_name)
+    secret = json.loads(response[<span class="str">"SecretString"</span>])
+    <span class="kw">return</span> secret[<span class="str">"OPENAI_API_KEY"</span>]
+
+<span class="cm"># Fetch once at startup — don't call per-request</span>
+os.environ[<span class="str">"OPENAI_API_KEY"</span>] = get_secret(<span class="str">"prod/openai"</span>)
+openai_client = OpenAI()  <span class="cm"># now reads from env</span></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 7</div><h2>Mental Model</h2></div></div>
+      <div class="card">
+        <h3>Keys are config, not code</h3>
+        <p>The 12-factor app methodology says configuration (including secrets) belongs in the environment, not the codebase. Keys change per deployment environment. Code does not. Keep them separate. If a key leaks, you should be able to revoke and rotate it without touching any source file.</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>Load keys from os.environ["KEY"] — never hardcode. Use python-dotenv for local .env files (add .env to .gitignore). Use project-scoped keys for least privilege. Rotate keys on a schedule and immediately if compromised. In production, use AWS Secrets Manager, GCP Secret Manager, or similar — inject at deploy time.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 8</div><h2>Key Scoping &amp; Rotation</h2></div></div>
+      <div class="card">
+        <p>Minimize blast radius: scope each key to the minimum required permissions and use separate keys per service.</p>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" role="img" aria-label="Key scoping diagram showing one key per service with separate rotation cycles">
+            <defs><marker id="ksArr" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><polygon points="0,0 7,2.5 0,5" fill="#22d3ee"/></marker></defs>
+            <rect x="20" y="40" width="120" height="100" rx="10" fill="rgba(99,102,241,0.1)" stroke="#6366f1" stroke-width="1.5"/>
+            <text x="80" y="82" text-anchor="middle" fill="#a5b4fc" font-size="12" font-weight="700">Service A</text>
+            <text x="80" y="100" text-anchor="middle" fill="#64748b" font-size="10">key: sk-svcA-...</text>
+            <text x="80" y="116" text-anchor="middle" fill="#64748b" font-size="10">rotate: monthly</text>
+            <rect x="180" y="40" width="120" height="100" rx="10" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="240" y="82" text-anchor="middle" fill="#86efac" font-size="12" font-weight="700">Service B</text>
+            <text x="240" y="100" text-anchor="middle" fill="#64748b" font-size="10">key: sk-svcB-...</text>
+            <text x="240" y="116" text-anchor="middle" fill="#64748b" font-size="10">rotate: monthly</text>
+            <rect x="340" y="40" width="120" height="100" rx="10" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="400" y="82" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">CI/CD</text>
+            <text x="400" y="100" text-anchor="middle" fill="#64748b" font-size="10">key: sk-ci-...</text>
+            <text x="400" y="116" text-anchor="middle" fill="#64748b" font-size="10">rotate: per-PR</text>
+            <rect x="520" y="60" width="200" height="60" rx="10" fill="rgba(244,63,94,0.1)" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="620" y="85" text-anchor="middle" fill="#fca5a5" font-size="12" font-weight="700">One key for all ✗</text>
+            <text x="620" y="104" text-anchor="middle" fill="#64748b" font-size="10">one breach = total exposure</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 9</div><h2>Decision Framework</h2></div></div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Always do</div>
+            <ul>
+              <li>Load from <code>os.environ</code> — never hardcode strings.</li>
+              <li>Add <code>.env</code> to <code>.gitignore</code> before creating the file.</li>
+              <li>Use project-scoped keys, one per service.</li>
+              <li>Rotate keys on a regular schedule (monthly minimum).</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Never do</div>
+            <ul>
+              <li>Never commit <code>.env</code> files or keys to version control.</li>
+              <li>Never log API keys — mask them in all logging outputs.</li>
+              <li>Never pass keys as CLI arguments — they show in process list.</li>
+              <li>Never share keys over Slack, email, or chat systems.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head"><div><div class="section-kicker">Section 10</div><h2>Pitfalls</h2></div></div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — Committing .env to git</div>
+          <p>Even if you delete the file later, git history retains it. Use <code>git-secrets</code>, <code>truffleHog</code>, or GitHub secret scanning to detect leaks. If a key leaks, revoke it immediately — don't just delete the file.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — Using os.environ.get() silently returns None</div>
+          <p><code>os.environ.get("KEY")</code> returns <code>None</code> without error if the key is missing. Use <code>os.environ["KEY"]</code> (brackets) to get a <code>KeyError</code> immediately at startup — fail fast rather than fail mysteriously on first API call.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — Org-level key in microservices</div>
+          <p>Using a single org-level key across all services means a breach in one service exposes all others. Use OpenAI project keys or separate org accounts to isolate blast radius.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Interview insight</div>
+          <p>Explain the difference between org keys and project keys: "Project keys are scoped to a single OpenAI project — they can't access other projects' data or quota. Org keys have full access. Always use project keys for least privilege, restricting each service to its own key."</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 11</div><h2>Practice</h2></div></div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Coding drill</div>
+          <p>Write a <code>get_openai_client()</code> factory function that: (1) loads the key from <code>OPENAI_API_KEY</code> env var, (2) raises a clear <code>ValueError</code> with a helpful message if it's missing, and (3) returns a configured <code>OpenAI</code> client. Make it usable in both local and production environments.</p>
+        </div>
+        <details>
+          <summary>Suggested answer</summary>
+          <div class="code"><span class="kw">import</span> os
+<span class="kw">from</span> openai <span class="kw">import</span> OpenAI
+
+<span class="kw">def</span> <span class="fn">get_openai_client</span>() -&gt; OpenAI:
+    key = os.environ.get(<span class="str">"OPENAI_API_KEY"</span>)
+    <span class="kw">if not</span> key:
+        <span class="kw">raise</span> ValueError(
+            <span class="str">"OPENAI_API_KEY not set. "</span>
+            <span class="str">"Add it to your .env file (local) or "</span>
+            <span class="str">"environment variables (production)."</span>
+        )
+    <span class="kw">return</span> OpenAI(api_key=key)
+
+<span class="cm"># Usage — fails fast at startup, not mid-request</span>
+client = get_openai_client()</div>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head"><div><div class="section-kicker">Section 12</div><h2>Quiz &amp; Takeaways</h2></div></div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>Why is <code>os.environ["KEY"]</code> preferred over <code>os.environ.get("KEY")</code>?</strong>
+              <p>Bracket access raises <code>KeyError</code> immediately if the key is missing — failing fast at startup. <code>.get()</code> silently returns <code>None</code>, causing a cryptic auth error only when the first API call is made.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>What is the difference between an OpenAI org key and a project key?</strong>
+              <p>Org keys access all projects and the full quota. Project keys are scoped to one project only. Always use project keys in application code for least-privilege access.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>What should you do immediately if an API key is accidentally committed to git?</strong>
+              <p>Revoke the key immediately from the provider's dashboard — don't just delete the commit. Git history retains deleted files. Issue a new key and investigate what access may have occurred.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaways</div>
+          <p>Keys belong in environment variables, never source code. Use os.environ["KEY"] to fail fast. Use python-dotenv locally (.env in .gitignore). Use AWS Secrets Manager / GCP Secret Manager in production. One project-scoped key per service — separate blast radius. Rotate monthly. Revoke immediately on suspected leak.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="17-rate-limits.html">
+        <div><div class="dir">Previous</div><div class="title">← Rate Limits &amp; Backoff</div></div>
+      </a>
+      <a class="next" href="19-sdk-choices.html">
+        <div><div class="dir">Next</div><div class="title">SDK Choices →</div></div>
+      </a>
+    </nav>
+    <footer class="footer">AI Genius · Pillar 3 / Byte 18 · AI Tools &amp; APIs</footer>
+  </div>
+</body>
+</html>

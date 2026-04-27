@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tracing &amp; Observability — AI Genius Byte 21</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#code">Code</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 21 · Pillar 3 · AI Tools &amp; APIs</div>
+          <h1>Tracing &amp; <span class="gradient">Observability</span></h1>
+          <p>LLM applications are opaque without instrumentation — you don't know which prompt caused a bad response, how much each chain step cost, or where latency spiked. LangSmith, LangFuse, and Phoenix turn every LLM call into traceable spans with prompts, responses, token counts, latency, and cost.</p>
+          <div class="formula">instrument client → traces flow → dashboard shows prompts + costs + latency</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the trace structure</a>
+            <a class="btn" href="#code">Jump to code</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Trace tree showing root span with child spans for LLM calls retrieval and tool use">
+            <defs>
+              <marker id="trArr" markerWidth="6" markerHeight="5" refX="6" refY="2.5" orient="auto">
+                <polygon points="0,0 6,2.5 0,5" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <text x="190" y="26" text-anchor="middle" fill="#64748b" font-size="11" font-weight="700">Trace Tree</text>
+            <!-- Root span -->
+            <rect x="80" y="40" width="220" height="36" rx="8" fill="rgba(99,102,241,0.2)" stroke="#6366f1" stroke-width="1.5"/>
+            <text x="190" y="60" text-anchor="middle" fill="#a5b4fc" font-size="12" font-weight="700">RAG Chain — 1.4s / $0.003</text>
+            <!-- Lines down -->
+            <line x1="190" y1="78" x2="100" y2="108" stroke="#22d3ee" stroke-width="1" stroke-dasharray="3,2"/>
+            <line x1="190" y1="78" x2="190" y2="108" stroke="#22d3ee" stroke-width="1" stroke-dasharray="3,2"/>
+            <line x1="190" y1="78" x2="280" y2="108" stroke="#22d3ee" stroke-width="1" stroke-dasharray="3,2"/>
+            <!-- Child spans -->
+            <rect x="30" y="110" width="140" height="32" rx="7" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="100" y="124" text-anchor="middle" fill="#86efac" font-size="10" font-weight="700">Retrieval — 0.3s</text>
+            <text x="100" y="136" text-anchor="middle" fill="#64748b" font-size="9">5 docs fetched</text>
+            <rect x="120" y="110" width="140" height="32" rx="7" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="190" y="124" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="700">LLM Call — 0.9s</text>
+            <text x="190" y="136" text-anchor="middle" fill="#64748b" font-size="9">1,200 / 340 tokens</text>
+            <rect x="210" y="110" width="140" height="32" rx="7" fill="rgba(59,130,246,0.1)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="280" y="124" text-anchor="middle" fill="#93c5fd" font-size="10" font-weight="700">Tool call — 0.2s</text>
+            <text x="280" y="136" text-anchor="middle" fill="#64748b" font-size="9">get_weather()</text>
+            <!-- LLM child spans -->
+            <line x1="190" y1="144" x2="160" y2="174" stroke="#22d3ee" stroke-width="1" stroke-dasharray="3,2"/>
+            <line x1="190" y1="144" x2="230" y2="174" stroke="#22d3ee" stroke-width="1" stroke-dasharray="3,2"/>
+            <rect x="100" y="176" width="120" height="30" rx="7" fill="rgba(99,102,241,0.08)" stroke="#6366f1" stroke-width="1"/>
+            <text x="160" y="193" text-anchor="middle" fill="#a5b4fc" font-size="9">Prompt: 1,200 tok</text>
+            <rect x="232" y="176" width="120" height="30" rx="7" fill="rgba(99,102,241,0.08)" stroke="#6366f1" stroke-width="1"/>
+            <text x="292" y="193" text-anchor="middle" fill="#a5b4fc" font-size="9">Response: 340 tok</text>
+            <!-- Metadata -->
+            <rect x="60" y="230" width="260" height="50" rx="8" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+            <text x="190" y="248" text-anchor="middle" fill="#64748b" font-size="10">model: gpt-4o-mini | cost: $0.003</text>
+            <text x="190" y="266" text-anchor="middle" fill="#64748b" font-size="10">latency: 1.4s | feedback: thumbs up</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 1</div><h2>The Pain</h2></div></div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Flying blind in production</div>
+          <p>A RAG chatbot gives a wrong answer. Without tracing, you don't know: Was the retrieval step returning irrelevant documents? Did the prompt template get corrupted? Which model call was slow? How many tokens did that session consume? Debugging requires reproducing the exact scenario locally — if you even can. Observability turns post-mortem debugging into real-time diagnosis.</p>
+        </div>
+        <table>
+          <thead><tr><th>Without tracing</th><th>With tracing</th></tr></thead>
+          <tbody>
+            <tr><td>Can't see which prompt was sent</td><td>Full prompt logged with variables expanded</td></tr>
+            <tr><td>Don't know token usage per call</td><td>Input/output tokens + cost per span</td></tr>
+            <tr><td>Latency source unknown</td><td>Each step's duration on the waterfall</td></tr>
+            <tr><td>Debugging requires reproduction</td><td>Click the trace, see exact inputs/outputs</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 2</div><h2>The Intuition</h2></div></div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">LLM tracing = distributed tracing for AI</div>
+          <p>Just as distributed tracing (Jaeger, Zipkin) traces microservice calls as parent-child spans, LLM observability traces AI pipeline steps. A "trace" is a complete request from user message to final response. Each LLM call, retrieval step, and tool execution is a "span" with its own timing, inputs, outputs, and metadata. The trace tree shows exactly what happened and in what order.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">No instrumentation</div>
+            <p>User reports "the answer was wrong." You have logs saying the request completed in 2.1s. That's all. Debugging requires guesswork and reproduction attempts.</p>
+            <div class="chips"><span class="chip">guesswork debugging</span><span class="chip">no prompt visibility</span></div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">With LangSmith/LangFuse</div>
+            <p>Click the trace, see: retrieval returned 3 irrelevant docs, prompt was 2,400 tokens, LLM used chain-of-thought, final answer contained the hallucination. Fix the retrieval query.</p>
+            <div class="chips"><span class="chip">full prompt history</span><span class="chip">token cost visibility</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 3</div><h2>The Formal Definition</h2></div></div>
+      <div class="card">
+        <p>The three major LLM observability tools follow the OpenTelemetry semantic conventions for AI. <strong>LangSmith</strong> is LangChain's native tracing platform — auto-instruments all LangChain runnables. <strong>LangFuse</strong> is provider-agnostic, open-source, and supports manual SDK instrumentation. <strong>Arize Phoenix</strong> is open-source and runs locally, ideal for offline analysis and evaluation.</p>
+        <table>
+          <thead><tr><th>Tool</th><th>Best for</th><th>Auto-instrument?</th><th>Cost</th></tr></thead>
+          <tbody>
+            <tr><td>LangSmith</td><td>LangChain / LangGraph apps</td><td>Yes (LangChain)</td><td>Free tier / paid</td></tr>
+            <tr><td>LangFuse</td><td>Any LLM, custom apps</td><td>Via wrapper</td><td>Open-source / cloud</td></tr>
+            <tr><td>Arize Phoenix</td><td>Offline eval, local analysis</td><td>Via openinference</td><td>Open-source, free</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head"><div><div class="section-kicker">Section 4</div><h2>The Visual</h2></div></div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" role="img" aria-label="LLM observability stack showing instrumentation layer collecting traces spans and metrics sent to dashboards">
+            <defs>
+              <marker id="obsArr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- App layer -->
+            <rect x="20" y="20" width="700" height="60" rx="12" fill="rgba(99,102,241,0.08)" stroke="#6366f1" stroke-width="1.5"/>
+            <text x="370" y="48" text-anchor="middle" fill="#a5b4fc" font-size="13" font-weight="700">Your LLM Application</text>
+            <text x="370" y="68" text-anchor="middle" fill="#64748b" font-size="11">LangChain chains / raw OpenAI calls / custom agents</text>
+            <!-- Instrumentation layer -->
+            <line x1="370" y1="82" x2="370" y2="102" stroke="#22d3ee" stroke-width="2" marker-end="url(#obsArr)"/>
+            <rect x="20" y="104" width="700" height="44" rx="10" fill="rgba(245,158,11,0.08)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="370" y="127" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">Instrumentation Layer — SDK callbacks / openinference / OpenTelemetry</text>
+            <!-- Collectors -->
+            <line x1="180" y1="150" x2="130" y2="172" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#obsArr)"/>
+            <line x1="370" y1="150" x2="370" y2="172" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#obsArr)"/>
+            <line x1="560" y1="150" x2="610" y2="172" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#obsArr)"/>
+            <rect x="20" y="174" width="220" height="36" rx="8" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="130" y="196" text-anchor="middle" fill="#86efac" font-size="12" font-weight="700">LangSmith</text>
+            <rect x="270" y="174" width="200" height="36" rx="8" fill="rgba(59,130,246,0.1)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="370" y="196" text-anchor="middle" fill="#93c5fd" font-size="12" font-weight="700">LangFuse</text>
+            <rect x="500" y="174" width="220" height="36" rx="8" fill="rgba(244,63,94,0.1)" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="610" y="196" text-anchor="middle" fill="#fca5a5" font-size="12" font-weight="700">Arize Phoenix</text>
+          </svg>
+          <p style="font-size:12px;color:var(--soft);margin-top:8px;text-align:center;">Same instrumentation pattern — set env vars or wrap the client, and all LLM calls automatically appear as traces in the dashboard.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="code">
+      <div class="section-head"><div><div class="section-kicker">Section 5</div><h2>The Code</h2></div></div>
+      <div class="card">
+        <p>LangSmith auto-instruments with env vars. LangFuse wraps the OpenAI client with one line.</p>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">LangSmith (LangChain auto-trace)</div>
+            <div class="code"><span class="cm"># Just set env vars — all LangChain calls traced</span>
+<span class="kw">import</span> os
+os.environ[<span class="str">"LANGCHAIN_TRACING_V2"</span>] = <span class="str">"true"</span>
+os.environ[<span class="str">"LANGCHAIN_API_KEY"</span>] = <span class="str">"ls-..."</span>
+os.environ[<span class="str">"LANGCHAIN_PROJECT"</span>] = <span class="str">"my-rag-app"</span>
+
+<span class="cm"># That's it — every chain.invoke() auto-traced</span>
+<span class="kw">from</span> langchain_openai <span class="kw">import</span> ChatOpenAI
+llm = ChatOpenAI(model=<span class="str">"gpt-4o-mini"</span>)
+result = llm.invoke(<span class="str">"What is RAG?"</span>)  <span class="cm"># traced!</span></div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">LangFuse (wrap OpenAI client)</div>
+            <div class="code"><span class="kw">from</span> langfuse.openai <span class="kw">import</span> OpenAI  <span class="cm"># drop-in replace</span>
+
+client = OpenAI()  <span class="cm"># same interface, auto-traced</span>
+
+response = client.chat.completions.create(
+    model=<span class="str">"gpt-4o-mini"</span>,
+    messages=[{<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: <span class="str">"Hello"</span>}],
+    name=<span class="str">"chat-endpoint"</span>,  <span class="cm"># span name in LangFuse</span>
+)
+<span class="cm"># Appears in LangFuse dashboard with tokens + latency</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 6</div><h2>Under the Hood — Trace Structure</h2></div></div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">Trace → spans → events</div>
+          <p>A <strong>trace</strong> groups all spans for one user request. A <strong>span</strong> represents one step (LLM call, retrieval, tool use). Spans have start/end timestamps, inputs, outputs, and metadata (model, token counts, cost). Spans can be nested — an LLM span might have child spans for tool calls. <strong>Feedback</strong> (thumbs up/down, scores) can be attached to traces for evaluation.</p>
+        </div>
+        <div class="code"><span class="kw">from</span> langfuse <span class="kw">import</span> Langfuse
+
+lf = Langfuse()
+
+<span class="cm"># Manual trace creation (for non-OpenAI code)</span>
+trace = lf.trace(name=<span class="str">"my-pipeline"</span>, user_id=<span class="str">"user-123"</span>)
+span = trace.span(name=<span class="str">"retrieval"</span>, input={<span class="str">"query"</span>: <span class="str">"what is..."</span>})
+
+<span class="cm"># ... do retrieval ...</span>
+
+span.end(output={<span class="str">"docs"</span>: <span class="num">5</span>, <span class="str">"top_score"</span>: <span class="num">0.92</span>})
+trace.update(output={<span class="str">"answer"</span>: final_response})</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 7</div><h2>Mental Model</h2></div></div>
+      <div class="card">
+        <h3>Tracing is the flight recorder for your AI app</h3>
+        <p>A flight recorder captures every instrument reading before a crash. LLM tracing captures every prompt, response, token count, and latency before a bad output. When something goes wrong in production, you open the trace instead of trying to reproduce the exact scenario. Tracing also enables A/B testing prompts — compare two prompt versions with real traffic and measure which produces better scores.</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>Trace = one user request. Span = one step (LLM call, retrieval, tool). LangSmith: set LANGCHAIN_TRACING_V2=true — auto-traces LangChain. LangFuse: drop-in replace from openai import OpenAI with from langfuse.openai import OpenAI. Phoenix: open-source, runs locally. All three capture prompts, responses, tokens, cost, and latency per span.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 8</div><h2>Arize Phoenix — Local Tracing</h2></div></div>
+      <div class="card">
+        <p>Arize Phoenix runs as a local server, ideal for development and offline evaluation without sending data to external services.</p>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 160" role="img" aria-label="Arize Phoenix local setup showing instrument then launch then open dashboard flow">
+            <defs><marker id="phArr" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><polygon points="0,0 7,2.5 0,5" fill="#22d3ee"/></marker></defs>
+            <rect x="20" y="40" width="160" height="80" rx="12" fill="rgba(244,63,94,0.08)" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="100" y="74" text-anchor="middle" fill="#fca5a5" font-size="12" font-weight="700">pip install</text>
+            <text x="100" y="92" text-anchor="middle" fill="#fca5a5" font-size="12" font-weight="700">arize-phoenix</text>
+            <text x="100" y="110" text-anchor="middle" fill="#64748b" font-size="10">openinference-openai</text>
+            <line x1="182" y1="80" x2="210" y2="80" stroke="#22d3ee" stroke-width="2" marker-end="url(#phArr)"/>
+            <rect x="212" y="40" width="200" height="80" rx="12" fill="rgba(245,158,11,0.08)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="312" y="68" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">import phoenix as px</text>
+            <text x="312" y="88" text-anchor="middle" fill="#fde68a" font-size="11">px.launch_app()</text>
+            <text x="312" y="108" text-anchor="middle" fill="#64748b" font-size="10">starts local UI on :6006</text>
+            <line x1="414" y1="80" x2="442" y2="80" stroke="#22d3ee" stroke-width="2" marker-end="url(#phArr)"/>
+            <rect x="444" y="40" width="290" height="80" rx="12" fill="rgba(16,185,129,0.08)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="589" y="68" text-anchor="middle" fill="#86efac" font-size="12" font-weight="700">localhost:6006</text>
+            <text x="589" y="88" text-anchor="middle" fill="#64748b" font-size="11">Traces, spans, prompt viewer</text>
+            <text x="589" y="108" text-anchor="middle" fill="#64748b" font-size="10">No external data — fully local</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 9</div><h2>Decision Framework</h2></div></div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Use LangSmith when</div>
+            <ul>
+              <li>You're using LangChain — zero-config auto-instrumentation.</li>
+              <li>You need LangChain's Playground for prompt iteration.</li>
+              <li>Team needs cloud-hosted traces with sharing and annotation.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Use LangFuse / Phoenix when</div>
+            <ul>
+              <li>LangFuse: raw OpenAI/Anthropic calls without LangChain.</li>
+              <li>LangFuse: need self-hosted open-source tracing on your infra.</li>
+              <li>Phoenix: want local, offline tracing during development.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head"><div><div class="section-kicker">Section 10</div><h2>Pitfalls</h2></div></div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — Logging PII in traces</div>
+          <p>Traces capture full prompts and responses. If users send personal information, it ends up in your tracing dashboard. Implement a PII scrubber before logging, or use LangFuse's masking feature. Review data retention policies carefully.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — Not flushing traces at program exit</div>
+          <p>LangFuse and Phoenix queue traces in memory and flush asynchronously. In short scripts, the program may exit before traces are sent. Call <code>langfuse.flush()</code> at the end of scripts to ensure all traces are persisted.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — No cost tracking setup</div>
+          <p>Token counts are traced automatically, but cost calculation requires configuring model pricing in the dashboard. Set up model cost tables in LangSmith / LangFuse to get dollar-denominated cost per trace instead of just token counts.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Interview insight</div>
+          <p>Explain the trace vs span distinction: "A trace is the top-level request — one user message to one final response. Spans are the individual steps: retrieval, LLM call, tool execution. Spans nest — a tool call span is a child of the LLM call span that triggered it. The trace tree visualizes the full execution graph."</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 11</div><h2>Practice</h2></div></div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Coding drill</div>
+          <p>Instrument a simple RAG function with LangFuse: (1) create a trace for the full RAG call, (2) add a span for the retrieval step, (3) add a span for the LLM call, (4) attach the final answer as trace output. The function takes a query and returns a string answer.</p>
+        </div>
+        <details>
+          <summary>Suggested answer</summary>
+          <div class="code"><span class="kw">from</span> langfuse <span class="kw">import</span> Langfuse
+<span class="kw">from</span> langfuse.openai <span class="kw">import</span> OpenAI
+
+lf = Langfuse()
+client = OpenAI()  <span class="cm"># auto-traces LLM calls</span>
+
+<span class="kw">def</span> <span class="fn">rag_query</span>(query: str) -&gt; str:
+    trace = lf.trace(name=<span class="str">"rag-query"</span>, input={<span class="str">"query"</span>: query})
+
+    <span class="cm"># Retrieval span</span>
+    r_span = trace.span(name=<span class="str">"retrieval"</span>, input={<span class="str">"query"</span>: query})
+    docs = retrieve_docs(query)  <span class="cm"># your retrieval function</span>
+    r_span.end(output={<span class="str">"count"</span>: len(docs)})
+
+    <span class="cm"># LLM call — auto-traced by langfuse.openai wrapper</span>
+    context = <span class="str">"\n"</span>.join(docs)
+    resp = client.chat.completions.create(
+        model=<span class="str">"gpt-4o-mini"</span>,
+        messages=[{<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: <span class="str">f"Context: </span>{context}<span class="str">\n\nQ: </span>{query}<span class="str">"</span>}],
+        langfuse_observation_id=trace.id  <span class="cm"># link to parent trace</span>
+    )
+    answer = resp.choices[<span class="num">0</span>].message.content
+    trace.update(output={<span class="str">"answer"</span>: answer})
+    lf.flush()
+    <span class="kw">return</span> answer</div>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head"><div><div class="section-kicker">Section 12</div><h2>Quiz &amp; Takeaways</h2></div></div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>What is the minimum setup to enable LangSmith tracing in a LangChain app?</strong>
+              <p>Set three environment variables: <code>LANGCHAIN_TRACING_V2=true</code>, <code>LANGCHAIN_API_KEY=ls-...</code>, and <code>LANGCHAIN_PROJECT=your-project-name</code>. No code changes needed — all LangChain runnables are automatically traced.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>How does LangFuse instrument a raw OpenAI SDK call?</strong>
+              <p>Replace <code>from openai import OpenAI</code> with <code>from langfuse.openai import OpenAI</code>. The drop-in replacement wraps the client identically and auto-captures all completions as spans, including token counts and model metadata.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>Why must you call <code>langfuse.flush()</code> at the end of scripts?</strong>
+              <p>LangFuse batches and asynchronously sends traces. Scripts exit before the async queue drains. <code>flush()</code> blocks until all queued traces are sent to the server, ensuring no traces are lost on script exit.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaways</div>
+          <p>Trace = full request. Span = one step with inputs/outputs/timing. LangSmith: LANGCHAIN_TRACING_V2=true auto-traces LangChain. LangFuse: from langfuse.openai import OpenAI wraps the client. Phoenix: runs locally at localhost:6006. Always call flush() at script exit. Don't log PII — implement scrubbing. Configure model pricing for dollar-cost tracking.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="20-retries-and-backoff.html">
+        <div><div class="dir">Previous</div><div class="title">← Retries &amp; Backoff</div></div>
+      </a>
+      <a class="next" href="22-cost-telemetry.html">
+        <div><div class="dir">Next</div><div class="title">Cost Telemetry →</div></div>
+      </a>
+    </nav>
+    <footer class="footer">AI Genius · Pillar 3 / Byte 21 · AI Tools &amp; APIs</footer>
+  </div>
+</body>
+</html>

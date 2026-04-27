@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Thread Management — AI Genius Byte 15</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#code">Code</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 15 · Pillar 3 · AI Tools &amp; APIs</div>
+          <h1>Thread <span class="gradient">Management</span></h1>
+          <p>Threads in the Assistants API accumulate messages over time, eventually consuming large token windows. Managing thread lifecycle — when to persist, when to archive, when to start fresh — is critical for cost control, context quality, and user experience in long-running AI applications.</p>
+          <div class="formula">thread_id persisted per user → add messages → monitor token usage → rotate when needed</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the lifecycle</a>
+            <a class="btn" href="#code">Jump to code</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Thread lifecycle showing creation growth token accumulation and rotation">
+            <defs>
+              <marker id="thArr" markerWidth="6" markerHeight="5" refX="6" refY="2.5" orient="auto">
+                <polygon points="0,0 6,2.5 0,5" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <rect x="14" y="18" width="352" height="264" rx="18" fill="rgba(59,130,246,0.07)" stroke="rgba(59,130,246,0.25)" stroke-width="1.5"/>
+            <text x="190" y="44" text-anchor="middle" fill="#93c5fd" font-size="12" font-weight="900">Thread Token Growth</text>
+            <!-- Thread messages as growing bar -->
+            <rect x="30" y="68" width="40" height="20" rx="6" fill="rgba(16,185,129,0.3)" stroke="#10b981" stroke-width="1"/>
+            <text x="50" y="82" text-anchor="middle" fill="#86efac" font-size="9">msg1</text>
+            <rect x="76" y="56" width="40" height="32" rx="6" fill="rgba(16,185,129,0.3)" stroke="#10b981" stroke-width="1"/>
+            <text x="96" y="75" text-anchor="middle" fill="#86efac" font-size="9">msg2</text>
+            <rect x="122" y="44" width="40" height="44" rx="6" fill="rgba(245,158,11,0.3)" stroke="#f59e0b" stroke-width="1"/>
+            <text x="142" y="67" text-anchor="middle" fill="#fde68a" font-size="9">msg3</text>
+            <rect x="168" y="30" width="40" height="58" rx="6" fill="rgba(245,158,11,0.3)" stroke="#f59e0b" stroke-width="1"/>
+            <text x="188" y="55" text-anchor="middle" fill="#fde68a" font-size="9">msg4</text>
+            <rect x="214" y="18" width="40" height="70" rx="6" fill="rgba(244,63,94,0.3)" stroke="#f43f5e" stroke-width="1"/>
+            <text x="234" y="45" text-anchor="middle" fill="#fca5a5" font-size="9">msg5</text>
+            <rect x="260" y="18" width="40" height="70" rx="6" fill="rgba(244,63,94,0.5)" stroke="#f43f5e" stroke-width="2"/>
+            <text x="280" y="45" text-anchor="middle" fill="#fca5a5" font-size="9">LONG</text>
+            <!-- Rotation arrow -->
+            <line x1="300" y1="52" x2="340" y2="52" stroke="#22d3ee" stroke-width="2" marker-end="url(#thArr)"/>
+            <text x="350" y="56" fill="#22d3ee" font-size="14" font-weight="900">↺</text>
+            <!-- Labels -->
+            <text x="50" y="108" text-anchor="middle" fill="#86efac" font-size="10">fresh</text>
+            <text x="188" y="108" text-anchor="middle" fill="#fde68a" font-size="10">growing</text>
+            <text x="280" y="108" text-anchor="middle" fill="#fca5a5" font-size="10">rotate!</text>
+            <!-- Cost chart -->
+            <rect x="28" y="130" width="310" height="130" rx="14" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.1)"/>
+            <text x="183" y="154" text-anchor="middle" fill="#64748b" font-size="11" font-weight="700">Cost per run grows with thread length</text>
+            <text x="183" y="178" text-anchor="middle" fill="#64748b" font-size="10">Each run sends ALL thread messages as context</text>
+            <text x="183" y="198" text-anchor="middle" fill="#64748b" font-size="10">100 messages × avg 500 tokens = 50k input tokens</text>
+            <text x="183" y="218" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">Solution: rotate thread after N messages</text>
+            <text x="183" y="238" text-anchor="middle" fill="#64748b" font-size="10">or summarize history into first message of new thread</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 1</div><h2>The Pain</h2></div></div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Silent cost accumulation in long threads</div>
+          <p>Every run in the Assistants API sends the entire thread history as context tokens. A thread with 50 long conversations costs far more per run than a fresh thread. Users who chat daily can accumulate threads with hundreds of messages — quadrupling your inference costs without you noticing, because thread length isn't surfaced prominently in the API response.</p>
+        </div>
+        <table>
+          <thead><tr><th>Thread messages</th><th>Avg input tokens per run</th><th>Cost per run (gpt-4o)</th></tr></thead>
+          <tbody>
+            <tr><td>5 messages</td><td>~2,500 tokens</td><td>~$0.006</td></tr>
+            <tr><td>50 messages</td><td>~25,000 tokens</td><td>~$0.063</td></tr>
+            <tr><td>200 messages</td><td>~100,000 tokens</td><td>~$0.25</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 2</div><h2>The Intuition</h2></div></div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">The core idea</div>
+          <p>A thread is not infinite memory — it is a finite context window that grows toward a limit. You have three strategies: (1) <strong>rotate</strong> — start a new thread when the old one gets too long, (2) <strong>summarize and carry</strong> — ask the assistant to summarize the old thread, put the summary as the first message in a new thread, (3) <strong>truncate</strong> — only keep the last N messages.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">Never rotating</div>
+            <p>Thread grows forever. Costs compound. Eventually hits context limit and returns errors. User experience degrades as model sees too much irrelevant history.</p>
+            <div class="chips"><span class="chip">cost blowup</span><span class="chip">context degradation</span></div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Managed thread lifecycle</div>
+            <p>Track message count per thread. When it hits your threshold (e.g., 50 messages), summarize and start a new thread. Store the new thread_id for the user.</p>
+            <div class="chips"><span class="chip">predictable cost</span><span class="chip">fresh context</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 3</div><h2>The Formal Definition</h2></div></div>
+      <div class="card">
+        <p>A <strong>thread</strong> in the Assistants API is a server-side list of messages referenced by a <code>thread_id</code>. OpenAI automatically truncates oldest messages if the thread exceeds the context window, but you should manage this explicitly. Key metrics: <code>run.usage.total_tokens</code> tells you total tokens consumed per run; use this to estimate when rotation is warranted.</p>
+        <table>
+          <thead><tr><th>Strategy</th><th>When to use</th><th>Implementation</th></tr></thead>
+          <tbody>
+            <tr><td>Rotate (new thread)</td><td>Topic changes, session ends</td><td>Create new thread, store new thread_id</td></tr>
+            <tr><td>Summarize and carry</td><td>Continuous conversation but thread is long</td><td>Ask LLM to summarize old thread → start new with summary</td></tr>
+            <tr><td>Let OpenAI truncate</td><td>Acceptable to lose old context</td><td>Do nothing — model auto-truncates oldest messages</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head"><div><div class="section-kicker">Section 4</div><h2>The Visual</h2></div></div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 280" role="img" aria-label="Thread management strategies showing rotate summarize-carry and truncate options">
+            <defs>
+              <marker id="tvArr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- Strategy 1: Rotate -->
+            <rect x="20" y="30" width="220" height="220" rx="16" fill="rgba(59,130,246,0.08)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="130" y="58" text-anchor="middle" fill="#93c5fd" font-size="12" font-weight="700">Strategy 1: Rotate</text>
+            <rect x="40" y="70" width="180" height="30" rx="8" fill="rgba(59,130,246,0.2)"/>
+            <text x="130" y="90" text-anchor="middle" fill="#93c5fd" font-size="10">Old thread (50 msgs)</text>
+            <line x1="130" y1="102" x2="130" y2="124" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#tvArr)"/>
+            <rect x="40" y="126" width="180" height="30" rx="8" fill="rgba(16,185,129,0.2)"/>
+            <text x="130" y="146" text-anchor="middle" fill="#86efac" font-size="10">New thread (fresh start)</text>
+            <text x="130" y="192" text-anchor="middle" fill="#64748b" font-size="10">Best when topic changes</text>
+            <text x="130" y="210" text-anchor="middle" fill="#64748b" font-size="10">or session ends</text>
+            <!-- Strategy 2: Summarize and carry -->
+            <rect x="270" y="30" width="220" height="220" rx="16" fill="rgba(245,158,11,0.08)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="380" y="55" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">Strategy 2: Summarize</text>
+            <rect x="290" y="70" width="180" height="30" rx="8" fill="rgba(245,158,11,0.2)"/>
+            <text x="380" y="90" text-anchor="middle" fill="#fde68a" font-size="10">Old thread (50 msgs)</text>
+            <line x1="380" y1="102" x2="380" y2="118" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#tvArr)"/>
+            <rect x="290" y="120" width="180" height="30" rx="8" fill="rgba(139,92,246,0.2)"/>
+            <text x="380" y="140" text-anchor="middle" fill="#c4b5fd" font-size="10">LLM summary message</text>
+            <line x1="380" y1="152" x2="380" y2="168" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#tvArr)"/>
+            <rect x="290" y="170" width="180" height="30" rx="8" fill="rgba(16,185,129,0.2)"/>
+            <text x="380" y="190" text-anchor="middle" fill="#86efac" font-size="10">New thread (summary + new msgs)</text>
+            <text x="380" y="222" text-anchor="middle" fill="#64748b" font-size="10">Continuous conversation</text>
+            <!-- Strategy 3: Let OpenAI truncate -->
+            <rect x="520" y="30" width="220" height="220" rx="16" fill="rgba(244,63,94,0.08)" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="630" y="55" text-anchor="middle" fill="#fca5a5" font-size="11" font-weight="700">Strategy 3: Let Truncate</text>
+            <rect x="540" y="70" width="180" height="100" rx="10" fill="rgba(244,63,94,0.15)"/>
+            <text x="630" y="102" text-anchor="middle" fill="#fca5a5" font-size="10">OpenAI auto-removes</text>
+            <text x="630" y="120" text-anchor="middle" fill="#fca5a5" font-size="10">oldest messages</text>
+            <text x="630" y="138" text-anchor="middle" fill="#64748b" font-size="10">when context limit hit</text>
+            <text x="630" y="192" text-anchor="middle" fill="#64748b" font-size="10">Lazy — oldest context lost</text>
+            <text x="630" y="210" text-anchor="middle" fill="#64748b" font-size="10">Only if you don't care</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="code">
+      <div class="section-head"><div><div class="section-kicker">Section 5</div><h2>The Code</h2></div></div>
+      <div class="card">
+        <p>Persist thread IDs in your database. Monitor message count and rotate when needed.</p>
+        <div class="code"><span class="kw">import</span> json
+
+<span class="cm"># Store thread IDs per user in your DB</span>
+<span class="kw">def</span> <span class="fn">get_or_create_thread</span>(user_id: str, db) -&gt; str:
+    thread_id = db.get_thread_id(user_id)
+    <span class="kw">if</span> <span class="kw">not</span> thread_id:
+        thread = client.beta.threads.create()
+        db.save_thread_id(user_id, thread.id)
+        thread_id = thread.id
+    <span class="kw">return</span> thread_id
+
+<span class="cm"># Rotate thread when it exceeds N messages</span>
+<span class="kw">def</span> <span class="fn">rotate_if_needed</span>(thread_id: str, user_id: str, db, max_msgs=<span class="num">50</span>) -&gt; str:
+    messages = client.beta.threads.messages.list(thread_id=thread_id)
+    <span class="kw">if</span> <span class="fn">len</span>(messages.data) &lt; max_msgs:
+        <span class="kw">return</span> thread_id  <span class="cm"># still fine</span>
+    <span class="cm"># Summarize old thread</span>
+    history = <span class="str">"\n"</span>.join([m.content[<span class="num">0</span>].text.value <span class="kw">for</span> m <span class="kw">in</span> reversed(messages.data)])
+    summary = get_chat_completion(<span class="fn">f</span><span class="str">"Summarize this conversation in 3 bullet points:\n{history}"</span>)
+    <span class="cm"># Start new thread with summary</span>
+    new_thread = client.beta.threads.create()
+    client.beta.threads.messages.create(
+        thread_id=new_thread.id,
+        role=<span class="str">"user"</span>,
+        content=<span class="fn">f</span><span class="str">"[Prior conversation summary]: {summary}"</span>
+    )
+    db.save_thread_id(user_id, new_thread.id)
+    <span class="kw">return</span> new_thread.id
+
+<span class="cm"># Monitor token usage per run</span>
+run = client.beta.threads.runs.create_and_poll(thread_id=thread_id, assistant_id=assistant_id)
+<span class="kw">print</span>(<span class="fn">f</span><span class="str">"Tokens used: {run.usage.total_tokens}"</span>)</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 6</div><h2>Under the Hood</h2></div></div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">Where thread data lives</div>
+          <p>Thread messages are stored in OpenAI's infrastructure — you do not pay for storage, only for token usage when running. OpenAI retains threads for 30 days of inactivity, after which they may be deleted. For long-term persistence, periodically export thread messages to your own database using <code>messages.list()</code>.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 160" role="img" aria-label="Thread storage showing OpenAI side vs your DB backup strategy">
+            <rect x="20" y="40" width="320" height="80" rx="16" fill="rgba(59,130,246,0.1)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="180" y="70" text-anchor="middle" fill="#93c5fd" font-size="13" font-weight="700">OpenAI Threads Storage</text>
+            <text x="180" y="92" text-anchor="middle" fill="#64748b" font-size="11">Free storage · 30 day inactive expiry</text>
+            <text x="180" y="110" text-anchor="middle" fill="#64748b" font-size="10">messages.list(thread_id) to export</text>
+            <line x1="342" y1="80" x2="398" y2="80" stroke="#22d3ee" stroke-width="2" stroke-dasharray="5,3"/>
+            <text x="370" y="68" text-anchor="middle" fill="#64748b" font-size="10">export periodically</text>
+            <rect x="400" y="40" width="340" height="80" rx="16" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="570" y="70" text-anchor="middle" fill="#86efac" font-size="13" font-weight="700">Your Database</text>
+            <text x="570" y="92" text-anchor="middle" fill="#64748b" font-size="11">Long-term backup · full history</text>
+            <text x="570" y="110" text-anchor="middle" fill="#64748b" font-size="10">thread_id + user_id mapping persisted here</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 7</div><h2>Mental Model</h2></div></div>
+      <div class="card">
+        <h3>Threads are like RAM — manage them or they overflow</h3>
+        <p>Just as a computer program manages heap memory to avoid leaks, your app must manage thread token accumulation. Every new message is like allocating more RAM. At some point, you must free the old memory (rotate) or compress it (summarize). The cost of not doing this is not a crash — it's a silent invoice that grows every day.</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>Persist thread_id per user in your DB. Monitor run.usage.total_tokens. Rotate or summarize when threads get long (50+ messages). OpenAI retains threads 30 days of inactivity — export important threads to your own DB. Never store thread history in memory only.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 8</div><h2>Thread Lifecycle Events</h2></div></div>
+      <div class="card">
+        <table>
+          <thead><tr><th>Event</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr><td>New user signs up</td><td>Create a thread, store thread_id in user profile</td></tr>
+            <tr><td>User returns next session</td><td>Load existing thread_id from DB, continue the thread</td></tr>
+            <tr><td>Thread reaches N messages</td><td>Summarize and rotate to new thread</td></tr>
+            <tr><td>User changes topic entirely</td><td>Create a new thread (topic switch)</td></tr>
+            <tr><td>User is inactive 30+ days</td><td>OpenAI may expire thread — recreate on next login</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 9</div><h2>Decision Framework</h2></div></div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Start a new thread when</div>
+            <ul>
+              <li>User starts a clearly new topic or task.</li>
+              <li>Thread message count exceeds your set threshold.</li>
+              <li>User explicitly requests "clear history."</li>
+              <li>Each user session is short and independent.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Keep the same thread when</div>
+            <ul>
+              <li>Conversation is continuous and context is needed throughout.</li>
+              <li>Thread is still small (under 30–50 messages).</li>
+              <li>User references earlier parts of the conversation frequently.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head"><div><div class="section-kicker">Section 10</div><h2>Pitfalls</h2></div></div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — Storing thread IDs in memory only</div>
+          <p>If your server restarts and thread IDs are only in memory, all users lose their conversation continuity. Always persist thread IDs in a database keyed by user ID.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — Not monitoring token growth</div>
+          <p>Without tracking <code>run.usage.total_tokens</code>, you won't know when threads are getting expensive. Add usage logging to every run and alert when per-run tokens exceed a threshold.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — Assuming OpenAI persists threads forever</div>
+          <p>Threads expire after periods of inactivity. For users who return after weeks away, gracefully handle <code>ThreadNotFoundError</code> by creating a new thread and informing the user that history was reset.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Interview insight</div>
+          <p>The question "how do you handle long conversations in AI apps?" is common. Answer with the three strategies (rotate, summarize-carry, let-truncate) and their trade-offs. Mention token monitoring as a cost-control practice.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 11</div><h2>Practice</h2></div></div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Design drill</div>
+          <p>Design a thread management system for a customer support chatbot that handles 10,000 users, each having ~10 conversations per month. What schema, rotation strategy, and monitoring would you use?</p>
+        </div>
+        <details>
+          <summary>Key design points</summary>
+          <ul>
+            <li>DB table: users(id, current_thread_id, thread_created_at, total_messages_count)</li>
+            <li>Rotate after 40 messages or 7 days, whichever comes first</li>
+            <li>Summarize on rotation: "Prior support context: [3 bullet summary]" as first message</li>
+            <li>Log run.usage.total_tokens per request to a metrics table for cost tracking</li>
+            <li>Alert when any thread exceeds 80k tokens per run</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head"><div><div class="section-kicker">Section 12</div><h2>Quiz &amp; Takeaways</h2></div></div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>Why do long threads increase cost per run?</strong>
+              <p>Every run sends the entire thread history as input context — more messages means more input tokens, which means higher cost per run even if the user's new message is short.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>What is the "summarize and carry" strategy?</strong>
+              <p>Ask the LLM to summarize the old thread, create a new thread, add the summary as the first message, then continue. Preserves key context while resetting token count.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>How long does OpenAI retain inactive threads?</strong>
+              <p>Approximately 30 days. Always export important thread history to your own database and handle ThreadNotFoundError gracefully in your app.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaways</div>
+          <p>Persist thread_id in DB. Monitor run.usage.total_tokens. Rotate at 40–50 messages or use summarize-carry to preserve context. OpenAI threads expire after 30 days inactive. Handle ThreadNotFoundError gracefully. Log token usage per run for cost visibility.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="14-assistants-api.html">
+        <div><div class="dir">Previous</div><div class="title">← Assistants API</div></div>
+      </a>
+      <a class="next" href="16-batch-apis.html">
+        <div><div class="dir">Next</div><div class="title">Batch APIs →</div></div>
+      </a>
+    </nav>
+    <footer class="footer">AI Genius · Pillar 3 / Byte 15 · AI Tools &amp; APIs</footer>
+  </div>
+</body>
+</html>

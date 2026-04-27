@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Top-P &amp; Top-K — AI Genius Byte 9</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#compare">Compare</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 9 · Pillar 1 · AI Foundations</div>
+          <h1>Top-P &amp; <span class="gradient">Top-K</span> Sampling</h1>
+          <p>After temperature reshapes the probability distribution, top-k and top-p act as filters — discarding low-probability tokens before sampling. Together they prevent the model from picking garbage tokens while preserving meaningful diversity.</p>
+          <div class="formula">sample from top tokens summing to probability p</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the cutoffs</a>
+            <a class="btn" href="#compare">Compare strategies</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 270" role="img" aria-label="Hero diagram showing top-k cutoff at rank 40 and top-p cutoff at cumulative probability 0.9 on a token probability distribution">
+            <rect x="20" y="20" width="320" height="230" rx="18" fill="rgba(139,92,246,0.05)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="180" y="44" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="900">Top-K vs Top-P Cutoff</text>
+
+            <!-- Probability bars -->
+            <rect x="36" y="60" width="22" height="100" rx="3" fill="rgba(16,185,129,0.7)"/>
+            <rect x="62" y="80" width="22" height="80" rx="3" fill="rgba(16,185,129,0.7)"/>
+            <rect x="88" y="95" width="22" height="65" rx="3" fill="rgba(16,185,129,0.7)"/>
+            <rect x="114" y="110" width="22" height="50" rx="3" fill="rgba(16,185,129,0.6)"/>
+            <rect x="140" y="122" width="22" height="38" rx="3" fill="rgba(16,185,129,0.5)"/>
+            <!-- Top-K cutoff line (at rank 5) -->
+            <line x1="166" y1="55" x2="166" y2="175" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="5,3"/>
+            <text x="168" y="52" fill="#fde68a" font-size="9" font-weight="700">Top-K=5</text>
+            <rect x="166" y="130" width="22" height="30" rx="3" fill="rgba(255,255,255,0.15)"/>
+            <rect x="192" y="135" width="22" height="25" rx="3" fill="rgba(255,255,255,0.1)"/>
+            <rect x="218" y="140" width="22" height="20" rx="3" fill="rgba(255,255,255,0.08)"/>
+            <rect x="244" y="145" width="22" height="15" rx="3" fill="rgba(255,255,255,0.06)"/>
+            <rect x="270" y="148" width="22" height="12" rx="3" fill="rgba(255,255,255,0.05)"/>
+            <rect x="296" y="150" width="22" height="10" rx="3" fill="rgba(255,255,255,0.04)"/>
+
+            <!-- Cumulative area fill (top-p 0.9) -->
+            <text x="100" y="190" text-anchor="middle" fill="#22d3ee" font-size="9" font-weight="700">← top-p nucleus (sum=0.9)</text>
+            <line x1="36" y1="180" x2="150" y2="180" stroke="#22d3ee" stroke-width="1.5"/>
+
+            <text x="220" y="208" text-anchor="middle" fill="#64748b" font-size="10">tokens outside nucleus (discarded)</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Why unconstrained temperature sampling can go wrong</div>
+          <p>With temperature alone, even high-quality models occasionally sample very low-probability tokens — producing random words, broken syntax, or bizarre insertions. Top-k and top-p act as safety nets: they truncate the distribution so only plausible tokens can be sampled, regardless of how high the temperature is.</p>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Problem</th><th>Solution</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Model outputs a random obscure word mid-sentence</td><td>Top-p 0.9 prevents tokens with &lt;10% cumulative probability from being chosen</td></tr>
+            <tr><td>Distribution has many tied tokens — sampling is unpredictable</td><td>Top-k 40 limits consideration to the 40 most probable tokens</td></tr>
+            <tr><td>Need diversity but not garbage</td><td>Temperature=0.8 + top-p=0.95 gives creative but coherent output</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">The core idea</div>
+          <p>Top-k says "only consider the K most probable tokens." Top-p (nucleus sampling) says "only consider the smallest set of tokens whose cumulative probability reaches p." Top-p is adaptive: when the model is confident, the nucleus is small (maybe just 2–3 tokens); when uncertain, it's larger.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-blue">Top-K (fixed count)</div>
+            <p>Always keeps exactly K tokens. When the model is very confident, K=40 still forces sampling from 40 options. When model is uncertain, K=40 might be too few.</p>
+            <div class="chips">
+              <span class="chip">fixed K tokens</span>
+              <span class="chip">simple</span>
+              <span class="chip">less adaptive</span>
+            </div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Top-P (adaptive nucleus)</div>
+            <p>Keeps a variable number of tokens summing to probability p. The nucleus shrinks when the model is confident and expands when it is uncertain — naturally adaptive.</p>
+            <div class="chips">
+              <span class="chip">cumulative prob</span>
+              <span class="chip">adaptive</span>
+              <span class="chip">nucleus sampling</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>The Formal Definition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p><strong>Top-K</strong>: After sorting tokens by probability, keep only the top K. Set all other probabilities to 0 and renormalize. Sample from this truncated distribution. Typical K: 20–50.</p>
+        <p><strong>Top-P (nucleus sampling)</strong>: Sort tokens by probability. Keep adding tokens to the "nucleus" until their cumulative probability reaches p. Sample from this nucleus. Typical p: 0.9–0.95.</p>
+        <table>
+          <thead>
+            <tr><th>Parameter</th><th>Typical value</th><th>Effect</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>top_k=1</td><td>—</td><td>Same as T=0: always picks highest-prob token</td></tr>
+            <tr><td>top_k=40</td><td>Common default</td><td>Limits to 40 candidates; removes garbage tokens</td></tr>
+            <tr><td>top_p=1.0</td><td>No filtering</td><td>All tokens eligible; only temperature shapes distribution</td></tr>
+            <tr><td>top_p=0.9</td><td>Common default</td><td>Nucleus = smallest set summing to 90% probability mass</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>The Visual</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" role="img" aria-label="Side by side comparison of top-k and top-p sampling showing how different confidence levels change nucleus size">
+            <!-- Left: Confident model, top-p small nucleus -->
+            <text x="190" y="28" text-anchor="middle" fill="#22d3ee" font-size="13" font-weight="900">Confident Model</text>
+            <text x="190" y="44" text-anchor="middle" fill="#64748b" font-size="10">Model strongly prefers "Paris"</text>
+            <rect x="20" y="56" width="340" height="220" rx="16" fill="rgba(34,211,238,0.05)" stroke="#22d3ee" stroke-width="1.5"/>
+
+            <!-- Bars -->
+            <rect x="40" y="80" width="32" height="140" rx="4" fill="rgba(16,185,129,0.7)"/>
+            <text x="56" y="236" text-anchor="middle" fill="#64748b" font-size="9">Paris</text>
+            <text x="56" y="75" text-anchor="middle" fill="#6ee7b7" font-size="9">0.75</text>
+
+            <rect x="80" y="130" width="32" height="90" rx="4" fill="rgba(16,185,129,0.4)"/>
+            <text x="96" y="236" text-anchor="middle" fill="#64748b" font-size="9">France</text>
+            <text x="96" y="125" text-anchor="middle" fill="#6ee7b7" font-size="9">0.15</text>
+
+            <rect x="120" y="190" width="32" height="30" rx="4" fill="rgba(255,255,255,0.15)"/>
+            <text x="136" y="236" text-anchor="middle" fill="#64748b" font-size="9">Lyon</text>
+
+            <rect x="160" y="200" width="32" height="20" rx="4" fill="rgba(255,255,255,0.08)"/>
+            <rect x="200" y="205" width="32" height="15" rx="4" fill="rgba(255,255,255,0.05)"/>
+            <rect x="240" y="208" width="32" height="12" rx="4" fill="rgba(255,255,255,0.04)"/>
+
+            <!-- top-p=0.9 bracket -->
+            <rect x="34" y="262" width="92" height="6" rx="3" fill="#22d3ee"/>
+            <text x="80" y="278" text-anchor="middle" fill="#22d3ee" font-size="10" font-weight="700">p=0.9 nucleus: 2 tokens</text>
+
+            <!-- Right: Uncertain model, top-p large nucleus -->
+            <text x="570" y="28" text-anchor="middle" fill="#8b5cf6" font-size="13" font-weight="900">Uncertain Model</text>
+            <text x="570" y="44" text-anchor="middle" fill="#64748b" font-size="10">Model unsure what word comes next</text>
+            <rect x="400" y="56" width="340" height="220" rx="16" fill="rgba(139,92,246,0.05)" stroke="#8b5cf6" stroke-width="1.5"/>
+
+            <rect x="420" y="155" width="32" height="65" rx="4" fill="rgba(139,92,246,0.5)"/>
+            <text x="436" y="236" text-anchor="middle" fill="#64748b" font-size="9">walked</text>
+            <text x="436" y="150" text-anchor="middle" fill="#c4b5fd" font-size="9">0.17</text>
+
+            <rect x="460" y="160" width="32" height="60" rx="4" fill="rgba(139,92,246,0.45)"/>
+            <text x="476" y="236" text-anchor="middle" fill="#64748b" font-size="9">ran</text>
+
+            <rect x="500" y="165" width="32" height="55" rx="4" fill="rgba(139,92,246,0.4)"/>
+            <text x="516" y="236" text-anchor="middle" fill="#64748b" font-size="9">moved</text>
+
+            <rect x="540" y="170" width="32" height="50" rx="4" fill="rgba(139,92,246,0.35)"/>
+            <text x="556" y="236" text-anchor="middle" fill="#64748b" font-size="9">jumped</text>
+
+            <rect x="580" y="174" width="32" height="46" rx="4" fill="rgba(139,92,246,0.3)"/>
+            <text x="596" y="236" text-anchor="middle" fill="#64748b" font-size="9">drove</text>
+
+            <rect x="620" y="178" width="32" height="42" rx="4" fill="rgba(139,92,246,0.2)"/>
+            <text x="636" y="236" text-anchor="middle" fill="#64748b" font-size="9">flew</text>
+
+            <!-- top-p=0.9 bracket (larger) -->
+            <rect x="414" y="262" width="262" height="6" rx="3" fill="#8b5cf6"/>
+            <text x="545" y="278" text-anchor="middle" fill="#8b5cf6" font-size="10" font-weight="700">p=0.9 nucleus: 6+ tokens</text>
+          </svg>
+          <p style="font-size:12px; color:var(--soft); margin-top:8px; text-align:center;">Top-P is adaptive: when the model is confident, the nucleus contains 2 tokens; when uncertain, it expands to include many plausible options.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="compare">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>When Each Matters</h2>
+        </div>
+      </div>
+      <div class="card">
+        <table>
+          <thead>
+            <tr><th>Scenario</th><th>Top-K effect</th><th>Top-P effect</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Model very confident (peaked dist.)</td><td>K=40 still forces 40 candidates</td><td>p=0.9 gives only 2–3 candidates</td></tr>
+            <tr><td>Model uncertain (flat dist.)</td><td>K=40 gives good coverage</td><td>p=0.9 might include 40+ candidates</td></tr>
+            <tr><td>Creative generation</td><td>Higher K allows more variety</td><td>Higher p (0.95–1.0) allows more variety</td></tr>
+            <tr><td>Factual extraction</td><td>K=1 or T=0 preferred</td><td>p=0.1 or T=0 preferred</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Under the Hood</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">How top-p and top-k interact in practice</div>
+          <p>Most modern LLM APIs apply: temperature first (reshape logits), then top-k (hard count cutoff), then top-p (cumulative probability cutoff), then sample. The effective candidate set is the intersection. Setting both K=40 and p=0.9 means: keep up to 40 tokens, but also discard tokens beyond the 90th cumulative percentile.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 140" role="img" aria-label="Combined filter showing temperature then top-k then top-p applied sequentially to narrow candidate tokens before sampling">
+            <text x="380" y="22" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="900">Combined Sampling Pipeline (temperature → top-k → top-p → sample)</text>
+            <rect x="30" y="40" width="120" height="70" rx="12" fill="rgba(245,158,11,0.1)" stroke="#f59e0b"/>
+            <text x="90" y="72" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">All 50K tokens</text>
+            <text x="90" y="88" text-anchor="middle" fill="#64748b" font-size="9">after temperature</text>
+
+            <text x="177" y="78" text-anchor="middle" fill="#22d3ee" font-size="16">→</text>
+
+            <rect x="200" y="40" width="140" height="70" rx="12" fill="rgba(16,185,129,0.1)" stroke="#10b981"/>
+            <text x="270" y="72" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="700">Top-K: 40 tokens</text>
+            <text x="270" y="88" text-anchor="middle" fill="#64748b" font-size="9">hard count filter</text>
+
+            <text x="367" y="78" text-anchor="middle" fill="#22d3ee" font-size="16">→</text>
+
+            <rect x="386" y="40" width="160" height="70" rx="12" fill="rgba(139,92,246,0.1)" stroke="#8b5cf6"/>
+            <text x="466" y="72" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="700">Top-P: 5–25 tokens</text>
+            <text x="466" y="88" text-anchor="middle" fill="#64748b" font-size="9">cumulative prob filter</text>
+
+            <text x="573" y="78" text-anchor="middle" fill="#22d3ee" font-size="16">→</text>
+
+            <rect x="590" y="40" width="140" height="70" rx="12" fill="rgba(34,211,238,0.1)" stroke="#22d3ee"/>
+            <text x="660" y="72" text-anchor="middle" fill="#67e8f9" font-size="11" font-weight="700">Sample 1 token</text>
+            <text x="660" y="88" text-anchor="middle" fill="#64748b" font-size="9">next token output</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Mental Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>The curated shortlist</h3>
+        <p>Temperature resizes every token's slot on the roulette wheel. Top-k removes all but the K largest slots from the wheel entirely. Top-p goes further: it removes any slot below a threshold, keeping only the "interesting" candidates. Sampling then spins the reduced wheel. Together, they ensure you only sample from the plausible part of the distribution.</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>Top-K: keep top K tokens by probability (fixed count). Top-P: keep smallest set summing to probability p (adaptive count). Top-P is usually preferred because it adapts to model confidence. Typical production setting: temperature=0.7, top-p=0.9.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>Recommended Settings</h2>
+        </div>
+      </div>
+      <div class="card">
+        <table>
+          <thead>
+            <tr><th>Use case</th><th>Temperature</th><th>Top-P</th><th>Top-K</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Structured extraction (JSON)</td><td>0</td><td>1.0</td><td>1</td></tr>
+            <tr><td>Code generation</td><td>0.2</td><td>0.95</td><td>40</td></tr>
+            <tr><td>Conversational chat</td><td>0.7</td><td>0.9</td><td>40</td></tr>
+            <tr><td>Creative writing</td><td>1.0</td><td>0.95</td><td>50</td></tr>
+            <tr><td>Brainstorming</td><td>1.2</td><td>1.0</td><td>100</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Decision Framework</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Use Top-P when</div>
+            <ul>
+              <li>Model confidence varies across different turns or topics.</li>
+              <li>You want adaptive diversity that scales with uncertainty.</li>
+              <li>General-purpose chat or content generation.</li>
+              <li>You have no strong reason to prefer top-k.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Use Top-K when</div>
+            <ul>
+              <li>You want a hard cap on vocabulary diversity (predictable).</li>
+              <li>Domain-specific generation where large vocabulary is undesirable.</li>
+              <li>Running on hardware with token-count constraints.</li>
+              <li>Combined with top-p for double-filtering.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1</div>
+          <p>Setting top-p=1.0 without reducing temperature. With p=1.0, all tokens are eligible — temperature alone controls diversity. This is fine if intended, but accidentally setting p=1.0 at T=1 removes a safety net against garbage tokens.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2</div>
+          <p>Using top-k alone for creative tasks. Top-k=40 with T=1 can still produce repetitive outputs when the model is confident — the 40 candidates might all be semantically similar. Top-p is more adaptive in this case.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3</div>
+          <p>Confusing top-p with probability threshold. top-p is a cumulative probability threshold applied to the sorted distribution — it is NOT a per-token minimum probability filter. A token with p=0.001 can still make the nucleus if there are enough similar low-probability tokens.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Sampling parameter drill</div>
+          <p>Choose appropriate temperature + top-p settings and explain your reasoning.</p>
+          <ul>
+            <li>A customer service bot that must stay on-topic and avoid errors</li>
+            <li>A poetry generator for a creative writing app</li>
+            <li>An API that extracts structured medical entities from clinical notes</li>
+          </ul>
+        </div>
+        <details>
+          <summary>Suggested answers</summary>
+          <ul>
+            <li>Customer service: T=0.5, top-p=0.9 — consistent, safe, but not robotic; top-p prevents random off-topic tokens</li>
+            <li>Poetry generator: T=1.1, top-p=0.95 — high creativity, top-p still prevents very low probability garbage tokens</li>
+            <li>Medical entity extraction: T=0, top-p=1.0 (or top-k=1) — deterministic output required; exact field names and structure must be consistent</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>What is the key difference between top-k and top-p?</strong>
+              <p>Top-k keeps a fixed count of K tokens. Top-p keeps an adaptive count — however many tokens sum to cumulative probability p. Top-p shrinks when the model is confident and expands when uncertain.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>Why is top-p generally preferred over top-k alone?</strong>
+              <p>Because top-p adapts to model confidence. When the model strongly prefers one token (peaked distribution), top-p gives a small nucleus. When uncertain (flat distribution), the nucleus is larger — naturally matching the model's uncertainty.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>In what order are temperature, top-k, and top-p typically applied?</strong>
+              <p>Temperature reshapes logits first, then top-k filters to the K highest probability tokens, then top-p further filters to the nucleus summing to p, then sampling picks the final token from this reduced set.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaway</div>
+          <p>Top-K and top-P are filters applied after temperature to prevent garbage token sampling. Top-P (nucleus sampling) is adaptive and generally preferred. Combine temperature + top-p for most use cases: T=0 for structured, T=0.7+p=0.9 for chat, T=1+p=0.95 for creative.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="08-temperature.html">
+        <span>←</span>
+        <div>
+          <div class="dir">Previous</div>
+          <div class="title">Temperature</div>
+        </div>
+      </a>
+      <a class="next" href="10-sampling-strategies.html">
+        <div>
+          <div class="dir">Next</div>
+          <div class="title">Sampling Strategies</div>
+        </div>
+        <span>→</span>
+      </a>
+    </nav>
+
+    <footer class="footer">
+      AI Genius · Pillar 1 / Byte 9 · AI Foundations
+    </footer>
+  </div>
+</body>
+</html>

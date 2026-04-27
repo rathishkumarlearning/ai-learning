@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Latency Optimization — AI Genius Byte 19</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#code">Code</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 19 · Pillar 5 · Deploy AI</div>
+          <h1>Latency <span class="gradient">Optimization</span></h1>
+          <p>The most important latency metric for AI chat is Time to First Token (TTFT) — how long until the user sees the first word. Optimise TTFT first by streaming immediately. Then layer on: prompt caching for repeated system prompts, model tiering (use Haiku for simple tasks), and HTTP/2 connection pooling to eliminate per-request TLS handshakes.</p>
+          <div class="formula">TTFT optimization → cache hot prompts → stream immediately</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the techniques</a>
+            <a class="btn" href="#code">View the code</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Latency breakdown showing TTFT with and without optimisations">
+            <defs>
+              <linearGradient id="heroGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="rgba(236,72,153,0.22)"/>
+                <stop offset="100%" stop-color="rgba(139,92,246,0.12)"/>
+              </linearGradient>
+            </defs>
+            <rect x="10" y="10" width="360" height="280" rx="16" fill="url(#heroGrad)" stroke="#ec4899" stroke-width="1.5"/>
+            <text x="190" y="38" text-anchor="middle" fill="#fbcfe8" font-size="12" font-weight="900">TTFT Comparison</text>
+            <!-- Without optimisation -->
+            <text x="30" y="62" fill="#94a3b8" font-size="9">Without optimisation</text>
+            <rect x="30" y="68" width="30" height="14" rx="3" fill="#f43f5e"/>
+            <text x="45" y="80" text-anchor="middle" fill="#fff" font-size="7">TLS</text>
+            <rect x="60" y="68" width="60" height="14" rx="3" fill="#8b5cf6"/>
+            <text x="90" y="80" text-anchor="middle" fill="#fff" font-size="7">system prompt</text>
+            <rect x="120" y="68" width="110" height="14" rx="3" fill="#ec4899"/>
+            <text x="175" y="80" text-anchor="middle" fill="#fff" font-size="7">LLM processing</text>
+            <rect x="230" y="68" width="30" height="14" rx="3" fill="#f59e0b"/>
+            <text x="245" y="80" text-anchor="middle" fill="#fff" font-size="7">TTFT</text>
+            <text x="265" y="80" fill="#f43f5e" font-size="9" font-weight="700">~3.2s</text>
+            <!-- With optimisation -->
+            <text x="30" y="106" fill="#94a3b8" font-size="9">With optimisation</text>
+            <rect x="30" y="112" width="8" height="14" rx="3" fill="#f43f5e" opacity="0.5"/>
+            <text x="46" y="124" text-anchor="middle" fill="#94a3b8" font-size="7">pool</text>
+            <rect x="42" y="112" width="18" height="14" rx="3" fill="#8b5cf6" opacity="0.5"/>
+            <text x="51" y="124" text-anchor="middle" fill="#94a3b8" font-size="7">cache</text>
+            <rect x="60" y="112" width="80" height="14" rx="3" fill="#10b981"/>
+            <text x="100" y="124" text-anchor="middle" fill="#fff" font-size="7">LLM processing</text>
+            <rect x="140" y="112" width="22" height="14" rx="3" fill="#f59e0b"/>
+            <text x="151" y="124" text-anchor="middle" fill="#fff" font-size="7">TTFT</text>
+            <text x="168" y="124" fill="#10b981" font-size="9" font-weight="700">~0.9s ↓72%</text>
+            <!-- techniques list -->
+            <rect x="20" y="155" width="340" height="115" rx="10" fill="rgba(0,0,0,0.25)"/>
+            <text x="35" y="174" fill="#fde68a" font-size="10" font-weight="700">Key Techniques</text>
+            <text x="35" y="192" fill="#6ee7b7" font-size="9">① Stream immediately — don't buffer full response</text>
+            <text x="35" y="208" fill="#a5f3fc" font-size="9">② Prompt cache — skip re-tokenising system prompt</text>
+            <text x="35" y="224" fill="#c4b5fd" font-size="9">③ Model tiering — Haiku for simple, Sonnet for complex</text>
+            <text x="35" y="240" fill="#fbcfe8" font-size="9">④ Connection pool — reuse TLS sessions (HTTP/2)</text>
+            <text x="35" y="256" fill="#fde68a" font-size="9">⑤ Edge deployment — reduce network RTT</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. Pain -->
+    <section class="section" id="pain">
+      <h2>The Problem</h2>
+      <div class="pain">
+        <p>Your AI chat response takes 3 seconds before showing any text. Users assume the app is broken and refresh. A 3-second blank screen drives abandonment. But the model itself only takes 1 second — the other 2 seconds are TLS handshake, system prompt processing overhead, and buffering the full response before sending it.</p>
+      </div>
+    </section>
+
+    <!-- 2. Intuition -->
+    <section class="section" id="intuition">
+      <h2>The Intuition</h2>
+      <div class="insight">
+        <p>Perceived latency &ne; actual latency. If you stream the first token in 400ms, the user sees the app is "thinking" and stays engaged through a 10-second full response. TTFT is the metric that matters for chat. Optimise it first — then worry about total response time.</p>
+      </div>
+    </section>
+
+    <!-- 3. Formal Definition -->
+    <section class="section" id="definition">
+      <h2>The Five Latency Levers</h2>
+      <div class="card">
+        <table class="table">
+          <thead><tr><th>Lever</th><th>Saves</th><th>Effort</th></tr></thead>
+          <tbody>
+            <tr><td>Streaming (SSE)</td><td>Perceived: entire response time</td><td>Low — one line change</td></tr>
+            <tr><td>Prompt caching</td><td>System prompt processing: ~500ms + cost</td><td>Low — add cache_control header</td></tr>
+            <tr><td>Model tiering</td><td>Inference time: 50–80%</td><td>Medium — classify request complexity</td></tr>
+            <tr><td>Connection pooling</td><td>TLS handshake: 100–300ms</td><td>Low — use httpx with HTTP/2</td></tr>
+            <tr><td>Edge/CDN deployment</td><td>Network RTT: 50–200ms</td><td>High — multi-region deploy</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. Visual -->
+    <section class="section" id="visual">
+      <h2>Latency Breakdown &amp; Where to Cut</h2>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 300" style="width:100%;max-width:700px;display:block;margin:0 auto" role="img" aria-label="Waterfall diagram showing latency breakdown for baseline vs optimised AI request">
+        <defs>
+          <marker id="flowArrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#8b5cf6"/>
+          </marker>
+        </defs>
+        <rect x="0" y="0" width="700" height="300" rx="16" fill="#0f172a"/>
+        <text x="350" y="22" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="700">Request Waterfall (3 200ms → 900ms)</text>
+
+        <!-- Timeline ruler -->
+        <line x1="100" y1="42" x2="680" y2="42" stroke="#334155" stroke-width="1"/>
+        <text x="100" y="38" text-anchor="middle" fill="#475569" font-size="8">0ms</text>
+        <text x="292" y="38" text-anchor="middle" fill="#475569" font-size="8">1000ms</text>
+        <text x="484" y="38" text-anchor="middle" fill="#475569" font-size="8">2000ms</text>
+        <text x="676" y="38" text-anchor="middle" fill="#475569" font-size="8">3000ms</text>
+
+        <!-- Baseline row labels -->
+        <text x="92" y="70" text-anchor="end" fill="#94a3b8" font-size="9">DNS+TCP</text>
+        <text x="92" y="95" text-anchor="end" fill="#94a3b8" font-size="9">TLS</text>
+        <text x="92" y="120" text-anchor="end" fill="#94a3b8" font-size="9">Sys Prompt</text>
+        <text x="92" y="145" text-anchor="end" fill="#94a3b8" font-size="9">LLM Infer.</text>
+        <text x="92" y="170" text-anchor="end" fill="#94a3b8" font-size="9">TTFT</text>
+
+        <!-- Baseline bars -->
+        <rect x="100" y="58" width="38" height="16" rx="3" fill="#475569"/>
+        <rect x="138" y="83" width="58" height="16" rx="3" fill="#f43f5e"/>
+        <rect x="196" y="108" width="115" height="16" rx="3" fill="#8b5cf6"/>
+        <rect x="311" y="133" width="250" height="16" rx="3" fill="#ec4899"/>
+        <line x1="561" y1="149" x2="561" y2="163" stroke="#f59e0b" stroke-width="1.5"/>
+        <rect x="555" y="163" width="8" height="8" rx="2" fill="#f59e0b"/>
+        <text x="575" y="172" fill="#f59e0b" font-size="9" font-weight="700">TTFT 3.2s</text>
+
+        <!-- Optimised row labels -->
+        <text x="92" y="215" text-anchor="end" fill="#6ee7b7" font-size="9">pooled</text>
+        <text x="92" y="235" text-anchor="end" fill="#6ee7b7" font-size="9">cached</text>
+        <text x="92" y="255" text-anchor="end" fill="#6ee7b7" font-size="9">LLM Infer.</text>
+        <text x="92" y="278" text-anchor="end" fill="#6ee7b7" font-size="9">TTFT</text>
+
+        <text x="350" y="198" text-anchor="middle" fill="#475569" font-size="8">— — — optimised — — —</text>
+
+        <!-- Optimised bars -->
+        <rect x="100" y="203" width="8" height="14" rx="3" fill="#475569" opacity="0.5"/>
+        <text x="112" y="214" fill="#64748b" font-size="7">~0 (reuse)</text>
+        <rect x="100" y="223" width="12" height="14" rx="3" fill="#10b981" opacity="0.7"/>
+        <text x="116" y="234" fill="#6ee7b7" font-size="7">cache hit</text>
+        <rect x="112" y="243" width="155" height="14" rx="3" fill="#10b981"/>
+        <line x1="267" y1="257" x2="267" y2="268" stroke="#f59e0b" stroke-width="1.5"/>
+        <rect x="261" y="268" width="8" height="8" rx="2" fill="#f59e0b"/>
+        <text x="278" y="277" fill="#10b981" font-size="9" font-weight="700">TTFT 0.9s ↓72%</text>
+      </svg>
+    </section>
+
+    <!-- 5. Code -->
+    <section class="section" id="code">
+      <h2>Code: Streaming + Prompt Caching + Model Tiering</h2>
+      <div class="compare">
+        <div class="compare-card">
+          <div class="compare-label">Streaming with prompt caching (Anthropic)</div>
+          <pre><code>import anthropic
+import httpx
+
+# HTTP/2 connection pool — reuse TLS sessions
+_transport = httpx.AsyncHTTPTransport(http2=True)
+_http_client = httpx.AsyncClient(transport=_transport)
+client = anthropic.AsyncAnthropic(http_client=_http_client)
+
+SYSTEM_PROMPT = """You are a helpful AI assistant.
+[... 2000 tokens of context ...]"""  # mark for caching
+
+async def stream_chat(user_message: str):
+    """Stream response with prompt caching enabled."""
+    async with client.messages.stream(
+        model="claude-3-5-sonnet-20241022",
+        max_tokens=1024,
+        system=[
+            {
+                "type": "text",
+                "text": SYSTEM_PROMPT,
+                "cache_control": {"type": "ephemeral"},
+                # ↑ tells Anthropic to cache this block
+                # subsequent requests skip re-tokenising it
+                # saves ~500ms + 90% of input token cost
+            }
+        ],
+        messages=[
+            {"role": "user", "content": user_message}
+        ],
+    ) as stream:
+        async for text in stream.text_stream:
+            yield text   # yield each token as it arrives</code></pre>
+        </div>
+        <div class="compare-card">
+          <div class="compare-label">Model tiering — route by complexity</div>
+          <pre><code">COMPLEXITY_KEYWORDS = [
+    "analyze", "compare", "explain why",
+    "write a", "code", "summarise",
+]
+
+def classify_complexity(message: str) -> str:
+    """Return model slug based on message complexity."""
+    msg_lower = message.lower()
+    is_complex = any(
+        kw in msg_lower
+        for kw in COMPLEXITY_KEYWORDS
+    )
+    if is_complex:
+        return "claude-3-5-sonnet-20241022"  # slower, smarter
+    return "claude-3-haiku-20240307"          # 3–5x faster
+
+async def smart_stream(message: str):
+    model = classify_complexity(message)
+    async with client.messages.stream(
+        model=model,
+        max_tokens=512,
+        system=[{
+            "type": "text",
+            "text": SYSTEM_PROMPT,
+            "cache_control": {"type": "ephemeral"},
+        }],
+        messages=[{"role": "user",
+                   "content": message}],
+    ) as stream:
+        first = True
+        async for text in stream.text_stream:
+            if first:
+                # log TTFT on first token
+                import time
+                # ttft = time.perf_counter() - start
+                first = False
+            yield text</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Under the Hood -->
+    <section class="section" id="hood">
+      <h2>Under the Hood</h2>
+      <div class="hood">
+        <p><strong>Prompt caching</strong> works by the API provider keeping the KV cache for a processed prompt block in memory for a short window (typically 5 minutes). On cache hits, the server skips the prefill step for that block, directly starting generation — which is where most TTFT savings come from. You pay ~10% of the normal input token price for cache hits.</p>
+      </div>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 170" style="width:100%;max-width:560px;display:block;margin:1.5rem auto" role="img" aria-label="Prompt cache hit vs miss: cache miss prefills system prompt, cache hit skips to generation">
+        <rect x="0" y="0" width="560" height="170" rx="12" fill="#0f172a"/>
+        <text x="140" y="20" text-anchor="middle" fill="#f43f5e" font-size="10" font-weight="700">Cache MISS (first request)</text>
+        <rect x="20" y="30" width="80" height="28" rx="6" fill="#1e293b" stroke="#8b5cf6" stroke-width="1"/>
+        <text x="60" y="49" text-anchor="middle" fill="#c4b5fd" font-size="9">tokenise sys</text>
+        <rect x="110" y="30" width="80" height="28" rx="6" fill="#1e293b" stroke="#8b5cf6" stroke-width="1"/>
+        <text x="150" y="49" text-anchor="middle" fill="#c4b5fd" font-size="9">prefill KV</text>
+        <rect x="200" y="30" width="80" height="28" rx="6" fill="#1e293b" stroke="#10b981" stroke-width="1"/>
+        <text x="240" y="49" text-anchor="middle" fill="#6ee7b7" font-size="9">generate</text>
+        <defs>
+          <marker id="hoodArr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#22d3ee"/>
+          </marker>
+        </defs>
+        <line x1="100" y1="44" x2="110" y2="44" stroke="#22d3ee" stroke-width="1" marker-end="url(#hoodArr)"/>
+        <line x1="190" y1="44" x2="200" y2="44" stroke="#22d3ee" stroke-width="1" marker-end="url(#hoodArr)"/>
+        <text x="155" y="75" text-anchor="middle" fill="#f43f5e" font-size="9">~600ms total to first token</text>
+
+        <text x="400" y="20" text-anchor="middle" fill="#10b981" font-size="10" font-weight="700">Cache HIT (repeat request)</text>
+        <rect x="305" y="30" width="80" height="28" rx="6" fill="#1e293b" stroke="#10b981" stroke-width="1"/>
+        <text x="345" y="44" text-anchor="middle" fill="#6ee7b7" font-size="8">cache hit ✓</text>
+        <text x="345" y="56" text-anchor="middle" fill="#64748b" font-size="7">skip prefill</text>
+        <rect x="395" y="30" width="80" height="28" rx="6" fill="#1e293b" stroke="#10b981" stroke-width="1"/>
+        <text x="435" y="49" text-anchor="middle" fill="#6ee7b7" font-size="9">generate</text>
+        <line x1="385" y1="44" x2="395" y2="44" stroke="#22d3ee" stroke-width="1" marker-end="url(#hoodArr)"/>
+        <text x="400" y="75" text-anchor="middle" fill="#10b981" font-size="9">~120ms total to first token ↓80%</text>
+
+        <text x="280" y="115" text-anchor="middle" fill="#94a3b8" font-size="9">KV cache stored in provider memory for 5 min</text>
+        <text x="280" y="132" text-anchor="middle" fill="#64748b" font-size="8">Cost: cache miss = 1x · cache hit = 0.1x input tokens</text>
+        <text x="280" y="150" text-anchor="middle" fill="#64748b" font-size="8">Requirement: system prompt block must be ≥ 1024 tokens</text>
+      </svg>
+    </section>
+
+    <!-- 7. Mental Model -->
+    <section class="section" id="mental-model">
+      <h2>Mental Model</h2>
+      <div class="insight">
+        <p>Think of AI latency like a restaurant order. The waiter (streaming) doesn't wait for the full meal — they bring each dish as it's ready. The chef (model) has a prep board for common ingredients (prompt cache) — they don't re-chop onions every time. The kitchen uses the right tool: sous chef (Haiku) for simple orders, head chef (Sonnet) for complex ones.</p>
+      </div>
+      <div class="memory-box">
+        <strong>Remember:</strong> Stream first (biggest perceived win). Cache repeated system prompts (cost + latency). Route simple queries to faster/cheaper models. Pool HTTP connections to avoid TLS overhead.
+      </div>
+    </section>
+
+    <!-- 8. AWS Lens -->
+    <section class="section" id="aws">
+      <h2>AWS Lens</h2>
+      <table class="table">
+        <thead>
+          <tr><th>Technique</th><th>AWS Implementation</th><th>Savings</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Streaming</td><td>Bedrock InvokeModelWithResponseStream</td><td>Perceived latency: full response time</td></tr>
+          <tr><td>Prompt caching</td><td>Bedrock prompt caching (supported models)</td><td>TTFT: 50–80% + 90% input cost</td></tr>
+          <tr><td>Model tiering</td><td>Bedrock model selection (Haiku vs Sonnet)</td><td>Latency: 3–5×, cost: 10–20×</td></tr>
+          <tr><td>Connection pooling</td><td>boto3 client reuse + HTTP adapter</td><td>Per-request: 100–300ms</td></tr>
+          <tr><td>Edge deployment</td><td>CloudFront + Lambda@Edge + Bedrock multi-region</td><td>RTT: 50–200ms</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 9. Decision Framework -->
+    <section class="section" id="decision">
+      <h2>Decision Framework</h2>
+      <div class="decision-grid">
+        <div class="decision-card">
+          <div class="decision-q">What to optimise first?</div>
+          <div class="decision-a">Always implement streaming first — it costs nothing and dramatically improves perceived responsiveness. Then add prompt caching if your system prompt is &gt;1024 tokens. Model tiering third. Connection pooling is a free win but a small one.</div>
+        </div>
+        <div class="decision-card">
+          <div class="decision-q">When does prompt caching apply?</div>
+          <div class="decision-a">Prompt caching requires the cached block to be at least 1024 tokens. If your system prompt is shorter, caching isn't possible. Pad it with context (persona, guidelines, few-shot examples) to reach the threshold.</div>
+        </div>
+        <div class="decision-card">
+          <div class="decision-q">How to classify complexity for model tiering?</div>
+          <div class="decision-a">Start with keyword heuristics (writing, coding, analysis → Sonnet; questions, lookups → Haiku). Optionally add a fast classifier: run a cheap Haiku call first to estimate complexity, then route. Measure quality and cost for both paths.</div>
+        </div>
+        <div class="decision-card">
+          <div class="decision-q">What is a good TTFT target?</div>
+          <div class="decision-a">Under 500ms: users barely notice. 500ms–1s: acceptable. 1s–3s: users notice but wait. Over 3s: abandonment risk. Target &lt;500ms TTFT for chat interfaces. For background jobs, total latency matters more than TTFT.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. Pitfalls -->
+    <section class="section" id="pitfalls">
+      <h2>Pitfalls &amp; Interview Prep</h2>
+      <div class="pitfall">
+        <strong>Pitfall: Buffering the full response before streaming.</strong> Some frameworks or middleware buffer the entire response. If you stream from the LLM but your web framework buffers, the user still waits for the full response. Verify the stream reaches the browser with DevTools → Network → Response.
+      </div>
+      <div class="pitfall">
+        <strong>Pitfall: Creating a new HTTP client per request.</strong> If you instantiate <code>anthropic.Anthropic()</code> or <code>httpx.AsyncClient()</code> inside the request handler, a new TLS connection is established on every call. Create the client once at module level and reuse it.
+      </div>
+      <div class="interview">
+        <strong>Interview question:</strong> "Your AI chat app feels slow. How do you diagnose and fix it?"
+        <br><em>Answer:</em> First, measure TTFT with browser DevTools. If TTFT &gt;1s, the fixes in order are: (1) enable streaming so the first token reaches the client immediately; (2) add prompt caching for the system prompt; (3) check if a faster model tier can handle the request. Also verify the HTTP client is created at module level and not per-request — TLS handshake overhead adds 100–300ms per cold connection.
+      </div>
+    </section>
+
+    <!-- 11. Practice -->
+    <section class="section" id="drill">
+      <h2>Practice</h2>
+      <div class="drill">
+        <strong>Drill:</strong> Measure and then reduce TTFT by at least 50% in an existing AI app.
+      </div>
+      <details>
+        <summary>Step-by-step guide</summary>
+        <ol>
+          <li>Open DevTools → Network. Send a chat message and record the time from request start to first byte received. This is your baseline TTFT.</li>
+          <li>If the endpoint returns a full response (not streaming), switch to SSE streaming. Measure TTFT again — it should drop dramatically.</li>
+          <li>Move the Anthropic/OpenAI client instantiation outside the request handler to module level.</li>
+          <li>If your system prompt is &gt;1024 tokens, add <code>cache_control: {type: "ephemeral"}</code> to it and re-measure.</li>
+          <li>Add model tiering: route simple keyword-lookup questions to Haiku, complex reasoning to Sonnet.</li>
+          <li>Record the final TTFT and compute the percentage improvement.</li>
+        </ol>
+      </details>
+    </section>
+
+    <!-- 12. Quiz -->
+    <section class="section" id="quiz">
+      <h2>Quiz &amp; Takeaways</h2>
+      <div class="quiz">
+        <p><strong>Q1: What is TTFT and why is it the most important latency metric for AI chat?</strong></p>
+        <div class="option">Total Time to Finish Token — the time for the complete response to arrive</div>
+        <div class="option correct">Time to First Token — the time until the user sees the first word, which drives perceived responsiveness and reduces abandonment</div>
+        <div class="option">Time to Final Transfer — the time to upload the request body</div>
+      </div>
+      <div class="quiz">
+        <p><strong>Q2: What is the minimum system prompt size required for prompt caching to apply?</strong></p>
+        <div class="option correct">1 024 tokens — the cached block must meet this threshold</div>
+        <div class="option">Any size — caching applies to all prompts</div>
+        <div class="option">4 096 tokens — one full context window page</div>
+      </div>
+      <div class="quiz">
+        <p><strong>Q3: Why should the HTTP client be created at module level rather than per request?</strong></p>
+        <div class="option">Module-level clients are thread-safe by default</div>
+        <div class="option">Python garbage collects per-request clients more slowly</div>
+        <div class="option correct">Reusing the client reuses the underlying TLS connection, saving 100–300ms per request that would otherwise be spent on the TLS handshake</div>
+      </div>
+      <div class="memory-box">
+        <strong>Remember:</strong> Stream first (perceived latency). Cache system prompts ≥1024 tokens (cost + TTFT). Route by complexity (Haiku vs Sonnet). Create HTTP clients once at module level (TLS reuse).
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a href="18-scaling-ai-services.html">← Byte 18: Scaling AI Services</a>
+      <a href="20-cold-starts.html">Byte 20: Cold Starts →</a>
+    </nav>
+
+    <footer>
+      <p>AI Genius · Pillar 5: Deploy AI · Byte 19 of 25</p>
+    </footer>
+  </div>
+</body>
+</html>

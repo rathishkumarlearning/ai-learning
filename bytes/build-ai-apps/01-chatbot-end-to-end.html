@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Chatbot End-to-End — AI Genius Byte 1</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#code">Code</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 1 · Pillar 4 · Build AI Apps</div>
+          <h1>Chatbot <span class="gradient">End-to-End</span></h1>
+          <p>A production chatbot is more than a text box. It needs message array state, streaming responses, a clean UI, and a backend that wires user input to the model. Every piece matters: drop one and the experience degrades immediately.</p>
+          <div class="formula">user message → append → API call → stream → append → render</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the flow</a>
+            <a class="btn" href="#code">View the code</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Hero diagram of chatbot architecture with frontend, backend, and model">
+            <defs>
+              <linearGradient id="frontGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="rgba(34,211,238,0.22)"/>
+                <stop offset="100%" stop-color="rgba(34,211,238,0.05)"/>
+              </linearGradient>
+              <linearGradient id="backGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="rgba(139,92,246,0.22)"/>
+                <stop offset="100%" stop-color="rgba(139,92,246,0.05)"/>
+              </linearGradient>
+              <marker id="heroArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <rect x="14" y="20" width="108" height="260" rx="16" fill="url(#frontGrad)" stroke="#22d3ee" stroke-width="1.5"/>
+            <text x="68" y="44" text-anchor="middle" fill="#67e8f9" font-size="11" font-weight="900">Frontend</text>
+            <rect x="24" y="58" width="88" height="28" rx="8" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)"/>
+            <text x="68" y="77" text-anchor="middle" fill="#e0f2fe" font-size="9" class="mono">messages[]</text>
+            <rect x="24" y="96" width="88" height="28" rx="8" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)"/>
+            <text x="68" y="115" text-anchor="middle" fill="#e0f2fe" font-size="9" class="mono">TextInput</text>
+            <rect x="24" y="134" width="88" height="28" rx="8" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)"/>
+            <text x="68" y="153" text-anchor="middle" fill="#e0f2fe" font-size="9" class="mono">StreamDisplay</text>
+            <rect x="24" y="172" width="88" height="28" rx="8" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)"/>
+            <text x="68" y="191" text-anchor="middle" fill="#e0f2fe" font-size="9" class="mono">SendButton</text>
+
+            <rect x="136" y="100" width="108" height="100" rx="16" fill="url(#backGrad)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="190" y="124" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="900">FastAPI</text>
+            <rect x="146" y="136" width="88" height="26" rx="8" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)"/>
+            <text x="190" y="153" text-anchor="middle" fill="#e0f2fe" font-size="9" class="mono">POST /chat</text>
+            <rect x="146" y="170" width="88" height="22" rx="8" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)"/>
+            <text x="190" y="185" text-anchor="middle" fill="#e0f2fe" font-size="9" class="mono">stream=True</text>
+
+            <rect x="258" y="100" width="108" height="100" rx="16" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="312" y="124" text-anchor="middle" fill="#86efac" font-size="11" font-weight="900">LLM API</text>
+            <rect x="268" y="136" width="88" height="26" rx="8" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)"/>
+            <text x="312" y="153" text-anchor="middle" fill="#e0f2fe" font-size="9" class="mono">OpenAI / Claude</text>
+            <rect x="268" y="170" width="88" height="22" rx="8" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)"/>
+            <text x="312" y="185" text-anchor="middle" fill="#e0f2fe" font-size="9" class="mono">SSE chunks</text>
+
+            <line x1="122" y1="150" x2="136" y2="150" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#heroArrow)"/>
+            <line x1="244" y1="150" x2="258" y2="150" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#heroArrow)"/>
+            <line x1="258" y1="170" x2="244" y2="170" stroke="#ec4899" stroke-width="1.5" marker-end="url(#heroArrow)"/>
+            <line x1="136" y1="170" x2="122" y2="170" stroke="#ec4899" stroke-width="1.5" marker-end="url(#heroArrow)"/>
+
+            <text x="190" y="240" text-anchor="middle" fill="#64748b" font-size="9">Streaming response flows back chunk by chunk</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Why chatbots break in production</div>
+          <p>Most tutorials show a single-turn call — one message in, one reply out. Real chatbots need <em>multi-turn context</em>, <em>streaming</em> so the UI feels alive, and <em>proper state management</em> so the model sees the full conversation. Skipping any of these turns a demo into a broken product.</p>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Missing piece</th><th>Symptom</th><th>Fix</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Message array state</td><td>Model forgets context after turn 1</td><td>Pass full messages[] on every call</td></tr>
+            <tr><td>Streaming</td><td>UI freezes for 5+ seconds</td><td>EventSource / SSE with chunked reads</td></tr>
+            <tr><td>Backend validation</td><td>Prompt injection, cost abuse</td><td>Pydantic models, rate limits, auth</td></tr>
+            <tr><td>Error handling</td><td>Blank screen on model timeout</td><td>Retry logic, fallback message</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">Core idea</div>
+          <p>A chatbot is a <strong>stateful loop</strong>. State = the growing messages array. Each turn appends a user message, calls the API with the full array, streams back the assistant reply, then appends that too. The model has no memory — the array is its memory.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">Naive (broken)</div>
+            <p>Send only the latest message each turn. Model answers in isolation — no context, no personality, no continuity.</p>
+            <div class="chips">
+              <span class="chip">stateless</span>
+              <span class="chip">context-blind</span>
+              <span class="chip">demo only</span>
+            </div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Production pattern</div>
+            <p>Maintain messages[], append each user turn, send the full array, stream back the reply, append assistant message.</p>
+            <div class="chips">
+              <span class="chip">stateful</span>
+              <span class="chip">multi-turn</span>
+              <span class="chip">streaming</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>The Formal Definition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>A <strong>chatbot end-to-end</strong> is a system comprising: (1) a stateful message array that grows per conversation turn, (2) a backend endpoint that accepts the array and calls an LLM with streaming enabled, (3) a UI that renders tokens as they arrive via SSE or WebSocket, and (4) error handling for rate limits, timeouts, and model failures.</p>
+        <table>
+          <thead>
+            <tr><th>Layer</th><th>Responsibility</th><th>Tech</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>State</td><td>Track messages[], loading, error flags</td><td>React useState / Svelte store</td></tr>
+            <tr><td>Transport</td><td>Send user message, receive stream</td><td>fetch with ReadableStream or EventSource</td></tr>
+            <tr><td>Backend</td><td>Validate input, build prompt, stream reply</td><td>FastAPI + StreamingResponse</td></tr>
+            <tr><td>Model</td><td>Generate next token sequence</td><td>OpenAI, Anthropic, Bedrock, Ollama</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>The Visual</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" role="img" aria-label="Full chatbot turn lifecycle from user input to rendered response">
+            <defs>
+              <marker id="flowArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+              <marker id="backArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#ec4899"/>
+              </marker>
+            </defs>
+            <!-- Step boxes -->
+            <rect x="20" y="60" width="110" height="50" rx="14" fill="rgba(34,211,238,0.10)" stroke="#22d3ee" stroke-width="1.5"/>
+            <text x="75" y="82" text-anchor="middle" fill="#67e8f9" font-size="11" font-weight="700">User types</text>
+            <text x="75" y="98" text-anchor="middle" fill="#a5f3fc" font-size="10" class="mono">input.value</text>
+
+            <rect x="160" y="60" width="110" height="50" rx="14" fill="rgba(139,92,246,0.10)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="215" y="82" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="700">Append msg</text>
+            <text x="215" y="98" text-anchor="middle" fill="#c4b5fd" font-size="10" class="mono">messages.push()</text>
+
+            <rect x="300" y="60" width="110" height="50" rx="14" fill="rgba(245,158,11,0.10)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="355" y="82" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">POST /chat</text>
+            <text x="355" y="98" text-anchor="middle" fill="#fde68a" font-size="10" class="mono">fetch(body)</text>
+
+            <rect x="440" y="60" width="110" height="50" rx="14" fill="rgba(16,185,129,0.10)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="495" y="82" text-anchor="middle" fill="#86efac" font-size="11" font-weight="700">LLM stream</text>
+            <text x="495" y="98" text-anchor="middle" fill="#86efac" font-size="10" class="mono">yield chunks</text>
+
+            <rect x="580" y="60" width="110" height="50" rx="14" fill="rgba(236,72,153,0.10)" stroke="#ec4899" stroke-width="1.5"/>
+            <text x="635" y="82" text-anchor="middle" fill="#f9a8d4" font-size="11" font-weight="700">Append reply</text>
+            <text x="635" y="98" text-anchor="middle" fill="#f9a8d4" font-size="10" class="mono">messages.push()</text>
+
+            <line x1="130" y1="85" x2="160" y2="85" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#flowArrow)"/>
+            <line x1="270" y1="85" x2="300" y2="85" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#flowArrow)"/>
+            <line x1="410" y1="85" x2="440" y2="85" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#flowArrow)"/>
+            <line x1="550" y1="85" x2="580" y2="85" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#flowArrow)"/>
+
+            <!-- Message array visualization -->
+            <rect x="60" y="180" width="580" height="120" rx="18" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.12)" stroke-width="1.5"/>
+            <text x="350" y="204" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="800">messages[] — grows with each turn</text>
+
+            <rect x="80" y="216" width="120" height="36" rx="10" fill="rgba(34,211,238,0.12)" stroke="#22d3ee" stroke-width="1"/>
+            <text x="140" y="238" text-anchor="middle" fill="#67e8f9" font-size="9" class="mono">{"role":"system"}</text>
+
+            <rect x="216" y="216" width="120" height="36" rx="10" fill="rgba(59,130,246,0.12)" stroke="#3b82f6" stroke-width="1"/>
+            <text x="276" y="238" text-anchor="middle" fill="#93c5fd" font-size="9" class="mono">{"role":"user"}</text>
+
+            <rect x="352" y="216" width="120" height="36" rx="10" fill="rgba(139,92,246,0.12)" stroke="#8b5cf6" stroke-width="1"/>
+            <text x="412" y="238" text-anchor="middle" fill="#c4b5fd" font-size="9" class="mono">{"role":"assistant"}</text>
+
+            <rect x="488" y="216" width="120" height="36" rx="10" fill="rgba(59,130,246,0.12)" stroke="#3b82f6" stroke-width="1"/>
+            <text x="548" y="238" text-anchor="middle" fill="#93c5fd" font-size="9" class="mono">{"role":"user"} ...</text>
+
+            <text x="350" y="278" text-anchor="middle" fill="#64748b" font-size="10">Full array sent to LLM on every turn — this is the "memory"</text>
+          </svg>
+          <p style="font-size:12px;color:var(--soft);margin-top:8px;text-align:center;">Every turn grows the messages array. The model's context window is the chat's memory.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="code">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>The Code</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-blue">FastAPI backend</div>
+            <div class="code"><span class="kw">from</span> fastapi <span class="kw">import</span> FastAPI
+<span class="kw">from</span> fastapi.responses <span class="kw">import</span> StreamingResponse
+<span class="kw">from</span> openai <span class="kw">import</span> OpenAI
+<span class="kw">from</span> pydantic <span class="kw">import</span> BaseModel
+
+app = FastAPI()
+client = OpenAI()
+
+<span class="kw">class</span> <span class="type">ChatRequest</span>(BaseModel):
+    messages: list[dict]
+
+<span class="ann">@app.post</span>(<span class="str">"/chat"</span>)
+<span class="kw">async def</span> <span class="fn">chat</span>(req: ChatRequest):
+    <span class="kw">def</span> <span class="fn">generate</span>():
+        stream = client.chat.completions.create(
+            model=<span class="str">"gpt-4o-mini"</span>,
+            messages=req.messages,
+            stream=<span class="kw">True</span>
+        )
+        <span class="kw">for</span> chunk <span class="kw">in</span> stream:
+            delta = chunk.choices[<span class="num">0</span>].delta.content
+            <span class="kw">if</span> delta:
+                <span class="kw">yield</span> <span class="str">f"data: {delta}\n\n"</span>
+    <span class="kw">return</span> StreamingResponse(generate(),
+        media_type=<span class="str">"text/event-stream"</span>)</div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">JS frontend (state)</div>
+            <div class="code"><span class="kw">const</span> [messages, setMessages] = useState([
+  {role: <span class="str">"system"</span>, content: <span class="str">"You are helpful."</span>}
+]);
+
+<span class="kw">async function</span> <span class="fn">send</span>(userText) {
+  <span class="kw">const</span> next = [...messages,
+    {role: <span class="str">"user"</span>, content: userText}];
+  setMessages(next);
+
+  <span class="kw">const</span> res = <span class="kw">await</span> fetch(<span class="str">"/chat"</span>, {
+    method: <span class="str">"POST"</span>,
+    body: JSON.stringify({messages: next})
+  });
+  <span class="kw">const</span> reader = res.body.getReader();
+  <span class="kw">let</span> reply = <span class="str">""</span>;
+  <span class="kw">while</span> (<span class="kw">true</span>) {
+    <span class="kw">const</span> {done, value} = <span class="kw">await</span> reader.read();
+    <span class="kw">if</span> (done) <span class="kw">break</span>;
+    reply += decode(value);  <span class="cm">// accumulate</span>
+    setPartial(reply);       <span class="cm">// live render</span>
+  }
+  setMessages([...next,
+    {role: <span class="str">"assistant"</span>, content: reply}]);
+}</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Under the Hood</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">How streaming works</div>
+          <p>LLMs generate tokens one at a time. With <code>stream=True</code>, the API sends each token as a Server-Sent Event chunk instead of buffering the entire response. The frontend reads the <strong>ReadableStream</strong> from <code>fetch</code>, decodes each Uint8Array chunk, and appends it to the displayed text in real time.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 200" role="img" aria-label="Streaming token flow from LLM to UI">
+            <defs>
+              <marker id="streamArrow" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto">
+                <polygon points="0,0 7,2.5 0,5" fill="#10b981"/>
+              </marker>
+            </defs>
+            <rect x="20" y="40" width="120" height="120" rx="16" fill="rgba(16,185,129,0.08)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="80" y="68" text-anchor="middle" fill="#86efac" font-size="12" font-weight="800">LLM</text>
+            <text x="80" y="90" text-anchor="middle" fill="#64748b" font-size="10">"The" →</text>
+            <text x="80" y="108" text-anchor="middle" fill="#64748b" font-size="10">"answer" →</text>
+            <text x="80" y="126" text-anchor="middle" fill="#64748b" font-size="10">"is" →</text>
+            <text x="80" y="144" text-anchor="middle" fill="#64748b" font-size="10">"42" →</text>
+
+            <rect x="200" y="60" width="160" height="80" rx="16" fill="rgba(245,158,11,0.08)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="280" y="88" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="800">SSE Stream</text>
+            <text x="280" y="108" text-anchor="middle" fill="#fde68a" font-size="10" class="mono">data: The\n\n</text>
+            <text x="280" y="124" text-anchor="middle" fill="#fde68a" font-size="10" class="mono">data: answer\n\n</text>
+
+            <rect x="440" y="40" width="160" height="120" rx="16" fill="rgba(139,92,246,0.08)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="520" y="68" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="800">ReadableStream</text>
+            <text x="520" y="90" text-anchor="middle" fill="#a5b4fc" font-size="10" class="mono">reader.read()</text>
+            <text x="520" y="108" text-anchor="middle" fill="#a5b4fc" font-size="10" class="mono">decode(value)</text>
+            <text x="520" y="126" text-anchor="middle" fill="#a5b4fc" font-size="10" class="mono">accumulate</text>
+
+            <rect x="640" y="60" width="100" height="80" rx="16" fill="rgba(34,211,238,0.08)" stroke="#22d3ee" stroke-width="1.5"/>
+            <text x="690" y="88" text-anchor="middle" fill="#67e8f9" font-size="12" font-weight="800">UI</text>
+            <text x="690" y="108" text-anchor="middle" fill="#67e8f9" font-size="10">live render</text>
+            <text x="690" y="124" text-anchor="middle" fill="#64748b" font-size="10">per chunk</text>
+
+            <line x1="140" y1="100" x2="200" y2="100" stroke="#10b981" stroke-width="1.5" marker-end="url(#streamArrow)"/>
+            <line x1="360" y1="100" x2="440" y2="100" stroke="#10b981" stroke-width="1.5" marker-end="url(#streamArrow)"/>
+            <line x1="600" y1="100" x2="640" y2="100" stroke="#10b981" stroke-width="1.5" marker-end="url(#streamArrow)"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Mental Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>The chatbot is a walkie-talkie, not a telephone</h3>
+        <p>A telephone holds the line open continuously. A walkie-talkie sends discrete bursts. Every chatbot turn is a fresh HTTP call carrying the full conversation transcript. The model has no persistent connection — it reads the whole log each time and responds from that context alone.</p>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" role="img" aria-label="Mental model of stateless LLM turns">
+            <rect x="30" y="30" width="200" height="120" rx="18" fill="rgba(59,130,246,0.08)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="130" y="58" text-anchor="middle" fill="#93c5fd" font-size="13" font-weight="800">Turn 1</text>
+            <text x="130" y="82" text-anchor="middle" fill="#bfdbfe" font-size="10">[system, user_1]</text>
+            <text x="130" y="100" text-anchor="middle" fill="#64748b" font-size="10">→ assistant_1</text>
+            <text x="130" y="130" text-anchor="middle" fill="#64748b" font-size="9">Context window: 2 msgs</text>
+
+            <rect x="280" y="30" width="200" height="120" rx="18" fill="rgba(139,92,246,0.08)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="380" y="58" text-anchor="middle" fill="#c4b5fd" font-size="13" font-weight="800">Turn 2</text>
+            <text x="380" y="78" text-anchor="middle" fill="#ddd6fe" font-size="10">[system, user_1,</text>
+            <text x="380" y="96" text-anchor="middle" fill="#ddd6fe" font-size="10">assistant_1, user_2]</text>
+            <text x="380" y="114" text-anchor="middle" fill="#64748b" font-size="10">→ assistant_2</text>
+            <text x="380" y="134" text-anchor="middle" fill="#64748b" font-size="9">Context window: 4 msgs</text>
+
+            <rect x="530" y="30" width="200" height="120" rx="18" fill="rgba(16,185,129,0.08)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="630" y="58" text-anchor="middle" fill="#86efac" font-size="13" font-weight="800">Turn N</text>
+            <text x="630" y="82" text-anchor="middle" fill="#d1fae5" font-size="10">[...all prev msgs]</text>
+            <text x="630" y="100" text-anchor="middle" fill="#d1fae5" font-size="10">→ assistant_N</text>
+            <text x="630" y="130" text-anchor="middle" fill="#64748b" font-size="9">Context window: 2N msgs</text>
+          </svg>
+        </div>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>The messages array IS the chatbot's memory. When it grows beyond the context window, you must truncate, summarize, or use retrieval to keep the conversation coherent.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>Architecture Patterns</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>Production chatbots layer several concerns on top of the basic loop. Each concern is optional but most apps need most of them.</p>
+        <table>
+          <thead>
+            <tr><th>Concern</th><th>Pattern</th><th>Why it matters</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Auth</td><td>JWT bearer token on /chat</td><td>Prevent anonymous cost abuse</td></tr>
+            <tr><td>Rate limit</td><td>Redis token bucket per user</td><td>Cap spend and prevent DoS</td></tr>
+            <tr><td>System prompt</td><td>Injected server-side, not from client</td><td>Clients cannot override persona</td></tr>
+            <tr><td>History trim</td><td>Keep last N turns or token budget</td><td>Stay inside context window</td></tr>
+            <tr><td>Logging</td><td>Append each turn to DB per session</td><td>Debugging and eval datasets</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Decision Framework</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Use streaming when</div>
+            <ul>
+              <li>Response length is &gt;50 tokens (anything shorter feels fine buffered).</li>
+              <li>UX requires a "typing" feel to keep users engaged.</li>
+              <li>You need to abort early if the user sends another message.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Skip streaming when</div>
+            <ul>
+              <li>You post-process the full response before display (structured extraction, tool calls).</li>
+              <li>Your infra does not support streaming (some serverless platforms).</li>
+              <li>Response will be used programmatically, not shown to a user.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — forgetting the system message</div>
+          <p>Without a system message the model has no persona or instructions. Always inject the system prompt server-side so clients cannot override it.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — unbounded history</div>
+          <p>An hour-long conversation can exceed the context window. Track token count and trim old turns or summarize before sending.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — no abort on stream</div>
+          <p>If the user sends a new message while the previous stream is still running, cancel the previous reader. Stale streamed tokens cause garbled UI.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Senior engineer test</div>
+          <p>Can your chatbot handle concurrent sessions for 1000 users? Ensure your backend is async (FastAPI / async def) so one slow stream does not block other requests.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Build it drill</div>
+          <p>Implement a chatbot with these four features and test each one before moving to the next.</p>
+          <ul>
+            <li>Multi-turn: after 3 exchanges, ask the model "what did I ask first?" — it should answer correctly.</li>
+            <li>Streaming: observe tokens appearing one by one; add a console.log per chunk to confirm.</li>
+            <li>System prompt: set the persona to "a pirate" server-side — the client should not be able to change it.</li>
+            <li>Abort: click Send while a stream is running — the old partial text should clear and the new response should start cleanly.</li>
+          </ul>
+        </div>
+        <details>
+          <summary>Hints</summary>
+          <ul>
+            <li>Use an AbortController and pass its signal to fetch()</li>
+            <li>Store the AbortController ref in useRef() so it persists across renders</li>
+            <li>Server-side: always prepend the system message before req.messages</li>
+            <li>Token count: tiktoken for OpenAI, claude-tokenizer for Anthropic</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>How does a multi-turn chatbot maintain context?</strong>
+              <p>By passing the full messages array (all prior turns) to the LLM on every request. The model has no persistent memory — the array is its memory.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>What does streaming improve in a chatbot?</strong>
+              <p>Perceived latency. Users see tokens arriving immediately instead of waiting for the full response to buffer, making the UI feel alive and responsive.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>Why should system prompts be injected server-side?</strong>
+              <p>To prevent clients from overriding the persona or safety instructions. Server-side injection keeps control with the application, not the end user.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaway</div>
+          <p>A production chatbot = stateful messages array + streaming backend + abort-safe frontend. The model is stateless — your array is its brain.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="nav-bottom">
+      <a class="prev" href="#">
+        <div>
+          <div class="dir">Start</div>
+          <div class="title">Pillar 4 · Build AI Apps</div>
+        </div>
+      </a>
+      <a class="next" href="02-resume-screener.html">
+        <div>
+          <div class="dir">Next →</div>
+          <div class="title">Resume Screener</div>
+        </div>
+      </a>
+    </div>
+
+    <footer class="footer">
+      AI Genius · Pillar 4 / Byte 1 · Build AI Apps
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Temperature — AI Genius Byte 8</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#use-cases">Use Cases</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 8 · Pillar 1 · AI Foundations</div>
+          <h1>Sampling <span class="gradient">Temperature</span></h1>
+          <p>Temperature controls how deterministic or random the model's output is. T=0 always picks the highest-probability token. T=1 samples from the natural distribution. T&gt;1 amplifies randomness toward chaos. Every LLM call has a temperature — explicitly or by default.</p>
+          <div class="formula">P(token) ∝ exp(logit / T)</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the distributions</a>
+            <a class="btn" href="#use-cases">When to use each value</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 280" role="img" aria-label="Hero diagram showing three probability distributions for temperature 0 0.7 and 1.5 with sharp peaked and spread distributions">
+            <rect x="20" y="20" width="320" height="240" rx="18" fill="rgba(245,158,11,0.05)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="180" y="44" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="900">Temperature Effect on Token Distribution</text>
+
+            <!-- T=0 bar (peaked) -->
+            <text x="80" y="64" text-anchor="middle" fill="#f43f5e" font-size="11" font-weight="700">T = 0</text>
+            <rect x="55" y="80" width="50" height="120" rx="4" fill="rgba(244,63,94,0.7)"/>
+            <rect x="112" y="196" width="14" height="4" rx="2" fill="rgba(244,63,94,0.2)"/>
+            <rect x="130" y="196" width="14" height="4" rx="2" fill="rgba(244,63,94,0.1)"/>
+            <text x="80" y="218" text-anchor="middle" fill="#64748b" font-size="9">Deterministic</text>
+
+            <!-- T=0.7 bar (balanced) -->
+            <text x="180" y="64" text-anchor="middle" fill="#f59e0b" font-size="11" font-weight="700">T = 0.7</text>
+            <rect x="156" y="118" width="30" height="82" rx="4" fill="rgba(245,158,11,0.7)"/>
+            <rect x="192" y="138" width="22" height="62" rx="4" fill="rgba(245,158,11,0.5)"/>
+            <rect x="220" y="156" width="16" height="44" rx="4" fill="rgba(245,158,11,0.3)"/>
+            <text x="180" y="218" text-anchor="middle" fill="#64748b" font-size="9">Balanced</text>
+
+            <!-- T=1.5 bar (flat/spread) -->
+            <text x="295" y="64" text-anchor="middle" fill="#8b5cf6" font-size="11" font-weight="700">T = 1.5</text>
+            <rect x="258" y="168" width="18" height="32" rx="4" fill="rgba(139,92,246,0.5)"/>
+            <rect x="282" y="160" width="18" height="40" rx="4" fill="rgba(139,92,246,0.5)"/>
+            <rect x="306" y="164" width="18" height="36" rx="4" fill="rgba(139,92,246,0.4)"/>
+            <rect x="258" y="172" width="18" height="28" rx="2" fill="rgba(139,92,246,0.3)"/>
+            <text x="295" y="218" text-anchor="middle" fill="#64748b" font-size="9">Creative/Chaotic</text>
+
+            <text x="180" y="244" text-anchor="middle" fill="#64748b" font-size="10">Each bar = probability of a token being chosen</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Why wrong temperature breaks your application</div>
+          <p>Temperature is not just a "creativity dial." Setting it wrong causes real failures: T=1 on a JSON-extraction task produces syntax errors in the output. T=0 on a creative writing task produces repetitive, robotic text. Most teams leave it at default (1.0) without considering the task requirements.</p>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Task</th><th>Wrong temperature</th><th>What breaks</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Structured data extraction</td><td>T=1.0 or higher</td><td>JSON field names randomized, structure corrupted</td></tr>
+            <tr><td>Creative story generation</td><td>T=0</td><td>Same opening sentence every time; repetitive phrases</td></tr>
+            <tr><td>Code generation</td><td>T=1.5</td><td>Syntactically invalid code; hallucinated APIs</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">The core idea</div>
+          <p>After the model computes a probability distribution over all ~50K vocabulary tokens, temperature scales the logits (raw scores) before softmax. Dividing by a small T sharpens the distribution (high-probability tokens dominate). Dividing by a large T flattens it (all tokens become nearly equally likely).</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-blue">Low temperature (T ≈ 0)</div>
+            <p>Distribution is very peaked. Model almost always picks the highest-probability token. Outputs are deterministic and consistent across runs.</p>
+            <div class="chips">
+              <span class="chip">deterministic</span>
+              <span class="chip">predictable</span>
+              <span class="chip">factual tasks</span>
+            </div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">High temperature (T ≈ 1–2)</div>
+            <p>Distribution is flatter. Lower-probability tokens get sampled more often. Outputs are varied, creative — and potentially incorrect.</p>
+            <div class="chips">
+              <span class="chip">creative</span>
+              <span class="chip">varied</span>
+              <span class="chip">less reliable</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>The Formal Definition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>For each generation step, the model produces a vector of logits <strong>z</strong>. Temperature T is applied before softmax: <code>P(token_i) = exp(z_i / T) / Σ exp(z_j / T)</code>.</p>
+        <ul>
+          <li><strong>T → 0</strong>: argmax — always pick the highest logit (greedy decoding)</li>
+          <li><strong>T = 1</strong>: raw softmax — sample from the model's natural distribution</li>
+          <li><strong>T &gt; 1</strong>: flatten distribution — low-prob tokens get sampled more often</li>
+        </ul>
+        <table>
+          <thead>
+            <tr><th>Temperature</th><th>Behavior</th><th>Typical use</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>0</td><td>Deterministic greedy decoding</td><td>Structured extraction, factual Q&amp;A, testing</td></tr>
+            <tr><td>0.2–0.4</td><td>Mostly deterministic, slight variation</td><td>Code generation, classification</td></tr>
+            <tr><td>0.7–1.0</td><td>Natural distribution, good balance</td><td>Chat, summarization, general use</td></tr>
+            <tr><td>1.2–2.0</td><td>High creativity, risk of incoherence</td><td>Brainstorming, creative writing</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>The Visual</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 280" role="img" aria-label="Probability curves for different temperature values showing how temperature reshapes the token probability distribution from peaked to flat">
+            <text x="380" y="26" text-anchor="middle" fill="#94a3b8" font-size="13" font-weight="900">Probability Distribution Across Tokens at Different Temperatures</text>
+
+            <!-- Axes -->
+            <line x1="60" y1="240" x2="700" y2="240" stroke="rgba(255,255,255,0.12)" stroke-width="1.5"/>
+            <line x1="60" y1="40" x2="60" y2="240" stroke="rgba(255,255,255,0.12)" stroke-width="1.5"/>
+            <text x="380" y="262" text-anchor="middle" fill="#64748b" font-size="11">Token rank (most probable → least probable)</text>
+            <text x="20" y="140" fill="#64748b" font-size="11" transform="rotate(-90 20 140)">Probability</text>
+
+            <!-- T=0 curve (very steep) -->
+            <polyline points="60,42 80,240 100,240 120,240 140,240 160,240 200,240 300,240 700,240" fill="none" stroke="#f43f5e" stroke-width="2.5"/>
+            <text x="66" y="38" fill="#f43f5e" font-size="11" font-weight="700">T=0 (greedy)</text>
+
+            <!-- T=0.5 curve (moderate steep) -->
+            <polyline points="60,60 80,100 100,160 140,210 200,228 300,238 500,240 700,240" fill="none" stroke="#f59e0b" stroke-width="2.5"/>
+            <text x="220" y="132" fill="#f59e0b" font-size="11" font-weight="700">T=0.5</text>
+
+            <!-- T=1 curve (balanced) -->
+            <polyline points="60,80 80,110 120,148 180,185 260,210 380,228 500,236 700,240" fill="none" stroke="#22d3ee" stroke-width="2.5"/>
+            <text x="400" y="224" fill="#22d3ee" font-size="11" font-weight="700">T=1.0</text>
+
+            <!-- T=2 curve (flat) -->
+            <polyline points="60,120 100,130 160,142 240,158 380,178 500,198 640,220 700,232" fill="none" stroke="#8b5cf6" stroke-width="2.5"/>
+            <text x="600" y="215" fill="#8b5cf6" font-size="11" font-weight="700">T=2.0</text>
+          </svg>
+          <p style="font-size:12px; color:var(--soft); margin-top:8px; text-align:center;">As temperature increases, probability mass spreads from the top token to the rest of the vocabulary. T=0 is argmax; T=2 is near-uniform sampling.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="use-cases">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>Use Cases by Temperature</h2>
+        </div>
+      </div>
+      <div class="card">
+        <table>
+          <thead>
+            <tr><th>Application</th><th>Recommended T</th><th>Reasoning</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>JSON extraction from text</td><td>0</td><td>Field names and structure must be exact</td></tr>
+            <tr><td>SQL query generation</td><td>0–0.2</td><td>Syntax correctness outweighs variety</td></tr>
+            <tr><td>Customer support chat</td><td>0.5–0.7</td><td>Consistent but not robotic</td></tr>
+            <tr><td>Email drafting</td><td>0.7–1.0</td><td>Natural variation in phrasing</td></tr>
+            <tr><td>Marketing copy</td><td>0.9–1.2</td><td>Creative variety desired</td></tr>
+            <tr><td>Brainstorming / ideation</td><td>1.2–1.5</td><td>Wide variety of ideas, correctness less critical</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Under the Hood</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">Temperature, top-p, and top-k interact</div>
+          <p>Temperature, top-p, and top-k are all applied in sequence during sampling. A common production pattern: temperature=0.7, top-p=0.95 — this reshapes the distribution with temperature, then clips it to the top-95% cumulative probability mass. This prevents very low-probability (garbage) tokens even at moderate temperatures.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 140" role="img" aria-label="Sampling pipeline showing logits transformed by temperature then top-k then top-p then final sample">
+            <defs>
+              <marker id="sampleArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <rect x="20" y="40" width="100" height="50" rx="12" fill="rgba(59,130,246,0.1)" stroke="#3b82f6"/>
+            <text x="70" y="66" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="700">Logits</text>
+            <text x="70" y="80" text-anchor="middle" fill="#64748b" font-size="9">z_1...z_50K</text>
+            <line x1="122" y1="65" x2="150" y2="65" stroke="#22d3ee" stroke-width="2" marker-end="url(#sampleArrow)"/>
+
+            <rect x="152" y="40" width="120" height="50" rx="12" fill="rgba(245,158,11,0.1)" stroke="#f59e0b"/>
+            <text x="212" y="63" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">÷ Temperature</text>
+            <text x="212" y="79" text-anchor="middle" fill="#64748b" font-size="9">reshape dist.</text>
+            <line x1="274" y1="65" x2="302" y2="65" stroke="#22d3ee" stroke-width="2" marker-end="url(#sampleArrow)"/>
+
+            <rect x="304" y="40" width="100" height="50" rx="12" fill="rgba(139,92,246,0.1)" stroke="#8b5cf6"/>
+            <text x="354" y="63" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="700">Top-K filter</text>
+            <text x="354" y="79" text-anchor="middle" fill="#64748b" font-size="9">keep K tokens</text>
+            <line x1="406" y1="65" x2="434" y2="65" stroke="#22d3ee" stroke-width="2" marker-end="url(#sampleArrow)"/>
+
+            <rect x="436" y="40" width="100" height="50" rx="12" fill="rgba(34,211,238,0.1)" stroke="#22d3ee"/>
+            <text x="486" y="63" text-anchor="middle" fill="#67e8f9" font-size="11" font-weight="700">Top-P filter</text>
+            <text x="486" y="79" text-anchor="middle" fill="#64748b" font-size="9">nucleus sample</text>
+            <line x1="538" y1="65" x2="566" y2="65" stroke="#22d3ee" stroke-width="2" marker-end="url(#sampleArrow)"/>
+
+            <rect x="568" y="40" width="100" height="50" rx="12" fill="rgba(16,185,129,0.1)" stroke="#10b981"/>
+            <text x="618" y="63" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="700">Sample</text>
+            <text x="618" y="79" text-anchor="middle" fill="#64748b" font-size="9">→ next token</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Mental Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>A roulette wheel with variable slot sizes</h3>
+        <p>Imagine a roulette wheel where each token has a slot proportional to its probability. T=0 means the ball always lands on the biggest slot (greedy). T=1 means normal spin. T=2 means resizing the wheel so all slots become nearly equal — the ball lands anywhere. Temperature controls the size ratio between the slots.</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>T=0: always picks the most likely token. T=1: samples naturally from the model. T&gt;1: chaos territory. For most production systems: structured outputs use T≈0, conversational use T≈0.7, creative use T≈1–1.2.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>Reproducibility Note</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>Even at T=0, most production LLMs are not fully deterministic due to floating-point non-determinism in GPU arithmetic, batch processing effects, and operator fusion choices. For testing, set T=0 and use a fixed seed where the API supports it. For production, design your application to handle output variation gracefully regardless of temperature.</p>
+        <table>
+          <thead>
+            <tr><th>API parameter</th><th>Effect</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>temperature=0</td><td>Near-deterministic; floating-point variance still possible</td></tr>
+            <tr><td>seed (OpenAI)</td><td>Improves reproducibility with same seed + temperature=0</td></tr>
+            <tr><td>max_tokens</td><td>Limits output length; does not affect randomness</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Decision Framework</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Lower temperature (0–0.4)</div>
+            <ul>
+              <li>Structured outputs: JSON, XML, SQL, CSV.</li>
+              <li>Factual question answering where one right answer exists.</li>
+              <li>Code generation where syntax must be valid.</li>
+              <li>Unit tests for LLM outputs requiring determinism.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Higher temperature (0.8–1.5)</div>
+            <ul>
+              <li>Creative writing, poetry, story generation.</li>
+              <li>Marketing and ad copy where variety is valued.</li>
+              <li>Brainstorming where many diverse ideas are wanted.</li>
+              <li>Personalization tasks where variation is a feature.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1</div>
+          <p>Leaving temperature at the default for all use cases. The default (often 1.0) is fine for chat but wrong for structured extraction, code, or anything requiring high reliability.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2</div>
+          <p>Believing T=0 guarantees identical outputs. GPU floating-point non-determinism and API-level batching can still produce different results across runs even at T=0.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3</div>
+          <p>Using T&gt;1.5 in production. Very high temperatures produce incoherent text that wastes tokens and confuses users. Cap at 1.2 for the most creative use cases.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Temperature selection drill</div>
+          <p>Choose the right temperature for each task and explain why.</p>
+          <ul>
+            <li>Extract all dates mentioned in a legal contract as JSON</li>
+            <li>Write 10 different subject lines for a marketing email</li>
+            <li>Answer "What is the capital of France?"</li>
+            <li>Generate a short poem about autumn</li>
+          </ul>
+        </div>
+        <details>
+          <summary>Suggested answers</summary>
+          <ul>
+            <li>Date extraction: T=0 — exact structure required, no variation acceptable</li>
+            <li>10 subject lines: T=1.0–1.2 — variety is the goal</li>
+            <li>Capital of France: T=0 — factual, one correct answer</li>
+            <li>Autumn poem: T=0.9–1.1 — creative, natural variation desired</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>What does temperature mathematically do to the probability distribution?</strong>
+              <p>It divides logits by T before softmax. Low T sharpens the distribution (high-probability tokens dominate). High T flattens it (all tokens become nearly equally probable).</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>Why is T=0 recommended for structured extraction tasks?</strong>
+              <p>Structured outputs require exact field names, syntax, and format. Any randomness introduces malformed JSON, unexpected keys, or syntax errors that break downstream parsing.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>Does T=0 guarantee identical outputs across runs?</strong>
+              <p>No. GPU floating-point non-determinism and API batch scheduling can still cause minor variation. For critical reproducibility, also set a seed parameter if the API supports it.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaway</div>
+          <p>Temperature divides logits before softmax: T=0 is greedy, T=1 is natural, T&gt;1 is chaotic. Match temperature to task: 0 for structured/factual, 0.7 for chat, 1–1.2 for creative. Never leave it at default without considering the task.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="07-context-window.html">
+        <span>←</span>
+        <div>
+          <div class="dir">Previous</div>
+          <div class="title">Context Window</div>
+        </div>
+      </a>
+      <a class="next" href="09-top-p-top-k.html">
+        <div>
+          <div class="dir">Next</div>
+          <div class="title">Top-P &amp; Top-K</div>
+        </div>
+        <span>→</span>
+      </a>
+    </nav>
+
+    <footer class="footer">
+      AI Genius · Pillar 1 / Byte 8 · AI Foundations
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Prompt Evals — AI Genius Byte 18</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 18 · Pillar 2 · Prompt Engineering</div>
+          <h1>Prompt <span class="gradient">Evals</span></h1>
+          <p>You can't improve what you don't measure. Prompt evaluation covers exact match for extraction, semantic similarity for open-ended tasks, LLM-as-judge for nuanced quality assessment, and regression suites that catch regressions when prompts change. Build evals before building prompts.</p>
+          <div class="formula">prompt output → eval function → score → compare</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See eval methods</a>
+            <a class="btn" href="#quiz">Test yourself</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Evaluation method hierarchy from exact match through semantic to LLM judge">
+            <text x="190" y="22" text-anchor="middle" fill="#a78bfa" font-size="11" font-weight="700">Eval Methods by Task Type</text>
+            <!-- Exact match -->
+            <rect x="14" y="32" width="352" height="52" rx="12" fill="rgba(59,130,246,0.12)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="30" y="52" fill="#93c5fd" font-size="11" font-weight="700">Exact Match</text>
+            <text x="30" y="70" fill="#7dd3fc" font-size="9">Classification, extraction, JSON fields → str == expected</text>
+            <text x="320" y="62" fill="#3b82f6" font-size="11" font-weight="700">Cost: $</text>
+            <!-- BLEU/ROUGE -->
+            <rect x="14" y="94" width="352" height="52" rx="12" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="30" y="114" fill="#fde68a" font-size="11" font-weight="700">Semantic Similarity</text>
+            <text x="30" y="132" fill="#fcd34d" font-size="9">Summaries, paraphrases → BLEU / ROUGE / cosine(embeddings)</text>
+            <text x="320" y="124" fill="#f59e0b" font-size="11" font-weight="700">Cost: $$</text>
+            <!-- LLM-as-judge -->
+            <rect x="14" y="156" width="352" height="52" rx="12" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="30" y="176" fill="#86efac" font-size="11" font-weight="700">LLM-as-Judge</text>
+            <text x="30" y="194" fill="#6ee7b7" font-size="9">Nuanced quality, style, helpfulness → stronger model grades output</text>
+            <text x="320" y="186" fill="#10b981" font-size="11" font-weight="700">Cost: $$$</text>
+            <!-- Human -->
+            <rect x="14" y="218" width="352" height="52" rx="12" fill="rgba(139,92,246,0.12)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="30" y="238" fill="#c4b5fd" font-size="11" font-weight="700">Human Rating</text>
+            <text x="30" y="256" fill="#a78bfa" font-size="9">Highest quality, lowest scale → expert annotators rate output</text>
+            <text x="320" y="248" fill="#8b5cf6" font-size="11" font-weight="700">Cost: $$$$</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Without evals, prompt changes are a lottery</div>
+          <p>When you change a prompt and "it seems better," you're relying on vibes and 3 manual test cases. The next deployment might be worse for 15% of inputs you didn't test. Evals are the testing framework for prompts — without them, prompt engineering is guessing.</p>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Without evals</th><th>With evals</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>"This new prompt seems better to me."</td><td>"New prompt: +8% accuracy on 200-case eval set."</td></tr>
+            <tr><td>Regressions discovered by users in production</td><td>Regressions caught in CI before deployment</td></tr>
+            <tr><td>No baseline to compare against</td><td>Every change measured vs. v1 baseline</td></tr>
+            <tr><td>Can't compare multiple LLM providers</td><td>Objective quality comparison across models</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">Prompts are code, evals are tests</div>
+          <p>Software engineers don't ship code without test suites. Prompt engineers should have the same discipline. Every prompt change is a code change. Every eval run is a test run. Green = ship. Red = investigate. The eval suite is your regression safety net.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">No eval (risky)</div>
+            <div class="code"><span class="cm"># Workflow: vibe-based</span>
+v1_prompt = <span class="str">"Summarize this."</span>
+v2_prompt = <span class="str">"Summarize concisely."</span>
+
+<span class="cm"># "v2 looks better." → ship it</span>
+<span class="cm"># Did it improve all 10k doc types?</span>
+<span class="cm"># Unknown. Hope for the best.</span></div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">With eval suite (data-driven)</div>
+            <div class="code"><span class="cm"># Workflow: measured</span>
+v1_score = run_eval(v1_prompt, eval_set)  <span class="cm"># 0.72</span>
+v2_score = run_eval(v2_prompt, eval_set)  <span class="cm"># 0.81</span>
+<span class="cm"># v2 improves 200-case eval by 9pp → ship</span>
+<span class="cm"># Also check: no regression on edge cases</span>
+<span class="cm"># CI blocks deploy if score < 0.75</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>The Formal Definition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p><strong>Prompt evaluation</strong> is the systematic measurement of prompt output quality against defined criteria using an eval set of labeled examples. The eval function takes (prompt, input, output) and returns a score. The eval set is a curated collection of inputs with known-good expected outputs.</p>
+        <table>
+          <thead>
+            <tr><th>Eval method</th><th>How it works</th><th>Best for</th><th>Limitations</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Exact match</td><td>output == expected</td><td>Classification, extraction</td><td>No partial credit; fails on paraphrases</td></tr>
+            <tr><td>BLEU/ROUGE</td><td>n-gram overlap with reference</td><td>Translation, summarization</td><td>Doesn't capture semantic equivalence</td></tr>
+            <tr><td>Embedding cosine</td><td>cosine(embed(output), embed(expected))</td><td>Semantic equivalence</td><td>Embeddings can miss factual errors</td></tr>
+            <tr><td>LLM-as-judge</td><td>Stronger model grades output on rubric</td><td>Nuanced quality: helpfulness, style</td><td>Expensive; judge model has biases</td></tr>
+            <tr><td>Human rating</td><td>Expert annotators score on rubric</td><td>Ground truth calibration</td><td>Slow and expensive to scale</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>The Visual</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" role="img" aria-label="Eval pipeline showing prompt, eval set, eval function, score, and comparison">
+            <defs>
+              <marker id="evalArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- Prompt v1 + eval set -->
+            <rect x="20" y="40" width="130" height="80" rx="14" fill="rgba(139,92,246,0.12)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="85" y="68" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="700">Prompt v1</text>
+            <text x="85" y="86" text-anchor="middle" fill="#a78bfa" font-size="9">+ eval set</text>
+            <text x="85" y="102" text-anchor="middle" fill="#a78bfa" font-size="9">(200 inputs)</text>
+            <line x1="150" y1="80" x2="198" y2="80" stroke="#22d3ee" stroke-width="2" marker-end="url(#evalArrow)"/>
+            <!-- LLM -->
+            <rect x="200" y="50" width="120" height="60" rx="14" fill="rgba(59,130,246,0.12)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="260" y="80" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="700">LLM</text>
+            <text x="260" y="96" text-anchor="middle" fill="#7dd3fc" font-size="9">200 outputs</text>
+            <line x1="320" y1="80" x2="368" y2="80" stroke="#22d3ee" stroke-width="2" marker-end="url(#evalArrow)"/>
+            <!-- Eval function -->
+            <rect x="370" y="40" width="150" height="80" rx="14" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="445" y="66" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">Eval function</text>
+            <text x="445" y="84" text-anchor="middle" fill="#fcd34d" font-size="9">Compare output to</text>
+            <text x="445" y="100" text-anchor="middle" fill="#fcd34d" font-size="9">expected → score</text>
+            <line x1="520" y1="80" x2="568" y2="80" stroke="#22d3ee" stroke-width="2" marker-end="url(#evalArrow)"/>
+            <!-- Score -->
+            <rect x="570" y="40" width="170" height="80" rx="14" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="655" y="66" text-anchor="middle" fill="#86efac" font-size="13" font-weight="900">Score: 0.72</text>
+            <text x="655" y="86" text-anchor="middle" fill="#6ee7b7" font-size="10">v1 baseline</text>
+            <text x="655" y="102" text-anchor="middle" fill="#6ee7b7" font-size="9">200 cases × avg score</text>
+
+            <!-- Prompt v2 loop below -->
+            <rect x="20" y="180" width="130" height="80" rx="14" fill="rgba(139,92,246,0.15)" stroke="#8b5cf6" stroke-width="2"/>
+            <text x="85" y="208" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="700">Prompt v2</text>
+            <text x="85" y="226" text-anchor="middle" fill="#a78bfa" font-size="9">(improved)</text>
+            <text x="85" y="242" text-anchor="middle" fill="#a78bfa" font-size="9">+ same eval set</text>
+            <line x1="150" y1="220" x2="198" y2="220" stroke="#22d3ee" stroke-width="2" marker-end="url(#evalArrow)"/>
+            <rect x="200" y="190" width="120" height="60" rx="14" fill="rgba(59,130,246,0.12)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="260" y="220" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="700">LLM</text>
+            <line x1="320" y1="220" x2="368" y2="220" stroke="#22d3ee" stroke-width="2" marker-end="url(#evalArrow)"/>
+            <rect x="370" y="190" width="150" height="60" rx="14" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="445" y="225" text-anchor="middle" fill="#fde68a" font-size="11">Same eval function</text>
+            <line x1="520" y1="220" x2="568" y2="220" stroke="#22d3ee" stroke-width="2" marker-end="url(#evalArrow)"/>
+            <rect x="570" y="180" width="170" height="80" rx="14" fill="rgba(16,185,129,0.2)" stroke="#10b981" stroke-width="2"/>
+            <text x="655" y="210" text-anchor="middle" fill="#86efac" font-size="13" font-weight="900">Score: 0.81</text>
+            <text x="655" y="228" text-anchor="middle" fill="#6ee7b7" font-size="10">v2 improvement</text>
+            <text x="655" y="244" text-anchor="middle" fill="#10b981" font-size="9">+9pp → ship v2 ✓</text>
+          </svg>
+          <p style="font-size:12px;color:var(--soft);margin-top:8px;text-align:center;">Same eval set, same eval function, different prompt → objective comparison. The score is the only reliable signal for prompt improvement.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>The Code</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>Build a minimal eval harness: load eval set, run prompt on each case, score each output, aggregate.</p>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-blue">LLM-as-judge scorer</div>
+            <div class="code"><span class="kw">def</span> <span class="fn">llm_judge_score</span>(output, expected, task):
+  judge_prompt = <span class="str">f"""Rate this output 1-5:
+Task: {task}
+Expected: {expected}
+Actual: {output}
+
+5=perfect, 3=acceptable, 1=wrong.
+Return only the number."""</span>
+  resp = judge_client.messages.create(
+    model=<span class="str">"claude-opus-4-5"</span>,
+    messages=[{<span class="str">"role"</span>: <span class="str">"user"</span>,
+      <span class="str">"content"</span>: judge_prompt}],
+    max_tokens=<span class="num">4</span>
+  )
+  <span class="kw">return</span> int(resp.content[<span class="num">0</span>].text.strip()) / <span class="num">5</span></div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Full eval harness</div>
+            <div class="code"><span class="kw">def</span> <span class="fn">run_eval</span>(prompt, eval_set, scorer):
+  scores = []
+  <span class="kw">for</span> case <span class="kw">in</span> eval_set:
+    output = run_prompt(prompt, case[<span class="str">"input"</span>])
+    score = scorer(output, case[<span class="str">"expected"</span>])
+    scores.append(score)
+  <span class="kw">return</span> {
+    <span class="str">"mean"</span>: sum(scores) / len(scores),
+    <span class="str">"pass_rate"</span>: sum(<span class="num">1</span> <span class="kw">for</span> s <span class="kw">in</span> scores <span class="kw">if</span> s &gt; <span class="num">0.7</span>) / len(scores),
+    <span class="str">"failures"</span>: [eval_set[i] <span class="kw">for</span> i, s <span class="kw">in</span> enumerate(scores) <span class="kw">if</span> s &lt; <span class="num">0.5</span>]
+  }
+
+<span class="cm"># Compare versions</span>
+v1 = run_eval(prompt_v1, eval_set, exact_match)
+v2 = run_eval(prompt_v2, eval_set, exact_match)
+assert v2[<span class="str">"mean"</span>] &gt;= v1[<span class="str">"mean"</span>] - <span class="num">0.02</span>  <span class="cm"># regression guard</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Under the Hood</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">LLM-as-judge biases to watch</div>
+          <p>LLM judges have systematic biases: position bias (prefer first-listed options), verbosity bias (prefer longer outputs), self-enhancement bias (favor outputs similar to their own style), and sycophancy bias (agree with the human's apparent preference). Mitigate with: multiple judge calls, randomized option order, calibration against human labels.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 160" role="img" aria-label="LLM judge biases and mitigations">
+            <rect x="20" y="30" width="160" height="110" rx="14" fill="rgba(244,63,94,0.08)" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="100" y="54" text-anchor="middle" fill="#fca5a5" font-size="11" font-weight="700">Position bias</text>
+            <text x="100" y="72" text-anchor="middle" fill="#fecdd3" font-size="9">Prefers first-listed</text>
+            <text x="100" y="90" text-anchor="middle" fill="#10b981" font-size="9">Fix: randomize order</text>
+            <text x="100" y="108" text-anchor="middle" fill="#10b981" font-size="9">average A vs B runs</text>
+            <rect x="210" y="30" width="160" height="110" rx="14" fill="rgba(244,63,94,0.08)" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="290" y="54" text-anchor="middle" fill="#fca5a5" font-size="11" font-weight="700">Verbosity bias</text>
+            <text x="290" y="72" text-anchor="middle" fill="#fecdd3" font-size="9">Longer = better</text>
+            <text x="290" y="90" text-anchor="middle" fill="#10b981" font-size="9">Fix: explicit rubric</text>
+            <text x="290" y="108" text-anchor="middle" fill="#10b981" font-size="9">penalizing verbosity</text>
+            <rect x="400" y="30" width="160" height="110" rx="14" fill="rgba(244,63,94,0.08)" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="480" y="54" text-anchor="middle" fill="#fca5a5" font-size="11" font-weight="700">Self-enhancement</text>
+            <text x="480" y="72" text-anchor="middle" fill="#fecdd3" font-size="9">Favors own style</text>
+            <text x="480" y="90" text-anchor="middle" fill="#10b981" font-size="9">Fix: use different</text>
+            <text x="480" y="108" text-anchor="middle" fill="#10b981" font-size="9">judge model</text>
+            <rect x="590" y="30" width="160" height="110" rx="14" fill="rgba(244,63,94,0.08)" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="670" y="54" text-anchor="middle" fill="#fca5a5" font-size="11" font-weight="700">Sycophancy</text>
+            <text x="670" y="72" text-anchor="middle" fill="#fecdd3" font-size="9">Agrees with prompt</text>
+            <text x="670" y="90" text-anchor="middle" fill="#10b981" font-size="9">Fix: blind evals,</text>
+            <text x="670" y="108" text-anchor="middle" fill="#10b981" font-size="9">no hints in prompt</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Mental Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Unit tests for prompts</h3>
+        <p>Every prompt is a function: input → output. Every eval case is a unit test: given this input, output should satisfy this criterion. The eval suite is the test file. CI that runs evals before deploying a new prompt is the exact equivalent of requiring tests to pass before merging code.</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>prompt output → eval function → score → compare. Build evals BEFORE prompts. Use exact match for extraction, semantic similarity for paraphrasing, LLM-as-judge for quality. Add regression guards.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>Eval Set Design</h2>
+        </div>
+      </div>
+      <div class="card">
+        <table>
+          <thead>
+            <tr><th>Principle</th><th>Why</th><th>How</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Cover the distribution</td><td>Must represent production inputs</td><td>Sample from real production data; include rare inputs</td></tr>
+            <tr><td>Include failure cases</td><td>Must stress-test known weaknesses</td><td>Manually collect cases where current prompt fails</td></tr>
+            <tr><td>Separate dev and test sets</td><td>Prevent overfitting to eval</td><td>Dev for tuning; test for final evaluation only</td></tr>
+            <tr><td>At least 100–200 cases</td><td>Statistical significance for small improvements</td><td>Fewer cases can't detect 5–10% improvements reliably</td></tr>
+            <tr><td>Ground truth labeling</td><td>Eval is only as good as its labels</td><td>Use expert annotators; measure inter-rater agreement</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Decision Framework</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Eval method selection guide</div>
+            <ul>
+              <li>Classification → exact match (fast, cheap, objective).</li>
+              <li>Extraction → exact match per field + schema validation.</li>
+              <li>Summarization → embedding cosine + LLM-as-judge for quality.</li>
+              <li>Open-ended generation → LLM-as-judge with explicit rubric.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Common eval mistakes</div>
+            <ul>
+              <li>Evaluating on your few-shot examples — you'll score 100% trivially.</li>
+              <li>Using the same model as both generator and judge.</li>
+              <li>Eval set of &lt; 20 cases — statistically meaningless.</li>
+              <li>No holdout set — you'll overfit your prompt to the eval.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — Eval set leakage</div>
+          <p>If your few-shot examples include eval set cases, the model memorizes them rather than generalizing. Keep your eval set completely separate from examples used in the prompt.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — Wrong eval method for the task</div>
+          <p>Using BLEU to evaluate factual accuracy penalizes correct paraphrases. Using exact match on creative writing tasks zeros out all partial credit. Match the eval method to the nature of the output.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — Not running evals in CI</div>
+          <p>Running evals manually before a big release is insufficient. Prompt regressions can be introduced accidentally by system prompt changes, model updates, or temperature changes. Automate evals in your deployment pipeline.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Interview question</div>
+          <p>Your team wants to migrate from GPT-4 to Claude for a summarization task. How would you use evals to make this decision objectively?</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Eval design drill</div>
+          <p>You're building a customer intent classifier (returns: "product_inquiry", "billing_issue", "technical_support", "cancellation_request"). Design: (1) the eval set composition, (2) the eval function, (3) the CI threshold, and (4) how you'd monitor for distribution drift.</p>
+        </div>
+        <details>
+          <summary>Suggested eval design</summary>
+          <ul>
+            <li><strong>Eval set:</strong> 200 cases — 50 per class, 20 edge cases, 10 multi-intent ambiguous cases. Labeled by support team leads.</li>
+            <li><strong>Eval function:</strong> Exact match on the predicted label (case-insensitive). Report per-class F1 alongside overall accuracy.</li>
+            <li><strong>CI threshold:</strong> Overall accuracy &gt;= 0.88, no class F1 below 0.80. Block deploy if either fails.</li>
+            <li><strong>Distribution drift:</strong> Weekly: sample 100 production examples, have humans label 20 random ones, check model accuracy on those 20. Alert if drops below 0.85.</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>When is exact match insufficient as an eval method?</strong>
+              <p>When the task allows multiple valid outputs (synonyms, paraphrases, different orderings). Exact match penalizes correct answers that are phrased differently from the expected output.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>What is the "verbosity bias" in LLM-as-judge evaluation?</strong>
+              <p>LLM judges systematically prefer longer, more detailed outputs — even when shorter answers are equally correct. Mitigate with explicit rubric instructions that assess conciseness.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>What's the minimum eval set size for detecting meaningful improvements?</strong>
+              <p>100–200 cases for detecting 5–10% improvements with statistical significance. Smaller sets can't distinguish real improvements from random variation.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaway</div>
+          <p>prompt output → eval function → score → compare. Build evals before prompts. Match method to task: exact match → classification, embedding similarity → paraphrase tasks, LLM-judge → quality. Run evals in CI.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="17-meta-prompting.html">
+        <div>
+          <div class="dir">Previous</div>
+          <div class="title">Meta-Prompting</div>
+        </div>
+      </a>
+      <a class="next" href="19-prompt-versioning.html">
+        <div>
+          <div class="dir">Next</div>
+          <div class="title">Prompt Versioning</div>
+        </div>
+      </a>
+    </nav>
+
+    <footer class="footer">AI Genius · Pillar 2 / Byte 18 · Prompt Evals</footer>
+  </div>
+</body>
+</html>

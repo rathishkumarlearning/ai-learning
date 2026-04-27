@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pinecone — AI Genius Byte 11</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#code">Code</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 11 · Pillar 3 · AI Tools &amp; APIs</div>
+          <h1>Pinecone <span class="gradient">Vector DB</span></h1>
+          <p>Pinecone is a fully managed vector database designed for production scale. It handles indexing, approximate nearest neighbor (ANN) search, metadata filtering, and namespacing through a simple Python SDK. No infrastructure to manage — just upsert and query.</p>
+          <div class="formula">embed → upsert(id, vector, metadata) → query(vector, top_k) → matches</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the flow</a>
+            <a class="btn" href="#code">Jump to code</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Pinecone index structure with namespaces, vectors and metadata">
+            <defs>
+              <marker id="pcArr" markerWidth="6" markerHeight="5" refX="6" refY="2.5" orient="auto">
+                <polygon points="0,0 6,2.5 0,5" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <rect x="14" y="18" width="352" height="264" rx="18" fill="rgba(16,185,129,0.07)" stroke="rgba(16,185,129,0.25)" stroke-width="1.5"/>
+            <text x="190" y="44" text-anchor="middle" fill="#86efac" font-size="13" font-weight="900">Pinecone Index</text>
+            <!-- Namespace 1 -->
+            <rect x="28" y="58" width="310" height="66" rx="12" fill="rgba(59,130,246,0.1)" stroke="rgba(59,130,246,0.3)"/>
+            <text x="44" y="78" fill="#93c5fd" font-size="10" font-weight="700">namespace: "products"</text>
+            <text x="44" y="96" fill="#64748b" font-size="10" class="mono">id:"p1"  vec:[0.12,-0.45,...]  meta:{category:"shoes"}</text>
+            <text x="44" y="113" fill="#64748b" font-size="10" class="mono">id:"p2"  vec:[0.33, 0.71,...]  meta:{category:"bags"}</text>
+            <!-- Namespace 2 -->
+            <rect x="28" y="136" width="310" height="66" rx="12" fill="rgba(139,92,246,0.1)" stroke="rgba(139,92,246,0.3)"/>
+            <text x="44" y="156" fill="#c4b5fd" font-size="10" font-weight="700">namespace: "articles"</text>
+            <text x="44" y="174" fill="#64748b" font-size="10" class="mono">id:"a1"  vec:[...]  meta:{tag:"AI",date:"2024"}</text>
+            <text x="44" y="191" fill="#64748b" font-size="10" class="mono">id:"a2"  vec:[...]  meta:{tag:"ML",date:"2023"}</text>
+            <!-- Query -->
+            <rect x="28" y="214" width="310" height="52" rx="12" fill="rgba(245,158,11,0.12)" stroke="rgba(245,158,11,0.3)"/>
+            <text x="44" y="238" fill="#fde68a" font-size="10" font-weight="700">query(vector, top_k=3, filter={category:"shoes"})</text>
+            <text x="44" y="256" fill="#64748b" font-size="10">→ returns top 3 matches with scores + metadata</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 1</div><h2>The Pain</h2></div></div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Why in-memory vectors don't scale</div>
+          <p>For small prototypes, a Python list of vectors works fine. At production scale — millions of vectors, multiple services, high query throughput — you need a dedicated vector DB with persistence, ANN indexing, and horizontal scaling. Pinecone handles all of this without you managing any infrastructure.</p>
+        </div>
+        <table>
+          <thead><tr><th>Need</th><th>DIY approach</th><th>Pinecone</th></tr></thead>
+          <tbody>
+            <tr><td>Persist vectors</td><td>Pickle to disk</td><td>Fully managed cloud storage</td></tr>
+            <tr><td>Fast similarity search</td><td>Brute force O(n)</td><td>ANN index (HNSW) at sub-100ms</td></tr>
+            <tr><td>Metadata filtering</td><td>Post-filter in Python</td><td>Native filter at query time</td></tr>
+            <tr><td>Multi-tenant isolation</td><td>Separate files per tenant</td><td>Namespaces in one index</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 2</div><h2>The Intuition</h2></div></div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">The core idea</div>
+          <p>Pinecone organizes vectors into an <strong>index</strong> (choose dimensions and metric at creation). Within an index, <strong>namespaces</strong> provide logical partitions — useful for multi-tenant apps. Each record has an <strong>id</strong>, a <strong>vector</strong>, and optional <strong>metadata</strong>. You upsert records and query with a vector to get the top-k nearest matches, optionally filtered by metadata.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">Without metadata filtering</div>
+            <p>Retrieve top-k globally, then filter in Python. Wasteful — you fetch many irrelevant results and discard them.</p>
+            <div class="chips"><span class="chip">fetch then filter</span><span class="chip">wasteful</span></div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">With metadata filtering</div>
+            <p>Pass filter at query time: <code>filter={"category": "shoes"}</code>. Pinecone filters before returning results — only relevant vectors are searched.</p>
+            <div class="chips"><span class="chip">filter then return</span><span class="chip">efficient</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 3</div><h2>The Formal Definition</h2></div></div>
+      <div class="card">
+        <p>A Pinecone <strong>index</strong> is defined by dimension count and distance metric (cosine, dotproduct, euclidean). Records are upserted as (id, vector, metadata) tuples. The <strong>query</strong> call takes a vector and returns the top_k nearest records with similarity scores. <strong>Namespaces</strong> allow logical separation within one index without separate billing.</p>
+        <table>
+          <thead><tr><th>Operation</th><th>Method</th><th>Key params</th></tr></thead>
+          <tbody>
+            <tr><td>Create index</td><td><code>pc.create_index()</code></td><td>name, dimension, metric, spec</td></tr>
+            <tr><td>Upsert vectors</td><td><code>index.upsert(vectors)</code></td><td>list of (id, values, metadata) tuples</td></tr>
+            <tr><td>Query</td><td><code>index.query(vector, top_k)</code></td><td>top_k, filter, namespace</td></tr>
+            <tr><td>Delete</td><td><code>index.delete(ids)</code></td><td>list of ids or filter</td></tr>
+            <tr><td>Fetch by id</td><td><code>index.fetch(ids)</code></td><td>list of specific record IDs</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head"><div><div class="section-kicker">Section 4</div><h2>The Visual</h2></div></div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" role="img" aria-label="Pinecone upsert and query workflow with metadata filtering">
+            <defs>
+              <marker id="pvArr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- Upsert path -->
+            <text x="30" y="28" fill="#64748b" font-size="11" font-weight="700">Upsert (indexing)</text>
+            <rect x="20" y="40" width="100" height="50" rx="12" fill="rgba(59,130,246,0.1)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="70" y="68" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="700">Text</text>
+            <line x1="122" y1="65" x2="156" y2="65" stroke="#22d3ee" stroke-width="2" marker-end="url(#pvArr)"/>
+            <rect x="158" y="40" width="110" height="50" rx="12" fill="rgba(139,92,246,0.1)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="213" y="68" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="700">embed()</text>
+            <line x1="270" y1="65" x2="304" y2="65" stroke="#22d3ee" stroke-width="2" marker-end="url(#pvArr)"/>
+            <rect x="306" y="40" width="160" height="50" rx="12" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="386" y="60" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">upsert(id, vec, meta)</text>
+            <text x="386" y="78" text-anchor="middle" fill="#64748b" font-size="10">batch up to 100 records</text>
+            <line x1="468" y1="65" x2="502" y2="65" stroke="#22d3ee" stroke-width="2" marker-end="url(#pvArr)"/>
+            <rect x="504" y="40" width="230" height="50" rx="12" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="619" y="68" text-anchor="middle" fill="#86efac" font-size="11" font-weight="700">Pinecone Index (HNSW)</text>
+            <!-- Query path -->
+            <text x="30" y="158" fill="#64748b" font-size="11" font-weight="700">Query (retrieval)</text>
+            <rect x="20" y="170" width="110" height="50" rx="12" fill="rgba(236,72,153,0.1)" stroke="#ec4899" stroke-width="1.5"/>
+            <text x="75" y="199" text-anchor="middle" fill="#f9a8d4" font-size="11" font-weight="700">Query text</text>
+            <line x1="132" y1="195" x2="166" y2="195" stroke="#22d3ee" stroke-width="2" marker-end="url(#pvArr)"/>
+            <rect x="168" y="170" width="110" height="50" rx="12" fill="rgba(139,92,246,0.1)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="223" y="199" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="700">embed()</text>
+            <line x1="280" y1="195" x2="314" y2="195" stroke="#22d3ee" stroke-width="2" marker-end="url(#pvArr)"/>
+            <rect x="316" y="170" width="180" height="50" rx="12" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="406" y="189" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">query(vec, top_k=5,</text>
+            <text x="406" y="207" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">filter={tag:"AI"})</text>
+            <line x1="498" y1="195" x2="532" y2="195" stroke="#22d3ee" stroke-width="2" marker-end="url(#pvArr)"/>
+            <rect x="534" y="170" width="200" height="50" rx="12" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="634" y="189" text-anchor="middle" fill="#86efac" font-size="11" font-weight="700">matches: [</text>
+            <text x="634" y="207" text-anchor="middle" fill="#64748b" font-size="10">{id, score, metadata}...]</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="code">
+      <div class="section-head"><div><div class="section-kicker">Section 5</div><h2>The Code</h2></div></div>
+      <div class="card">
+        <div class="code"><span class="kw">from</span> pinecone <span class="kw">import</span> Pinecone, ServerlessSpec
+<span class="kw">import</span> os
+
+pc = Pinecone(api_key=os.environ[<span class="str">"PINECONE_API_KEY"</span>])
+
+<span class="cm"># 1. Create index (once)</span>
+pc.create_index(
+    name=<span class="str">"my-docs"</span>,
+    dimension=<span class="num">1536</span>,
+    metric=<span class="str">"cosine"</span>,
+    spec=ServerlessSpec(cloud=<span class="str">"aws"</span>, region=<span class="str">"us-east-1"</span>)
+)
+index = pc.Index(<span class="str">"my-docs"</span>)
+
+<span class="cm"># 2. Upsert vectors</span>
+index.upsert(vectors=[
+    (<span class="str">"doc-1"</span>, [<span class="num">0.1</span>, <span class="num">0.2</span>, ...], {<span class="str">"category"</span>: <span class="str">"AI"</span>, <span class="str">"year"</span>: <span class="num">2024</span>}),
+    (<span class="str">"doc-2"</span>, [<span class="num">0.3</span>, -<span class="num">0.1</span>, ...], {<span class="str">"category"</span>: <span class="str">"ML"</span>, <span class="str">"year"</span>: <span class="num">2023</span>}),
+], namespace=<span class="str">"articles"</span>)
+
+<span class="cm"># 3. Query with metadata filter</span>
+results = index.query(
+    vector=query_vector,
+    top_k=<span class="num">5</span>,
+    filter={<span class="str">"category"</span>: {<span class="str">"$eq"</span>: <span class="str">"AI"</span>}},
+    namespace=<span class="str">"articles"</span>,
+    include_metadata=<span class="kw">True</span>
+)
+<span class="kw">for</span> match <span class="kw">in</span> results.matches:
+    <span class="kw">print</span>(match.id, match.score, match.metadata)</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 6</div><h2>Under the Hood</h2></div></div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">HNSW approximate nearest neighbor</div>
+          <p>Pinecone uses HNSW (Hierarchical Navigable Small World) graphs for ANN search. HNSW builds a multi-layer graph where higher layers are sparse (fast long-range jumps) and lower layers are dense (precise local search). This achieves sub-100ms query times on millions of vectors by trading tiny amounts of recall accuracy for massive speed gains over exact brute-force search.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 160" role="img" aria-label="HNSW multi-layer graph showing sparse top layer and dense bottom layer">
+            <rect x="20" y="20" width="720" height="50" rx="12" fill="rgba(59,130,246,0.08)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="380" y="36" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="700">Layer 2 — Sparse (fast long-range navigation)</text>
+            <circle cx="120" cy="52" r="8" fill="#3b82f6"/><circle cx="300" cy="52" r="8" fill="#3b82f6"/>
+            <circle cx="500" cy="52" r="8" fill="#3b82f6"/><circle cx="680" cy="52" r="8" fill="#3b82f6"/>
+            <line x1="120" y1="52" x2="300" y2="52" stroke="#3b82f6" stroke-width="1.5"/>
+            <line x1="300" y1="52" x2="500" y2="52" stroke="#3b82f6" stroke-width="1.5"/>
+            <line x1="500" y1="52" x2="680" y2="52" stroke="#3b82f6" stroke-width="1.5"/>
+            <rect x="20" y="90" width="720" height="50" rx="12" fill="rgba(139,92,246,0.08)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="380" y="106" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="700">Layer 0 — Dense (precise local search)</text>
+            <circle cx="80" cy="122" r="6" fill="#8b5cf6"/><circle cx="150" cy="122" r="6" fill="#8b5cf6"/>
+            <circle cx="230" cy="122" r="6" fill="#8b5cf6"/><circle cx="310" cy="122" r="6" fill="#8b5cf6"/>
+            <circle cx="400" cy="122" r="6" fill="#8b5cf6"/><circle cx="480" cy="122" r="6" fill="#8b5cf6"/>
+            <circle cx="560" cy="122" r="6" fill="#8b5cf6"/><circle cx="640" cy="122" r="6" fill="#8b5cf6"/>
+            <line x1="80" y1="122" x2="150" y2="122" stroke="#8b5cf6" stroke-width="1"/>
+            <line x1="150" y1="122" x2="230" y2="122" stroke="#8b5cf6" stroke-width="1"/>
+            <line x1="230" y1="122" x2="310" y2="122" stroke="#8b5cf6" stroke-width="1"/>
+            <line x1="310" y1="122" x2="400" y2="122" stroke="#8b5cf6" stroke-width="1"/>
+            <line x1="400" y1="122" x2="480" y2="122" stroke="#8b5cf6" stroke-width="1"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 7</div><h2>Mental Model</h2></div></div>
+      <div class="card">
+        <h3>Pinecone is a postal system for vectors</h3>
+        <p>Think of upsert as mailing a package (vector) to an address (id) with a label (metadata). Query is like saying "find me the 5 nearest addresses to this location, but only ones labeled 'AI'." The index is the post office that knows where everything is — instantly, at scale, without you managing the filing system.</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>Create index once (dimension + metric). Upsert batches of (id, vector, metadata). Query with a vector + top_k + optional filter. Use namespaces for multi-tenant isolation. Always include_metadata=True when you need the original text back.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 8</div><h2>Pinecone vs pgvector vs Chroma</h2></div></div>
+      <div class="card">
+        <table>
+          <thead><tr><th>Database</th><th>Best for</th><th>Infrastructure</th></tr></thead>
+          <tbody>
+            <tr><td>Pinecone</td><td>Production scale, managed, zero ops</td><td>Fully managed SaaS</td></tr>
+            <tr><td>pgvector</td><td>Already using Postgres, small-medium scale</td><td>Self-hosted or Supabase/RDS</td></tr>
+            <tr><td>Chroma</td><td>Local dev, prototyping, single machine</td><td>Local process or self-hosted</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 9</div><h2>Decision Framework</h2></div></div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Use Pinecone when</div>
+            <ul>
+              <li>Millions of vectors and high query throughput.</li>
+              <li>You want zero infrastructure management.</li>
+              <li>Multi-tenant isolation via namespaces.</li>
+              <li>Sub-100ms query latency at scale is required.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Skip Pinecone when</div>
+            <ul>
+              <li>Prototyping — Chroma is free and local.</li>
+              <li>Already using Postgres — pgvector avoids another service.</li>
+              <li>Budget is tight — Pinecone has per-unit pricing.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head"><div><div class="section-kicker">Section 10</div><h2>Pitfalls</h2></div></div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — Dimension mismatch</div>
+          <p>The index dimension must exactly match the embedding model dimension. If you switch from <code>text-embedding-3-small</code> (1536) to <code>text-embedding-3-large</code> (3072), you must create a new index and re-embed all documents.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — Not batching upserts</div>
+          <p>Upserting one vector at a time is slow and wastes API calls. Batch in groups of 100 for efficiency. Pinecone's upsert accepts lists of up to 100 records per call.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — Metadata not indexed</div>
+          <p>For metadata fields to be filterable, you may need to configure them explicitly depending on your index type. Test filters in the Pinecone console before relying on them in production.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Interview insight</div>
+          <p>Describe the full RAG with Pinecone: embed text → upsert(id, vector, metadata) → query time: embed query → index.query(vec, top_k, filter) → feed matches to LLM. Being able to explain HNSW vs brute-force as a trade-off shows depth.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 11</div><h2>Practice</h2></div></div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Coding drill</div>
+          <p>Write a function that takes a list of (id, text, metadata) tuples, embeds the texts, and upserts all records to a Pinecone index in batches of 100.</p>
+        </div>
+        <details>
+          <summary>Suggested answer</summary>
+          <div class="code"><span class="kw">def</span> <span class="fn">batch_upsert</span>(records: list[tuple], index, namespace=<span class="str">"default"</span>):
+    <span class="cm"># records = [(id, text, metadata), ...]</span>
+    texts = [r[<span class="num">1</span>] <span class="kw">for</span> r <span class="kw">in</span> records]
+    resp = client.embeddings.create(model=<span class="str">"text-embedding-3-small"</span>, input=texts)
+    vectors = [(records[i][<span class="num">0</span>], resp.data[i].embedding, records[i][<span class="num">2</span>])
+               <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="fn">len</span>(records))]
+    <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">0</span>, <span class="fn">len</span>(vectors), <span class="num">100</span>):
+        index.upsert(vectors=vectors[i:i+<span class="num">100</span>], namespace=namespace)</div>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head"><div><div class="section-kicker">Section 12</div><h2>Quiz &amp; Takeaways</h2></div></div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>What do namespaces provide in Pinecone?</strong>
+              <p>Logical isolation within a single index — useful for multi-tenant applications where each tenant's vectors should not mix.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>What must match between upsert and query operations?</strong>
+              <p>The embedding model — vectors must be generated by the same model as the index dimension, or similarity scores will be meaningless.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>What is the benefit of metadata filtering at query time?</strong>
+              <p>Pinecone filters vectors before scoring — you only get semantically similar AND matching records, avoiding costly post-retrieval filtering in your app code.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaways</div>
+          <p>Pinecone: create index (dimension + metric) → upsert(id, vector, metadata) in batches → query(vector, top_k, filter). Namespaces for multi-tenant. HNSW for fast ANN search. Dimension must match embedding model. Always include_metadata=True.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="10-llamaindex.html">
+        <div><div class="dir">Previous</div><div class="title">← LlamaIndex</div></div>
+      </a>
+      <a class="next" href="12-pgvector.html">
+        <div><div class="dir">Next</div><div class="title">pgvector →</div></div>
+      </a>
+    </nav>
+    <footer class="footer">AI Genius · Pillar 3 / Byte 11 · AI Tools &amp; APIs</footer>
+  </div>
+</body>
+</html>

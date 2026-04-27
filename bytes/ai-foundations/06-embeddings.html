@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Embeddings — AI Genius Byte 6</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#similarity">Similarity</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 6 · Pillar 1 · AI Foundations</div>
+          <h1>Embeddings &amp; <span class="gradient">Vector Space</span></h1>
+          <p>Embeddings convert text (or images, audio) into dense numerical vectors in high-dimensional space. Semantically similar content lands near each other. This property powers search, RAG, clustering, recommendation, and anomaly detection.</p>
+          <div class="formula">text → embedding model → [0.12, -0.34, ...]</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the vector space</a>
+            <a class="btn" href="#similarity">Cosine similarity</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 280" role="img" aria-label="Hero diagram showing words king queen man woman plotted as dots in 2D vector space with semantic proximity visible">
+            <defs>
+              <radialGradient id="dotGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="rgba(139,92,246,0.6)"/>
+                <stop offset="100%" stop-color="rgba(139,92,246,0)"/>
+              </radialGradient>
+            </defs>
+            <rect x="20" y="20" width="320" height="240" rx="18" fill="rgba(139,92,246,0.05)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="180" y="44" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="900">Embedding Space (2D projection)</text>
+
+            <!-- Axes -->
+            <line x1="50" y1="210" x2="310" y2="210" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+            <line x1="50" y1="60" x2="50" y2="210" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+
+            <!-- Royalty cluster -->
+            <circle cx="200" cy="90" r="6" fill="#8b5cf6"/>
+            <text x="212" y="88" fill="#c4b5fd" font-size="10" font-weight="700">king</text>
+            <circle cx="240" cy="80" r="6" fill="#8b5cf6"/>
+            <text x="252" y="78" fill="#c4b5fd" font-size="10" font-weight="700">queen</text>
+            <circle cx="200" cy="130" r="6" fill="#8b5cf6"/>
+            <text x="212" y="128" fill="#c4b5fd" font-size="10" font-weight="700">prince</text>
+            <!-- Dotted cluster -->
+            <circle cx="200" cy="90" r="52" fill="rgba(139,92,246,0.06)" stroke="#8b5cf6" stroke-width="1" stroke-dasharray="3,3"/>
+
+            <!-- Animal cluster -->
+            <circle cx="90" cy="150" r="6" fill="#22d3ee"/>
+            <text x="102" y="148" fill="#67e8f9" font-size="10" font-weight="700">dog</text>
+            <circle cx="120" cy="165" r="6" fill="#22d3ee"/>
+            <text x="132" y="163" fill="#67e8f9" font-size="10" font-weight="700">cat</text>
+            <circle cx="80" cy="175" r="6" fill="#22d3ee"/>
+            <text x="92" y="173" fill="#67e8f9" font-size="10" font-weight="700">puppy</text>
+            <circle cx="100" cy="160" r="48" fill="rgba(34,211,238,0.05)" stroke="#22d3ee" stroke-width="1" stroke-dasharray="3,3"/>
+
+            <!-- Arrow: king - man + woman ≈ queen -->
+            <line x1="200" y1="90" x2="240" y2="80" stroke="#fde68a" stroke-width="1.5" stroke-dasharray="4,2"/>
+            <text x="218" y="72" fill="#fde68a" font-size="9">king-man+woman</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Why traditional keyword search fails</div>
+          <p>Keyword search matches exact strings. A user searching "car repair" won't find documents about "automobile maintenance" even though they mean the same thing. Embeddings solve this by placing semantically related content near each other in vector space — regardless of exact wording.</p>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Query</th><th>Keyword search result</th><th>Embedding search result</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>"fix my car"</td><td>Documents containing "fix" + "car"</td><td>Also finds "vehicle repair", "auto maintenance"</td></tr>
+            <tr><td>"I'm feeling down"</td><td>Documents about "down" (direction)</td><td>Finds mental health, mood, depression resources</td></tr>
+            <tr><td>"machine learning"</td><td>Exact phrase only</td><td>Also finds "AI models", "neural networks", "deep learning"</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">The core idea</div>
+          <p>An embedding is a point in a very high-dimensional space (1536 or 3072 dimensions for OpenAI models). Words, sentences, or documents with similar meaning land near each other. The distance between points measures semantic similarity. You can even do arithmetic: king − man + woman ≈ queen.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-blue">One-hot encoding (old way)</div>
+            <p>Each word is a binary vector with one 1 and all 0s. "cat" and "kitten" are completely unrelated — their vectors are orthogonal. No semantic information.</p>
+            <div class="chips">
+              <span class="chip">sparse</span>
+              <span class="chip">no meaning</span>
+              <span class="chip">vocabulary-sized</span>
+            </div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Dense embeddings (modern)</div>
+            <p>Each word/sentence maps to a dense ~1536-d vector. Similar meanings → similar vectors. Enables semantic search, clustering, and analogy solving.</p>
+            <div class="chips">
+              <span class="chip">dense</span>
+              <span class="chip">semantic</span>
+              <span class="chip">fixed dimension</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>The Formal Definition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>An <strong>embedding</strong> is a function E: text → ℝᵈ that maps variable-length text to a fixed-size dense vector in d-dimensional space, where d is typically 768–3072.</p>
+        <p><strong>Cosine similarity</strong> is the most common distance metric: cos(θ) = (A·B) / (|A| × |B|). Values range from -1 (opposite) to 1 (identical meaning). Values above 0.8 usually indicate strong semantic similarity.</p>
+        <table>
+          <thead>
+            <tr><th>Embedding model</th><th>Dimensions</th><th>Use case</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>text-embedding-3-small</td><td>1536</td><td>General semantic search, cheap</td></tr>
+            <tr><td>text-embedding-3-large</td><td>3072</td><td>High accuracy retrieval</td></tr>
+            <tr><td>E5-large</td><td>1024</td><td>Open-source, competitive quality</td></tr>
+            <tr><td>BGE-M3</td><td>1024</td><td>Multilingual, hybrid retrieval</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>The Visual</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" role="img" aria-label="Full RAG pipeline showing query embedded and matched against document embeddings in a vector database">
+            <defs>
+              <marker id="embArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- Query -->
+            <rect x="20" y="90" width="130" height="50" rx="12" fill="rgba(34,211,238,0.1)" stroke="#22d3ee" stroke-width="2"/>
+            <text x="85" y="113" text-anchor="middle" fill="#67e8f9" font-size="11" font-weight="700">User Query</text>
+            <text x="85" y="129" text-anchor="middle" fill="#64748b" font-size="10">"How do I reset pwd?"</text>
+            <line x1="152" y1="115" x2="180" y2="115" stroke="#22d3ee" stroke-width="2" marker-end="url(#embArrow)"/>
+
+            <rect x="182" y="90" width="130" height="50" rx="12" fill="rgba(139,92,246,0.1)" stroke="#8b5cf6" stroke-width="2"/>
+            <text x="247" y="113" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="700">Embed Query</text>
+            <text x="247" y="129" text-anchor="middle" fill="#64748b" font-size="10">[0.12, -0.34, ...]</text>
+            <line x1="314" y1="115" x2="342" y2="115" stroke="#22d3ee" stroke-width="2" marker-end="url(#embArrow)"/>
+
+            <rect x="344" y="70" width="160" height="90" rx="12" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="2"/>
+            <text x="424" y="96" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">Vector Database</text>
+            <text x="424" y="112" text-anchor="middle" fill="#64748b" font-size="9">ANN search (cosine)</text>
+            <rect x="360" y="120" width="64" height="16" rx="4" fill="rgba(16,185,129,0.2)"/>
+            <text x="392" y="132" text-anchor="middle" fill="#6ee7b7" font-size="9">doc chunk 1</text>
+            <rect x="440" y="120" width="64" height="16" rx="4" fill="rgba(16,185,129,0.15)"/>
+            <text x="472" y="132" text-anchor="middle" fill="#6ee7b7" font-size="9">doc chunk 2</text>
+            <line x1="506" y1="115" x2="534" y2="115" stroke="#22d3ee" stroke-width="2" marker-end="url(#embArrow)"/>
+
+            <rect x="536" y="90" width="130" height="50" rx="12" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="2"/>
+            <text x="601" y="113" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="700">Top-K Results</text>
+            <text x="601" y="129" text-anchor="middle" fill="#64748b" font-size="10">most similar chunks</text>
+            <line x1="668" y1="115" x2="696" y2="115" stroke="#22d3ee" stroke-width="2" marker-end="url(#embArrow)"/>
+
+            <rect x="698" y="90" width="50" height="50" rx="12" fill="rgba(244,63,94,0.1)" stroke="#f43f5e" stroke-width="2"/>
+            <text x="723" y="118" text-anchor="middle" fill="#fda4af" font-size="10" font-weight="700">LLM</text>
+
+            <!-- Similarity scores -->
+            <rect x="180" y="200" width="400" height="70" rx="14" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.1)"/>
+            <text x="380" y="224" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="900">Cosine Similarity Examples</text>
+            <text x="250" y="248" text-anchor="middle" fill="#64748b" font-size="11">"reset password" ↔ "change pwd" = 0.91</text>
+            <text x="510" y="248" text-anchor="middle" fill="#64748b" font-size="11">"reset password" ↔ "recipe tips" = 0.12</text>
+            <text x="380" y="264" text-anchor="middle" fill="#64748b" font-size="10">Values closer to 1.0 = more semantically similar</text>
+          </svg>
+          <p style="font-size:12px; color:var(--soft); margin-top:8px; text-align:center;">The full RAG (Retrieval-Augmented Generation) pipeline: query → embed → ANN search → retrieve top-K → LLM generates grounded answer.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="similarity">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>Use Cases</h2>
+        </div>
+      </div>
+      <div class="card">
+        <table>
+          <thead>
+            <tr><th>Use case</th><th>How embeddings help</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Semantic search</td><td>Find documents by meaning, not keywords</td></tr>
+            <tr><td>RAG (retrieval)</td><td>Retrieve relevant context to ground LLM answers</td></tr>
+            <tr><td>Clustering</td><td>Group similar documents/products without labels</td></tr>
+            <tr><td>Recommendation</td><td>Find items similar to ones a user liked</td></tr>
+            <tr><td>Anomaly detection</td><td>Embeddings far from cluster centroids are outliers</td></tr>
+            <tr><td>Classification</td><td>Train a linear classifier on top of embeddings</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Under the Hood</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">How embedding models are trained</div>
+          <p>Embedding models are often trained via <strong>contrastive learning</strong>: push similar pairs (query + relevant document) closer together in vector space, and push dissimilar pairs farther apart. Modern models like E5 and BGE use LLM-generated synthetic training pairs to improve quality without massive human labeling.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 160" role="img" aria-label="Contrastive learning diagram showing positive pairs pulled together and negative pairs pushed apart in vector space">
+            <text x="380" y="24" text-anchor="middle" fill="#94a3b8" font-size="13" font-weight="900">Contrastive Learning: Push Similar Together, Push Dissimilar Apart</text>
+            <!-- Positive pair -->
+            <circle cx="160" cy="95" r="12" fill="#8b5cf6"/>
+            <text x="160" y="99" text-anchor="middle" fill="white" font-size="9">Q</text>
+            <circle cx="220" cy="95" r="12" fill="#8b5cf6"/>
+            <text x="220" y="99" text-anchor="middle" fill="white" font-size="9">D+</text>
+            <line x1="174" y1="95" x2="206" y2="95" stroke="#10b981" stroke-width="2.5"/>
+            <text x="190" y="84" text-anchor="middle" fill="#6ee7b7" font-size="9">pull ↔</text>
+            <text x="190" y="128" text-anchor="middle" fill="#64748b" font-size="10">Positive pair: sim=0.92</text>
+
+            <!-- Negative pair -->
+            <circle cx="500" cy="95" r="12" fill="#8b5cf6"/>
+            <text x="500" y="99" text-anchor="middle" fill="white" font-size="9">Q</text>
+            <circle cx="660" cy="95" r="12" fill="#f43f5e"/>
+            <text x="660" y="99" text-anchor="middle" fill="white" font-size="9">D-</text>
+            <line x1="514" y1="95" x2="646" y2="95" stroke="#f43f5e" stroke-width="2.5" stroke-dasharray="6,3"/>
+            <text x="580" y="84" text-anchor="middle" fill="#fda4af" font-size="9">push ↔ apart</text>
+            <text x="580" y="128" text-anchor="middle" fill="#64748b" font-size="10">Negative pair: sim=0.08</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Mental Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>A semantic map of meaning</h3>
+        <p>Imagine a giant map where every concept has a location. Related concepts are placed close together: "Paris" is near "France", "Eiffel Tower", "French cuisine". Unrelated concepts are far apart. An embedding model is the function that assigns every piece of text its coordinates on this map. Vector search is finding the nearest neighbors on that map.</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>Embedding = text → fixed-size number array where similar text → similar numbers. Cosine similarity measures how close two points are in that space. This is the foundation of semantic search and RAG.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>Vector Databases</h2>
+        </div>
+      </div>
+      <div class="card">
+        <table>
+          <thead>
+            <tr><th>Database</th><th>Type</th><th>Best for</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Pinecone</td><td>Managed cloud</td><td>Production RAG, no infra management</td></tr>
+            <tr><td>Weaviate</td><td>Open source + cloud</td><td>Hybrid search (keyword + vector)</td></tr>
+            <tr><td>Chroma</td><td>Open source, local</td><td>Prototyping, dev environments</td></tr>
+            <tr><td>pgvector</td><td>PostgreSQL extension</td><td>Existing Postgres stack, small-medium scale</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Decision Framework</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Use embeddings when</div>
+            <ul>
+              <li>Search needs to match intent, not exact keywords.</li>
+              <li>Building RAG — retrieve relevant docs by semantic similarity.</li>
+              <li>Clustering unlabeled data by topic or theme.</li>
+              <li>Detecting duplicate or near-duplicate content.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Don't rely on embeddings alone when</div>
+            <ul>
+              <li>Exact keyword or filter matching is required (use hybrid search).</li>
+              <li>Numbers, dates, or structured queries need precise filtering.</li>
+              <li>You need real-time streaming data (indexing has latency).</li>
+              <li>The domain is very narrow and specialized (fine-tune the embedding model).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1</div>
+          <p>Using an embedding model trained on general text for a specialized domain (medical, legal, code). Domain-specific models outperform general ones significantly on their target tasks.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2</div>
+          <p>Chunking documents wrong. Too large: loses precision. Too small: loses context. The ideal chunk size depends on the model's context window and the granularity of your retrieval task.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3</div>
+          <p>Embedding queries and documents with different models. Similarity is only meaningful when both vectors live in the same embedding space — produced by the same model.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Design drill</div>
+          <p>Sketch the embedding pipeline for each application.</p>
+          <ul>
+            <li>A customer support bot that answers from a 5,000-document knowledge base</li>
+            <li>A content deduplication system for 1M product listings</li>
+            <li>A multilingual job recommendation engine</li>
+          </ul>
+        </div>
+        <details>
+          <summary>Suggested approaches</summary>
+          <ul>
+            <li>Support bot: Chunk docs → embed → store in vector DB → on query, embed query → top-K retrieval → LLM answer with retrieved context (RAG)</li>
+            <li>Deduplication: Embed all 1M listings → approximate nearest neighbor search → cluster near-duplicates above cosine threshold 0.95</li>
+            <li>Multilingual jobs: Use multilingual embedding model (BGE-M3) → embed job descriptions and resumes in same space → match across languages by cosine similarity</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>What does an embedding model output for a piece of text?</strong>
+              <p>A fixed-size dense vector (array of floating-point numbers) in d-dimensional space, where semantically similar texts produce vectors with high cosine similarity.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>Why is cosine similarity preferred over Euclidean distance for text embeddings?</strong>
+              <p>Cosine similarity measures the angle between vectors, ignoring magnitude. This makes it robust to differences in text length — a long document and its summary can be highly similar even if their vector magnitudes differ.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>What is the core role of embeddings in RAG?</strong>
+              <p>Embeddings enable semantic search over a document corpus. The query is embedded, then approximate nearest neighbor search finds the most relevant chunks to include as context for the LLM.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaway</div>
+          <p>Embeddings map text to dense vectors where semantic similarity = vector proximity. They power semantic search, RAG retrieval, clustering, and recommendations. Always use the same embedding model for queries and documents, and choose domain-appropriate models.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="05-tokens.html">
+        <span>←</span>
+        <div>
+          <div class="dir">Previous</div>
+          <div class="title">Tokens</div>
+        </div>
+      </a>
+      <a class="next" href="07-context-window.html">
+        <div>
+          <div class="dir">Next</div>
+          <div class="title">Context Window</div>
+        </div>
+        <span>→</span>
+      </a>
+    </nav>
+
+    <footer class="footer">
+      AI Genius · Pillar 1 / Byte 6 · AI Foundations
+    </footer>
+  </div>
+</body>
+</html>

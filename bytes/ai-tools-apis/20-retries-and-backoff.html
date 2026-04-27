@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Retries &amp; Backoff — AI Genius Byte 20</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#code">Code</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 20 · Pillar 3 · AI Tools &amp; APIs</div>
+          <h1>Retries &amp; <span class="gradient">Backoff</span></h1>
+          <p>Network calls fail. API services have transient errors. Robust code retries intelligently: exponential backoff for rate limits and server errors, timeout handling for hung requests, and circuit breakers for sustained outages. Tenacity and httpx make this declarative in Python.</p>
+          <div class="formula">wait_exponential(min=1, max=60) + jitter → stop_after_attempt(6)</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the patterns</a>
+            <a class="btn" href="#code">Jump to code</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Retry strategy decision tree showing when to retry versus fail fast">
+            <defs>
+              <marker id="rbArr" markerWidth="6" markerHeight="5" refX="6" refY="2.5" orient="auto">
+                <polygon points="0,0 6,2.5 0,5" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <text x="190" y="28" text-anchor="middle" fill="#64748b" font-size="11" font-weight="700">Retry Decision Tree</text>
+            <!-- API call -->
+            <rect x="130" y="42" width="120" height="40" rx="10" fill="rgba(99,102,241,0.15)" stroke="#6366f1" stroke-width="1.5"/>
+            <text x="190" y="66" text-anchor="middle" fill="#a5b4fc" font-size="12" font-weight="700">API Call</text>
+            <line x1="190" y1="84" x2="190" y2="104" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#rbArr)"/>
+            <!-- Error? -->
+            <rect x="130" y="106" width="120" height="40" rx="10" fill="rgba(245,158,11,0.15)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="190" y="130" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">Error?</text>
+            <!-- 200 path -->
+            <line x1="252" y1="126" x2="320" y2="126" stroke="#10b981" stroke-width="1.5" marker-end="url(#rbArr)"/>
+            <text x="330" y="130" fill="#86efac" font-size="11" font-weight="700">200 OK</text>
+            <!-- Error types -->
+            <line x1="190" y1="148" x2="190" y2="168" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#rbArr)"/>
+            <!-- 429/5xx -->
+            <rect x="20" y="170" width="110" height="40" rx="10" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="75" y="190" text-anchor="middle" fill="#86efac" font-size="10" font-weight="700">429 / 5xx</text>
+            <text x="75" y="205" text-anchor="middle" fill="#64748b" font-size="9">→ retry w/ backoff</text>
+            <!-- 400/401 -->
+            <rect x="140" y="170" width="100" height="40" rx="10" fill="rgba(244,63,94,0.1)" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="190" y="190" text-anchor="middle" fill="#fca5a5" font-size="10" font-weight="700">400 / 401</text>
+            <text x="190" y="205" text-anchor="middle" fill="#64748b" font-size="9">→ fail fast, no retry</text>
+            <!-- Timeout -->
+            <rect x="255" y="170" width="100" height="40" rx="10" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="305" y="190" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="700">Timeout</text>
+            <text x="305" y="205" text-anchor="middle" fill="#64748b" font-size="9">→ retry w/ timeout</text>
+            <!-- Circuit breaker -->
+            <rect x="80" y="240" width="220" height="40" rx="10" fill="rgba(244,63,94,0.08)" stroke="#f43f5e" stroke-width="1.5" stroke-dasharray="4,3"/>
+            <text x="190" y="264" text-anchor="middle" fill="#fca5a5" font-size="11" font-weight="700">Circuit breaker trips after N failures</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 1</div><h2>The Pain</h2></div></div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">The silent failure in production</div>
+          <p>A batch job processes 1,000 items. Without retry logic, one transient 503 at item 347 causes the entire job to fail at 3am. By morning, 653 items are unprocessed, the error was swallowed silently, and the team discovers corrupted downstream state. Transient errors (network hiccups, server restarts, brief overload) are normal — production code must handle them gracefully.</p>
+        </div>
+        <table>
+          <thead><tr><th>Error type</th><th>Retryable?</th><th>Strategy</th></tr></thead>
+          <tbody>
+            <tr><td>429 Rate limit</td><td>Yes</td><td>Exponential backoff with jitter</td></tr>
+            <tr><td>500/502/503 Server error</td><td>Yes</td><td>Exponential backoff, max 3 attempts</td></tr>
+            <tr><td>Timeout / connection error</td><td>Yes</td><td>Retry with same or longer timeout</td></tr>
+            <tr><td>401 Unauthorized</td><td>No</td><td>Fail fast — key is wrong or expired</td></tr>
+            <tr><td>400 Bad request</td><td>No</td><td>Fail fast — request itself is invalid</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 2</div><h2>The Intuition</h2></div></div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">Only retry idempotent errors</div>
+          <p>Retrying is only safe when the operation is idempotent (same result if run twice) and when the error is transient (would likely succeed on a second attempt). Rate limits (429) and server errors (5xx) are transient — they resolve over time. Auth errors and bad request errors are deterministic — retrying wastes time and budget. Circuit breakers prevent retrying a service that's down for minutes, not milliseconds.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">Retry everything</div>
+            <p>Retrying a 400 "invalid model" error loops forever wasting tokens. Retrying a 401 for 6 attempts wastes time — the key is wrong.</p>
+            <div class="chips"><span class="chip">wasted budget</span><span class="chip">hidden bugs</span></div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Selective retry</div>
+            <p>Only retry on <code>RateLimitError</code>, <code>APIConnectionError</code>, and 5xx errors. Fail fast on auth and validation errors. Log every retry attempt for debugging.</p>
+            <div class="chips"><span class="chip">deterministic fail</span><span class="chip">transparent retries</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 3</div><h2>The Formal Definition</h2></div></div>
+      <div class="card">
+        <p>Retry strategies are characterized by three parameters: <strong>when to retry</strong> (which exception types), <strong>how long to wait</strong> (backoff strategy), and <strong>when to stop</strong> (max attempts or elapsed time). The <strong>circuit breaker</strong> pattern adds a fourth dimension: stop all retries when a threshold of failures occurs within a window, preventing cascading failures.</p>
+        <table>
+          <thead><tr><th>Pattern</th><th>Description</th><th>Use when</th></tr></thead>
+          <tbody>
+            <tr><td>Immediate retry</td><td>Retry without waiting</td><td>Network packet loss only</td></tr>
+            <tr><td>Fixed delay</td><td>Wait constant interval</td><td>Simple scripts, low concurrency</td></tr>
+            <tr><td>Exponential backoff</td><td>Wait doubles each attempt</td><td>Rate limits, server overload</td></tr>
+            <tr><td>Backoff + jitter</td><td>Exponential with random variance</td><td>High-concurrency parallel requests</td></tr>
+            <tr><td>Circuit breaker</td><td>Stop all retries after N failures</td><td>Sustained outage detection</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head"><div><div class="section-kicker">Section 4</div><h2>The Visual</h2></div></div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" role="img" aria-label="Circuit breaker state machine showing closed, open, and half-open states">
+            <defs>
+              <marker id="cbArr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- Closed state -->
+            <circle cx="130" cy="110" r="60" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="2"/>
+            <text x="130" y="105" text-anchor="middle" fill="#86efac" font-size="14" font-weight="700">CLOSED</text>
+            <text x="130" y="125" text-anchor="middle" fill="#64748b" font-size="10">requests flow</text>
+            <text x="130" y="142" text-anchor="middle" fill="#64748b" font-size="10">normally</text>
+            <!-- Arrow closed → open -->
+            <path d="M 190 90 Q 380 30 510 80" fill="none" stroke="#f43f5e" stroke-width="1.5" marker-end="url(#cbArr)"/>
+            <text x="350" y="42" text-anchor="middle" fill="#fca5a5" font-size="10">N failures in window</text>
+            <!-- Open state -->
+            <circle cx="580" cy="110" r="60" fill="rgba(244,63,94,0.1)" stroke="#f43f5e" stroke-width="2"/>
+            <text x="580" y="105" text-anchor="middle" fill="#fca5a5" font-size="14" font-weight="700">OPEN</text>
+            <text x="580" y="125" text-anchor="middle" fill="#64748b" font-size="10">all requests</text>
+            <text x="580" y="142" text-anchor="middle" fill="#64748b" font-size="10">blocked</text>
+            <!-- Arrow open → half-open -->
+            <path d="M 520 140 Q 380 200 300 180" fill="none" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#cbArr)"/>
+            <text x="405" y="200" text-anchor="middle" fill="#fde68a" font-size="10">timeout expires</text>
+            <!-- Half-open state -->
+            <circle cx="220" cy="185" r="45" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="2"/>
+            <text x="220" y="180" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">HALF-OPEN</text>
+            <text x="220" y="198" text-anchor="middle" fill="#64748b" font-size="9">trial request</text>
+            <!-- Arrow half-open → closed -->
+            <path d="M 200 140 Q 140 120 128 172" fill="none" stroke="#10b981" stroke-width="1.5" marker-end="url(#cbArr)"/>
+            <text x="140" y="158" text-anchor="middle" fill="#86efac" font-size="9">success</text>
+          </svg>
+          <p style="font-size:12px;color:var(--soft);margin-top:8px;text-align:center;">Circuit breaker prevents retry storms during sustained outages. After a timeout, it enters half-open state to test if the service recovered.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="code">
+      <div class="section-head"><div><div class="section-kicker">Section 5</div><h2>The Code</h2></div></div>
+      <div class="card">
+        <p>Tenacity provides declarative retry with full control over backoff and stop conditions.</p>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">Manual retry loop (fragile)</div>
+            <div class="code"><span class="kw">import</span> time
+
+<span class="kw">for</span> attempt <span class="kw">in</span> range(<span class="num">5</span>):
+    <span class="kw">try</span>:
+        result = call_api()
+        <span class="kw">break</span>
+    <span class="kw">except</span> Exception:
+        time.sleep(<span class="num">2</span> ** attempt)  <span class="cm"># no jitter, no selectivity</span></div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Tenacity (declarative)</div>
+            <div class="code"><span class="kw">from</span> tenacity <span class="kw">import</span> (
+    retry, wait_random_exponential, stop_after_attempt,
+    retry_if_exception_type, before_sleep_log
+)
+<span class="kw">from</span> openai <span class="kw">import</span> RateLimitError, APIConnectionError
+<span class="kw">import</span> logging
+
+@retry(
+    retry=retry_if_exception_type((RateLimitError, APIConnectionError)),
+    wait=wait_random_exponential(min=<span class="num">1</span>, max=<span class="num">60</span>),
+    stop=stop_after_attempt(<span class="num">6</span>),
+    before_sleep=before_sleep_log(logging.getLogger(), logging.WARNING)
+)
+<span class="kw">def</span> <span class="fn">resilient_call</span>(prompt: str) -&gt; str:
+    resp = client.chat.completions.create(
+        model=<span class="str">"gpt-4o-mini"</span>,
+        messages=[{<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: prompt}],
+        timeout=<span class="num">30</span>  <span class="cm"># per-request timeout</span>
+    )
+    <span class="kw">return</span> resp.choices[<span class="num">0</span>].message.content</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 6</div><h2>Under the Hood — httpx Timeout</h2></div></div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">Timeout configuration in the OpenAI SDK</div>
+          <p>The OpenAI Python SDK uses <code>httpx</code> under the hood. You can configure timeouts at the client level (applies to all requests) or per-request. The timeout has four components: <code>connect</code> (TCP handshake), <code>read</code> (waiting for response bytes), <code>write</code> (sending request), and <code>pool</code> (waiting for connection from pool).</p>
+        </div>
+        <div class="code"><span class="kw">import</span> httpx
+<span class="kw">from</span> openai <span class="kw">import</span> OpenAI
+
+<span class="cm"># Client-level timeout (all requests)</span>
+client = OpenAI(timeout=httpx.Timeout(
+    connect=<span class="num">5.0</span>,    <span class="cm"># max seconds to establish connection</span>
+    read=<span class="num">60.0</span>,     <span class="cm"># max seconds to receive response</span>
+    write=<span class="num">10.0</span>,    <span class="cm"># max seconds to send request</span>
+    pool=<span class="num">5.0</span>       <span class="cm"># max seconds waiting for pool slot</span>
+))
+
+<span class="cm"># Or simple scalar: timeout=30 sets all to 30s</span>
+client = OpenAI(timeout=<span class="num">30.0</span>)
+
+<span class="cm"># Per-request override</span>
+response = client.with_options(timeout=<span class="num">120</span>).chat.completions.create(...)</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 7</div><h2>Mental Model</h2></div></div>
+      <div class="card">
+        <h3>Retry is the optimistic path; circuit breaker is the pessimistic check</h3>
+        <p>Retrying assumes the error is temporary — a blip that will resolve. Circuit breakers assume that after N failures in a short window, the service is actually down. Trying to retry a down service wastes latency budget and can cascade failures through your system. Circuit breakers fail fast and let the service recover without being hammered.</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>Retry 429 and 5xx; fail fast on 401 and 400. Use tenacity with wait_random_exponential(min=1, max=60) and stop_after_attempt(6). Set per-request timeouts via httpx.Timeout. Log every retry with before_sleep_log. Circuit breaker pattern: trip after N failures, recover after timeout. Always retry idempotent operations only.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 8</div><h2>OpenAI SDK Built-in Retries</h2></div></div>
+      <div class="card">
+        <p>The OpenAI SDK has built-in retry logic with <code>max_retries</code>. For fine-grained control, disable it and use tenacity.</p>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 160" role="img" aria-label="OpenAI SDK built-in retry vs tenacity comparison showing control level">
+            <defs><marker id="rArr" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><polygon points="0,0 7,2.5 0,5" fill="#22d3ee"/></marker></defs>
+            <rect x="20" y="30" width="340" height="110" rx="12" fill="rgba(99,102,241,0.06)" stroke="#6366f1" stroke-width="1.5"/>
+            <text x="190" y="60" text-anchor="middle" fill="#a5b4fc" font-size="13" font-weight="700">SDK built-in: max_retries=2</text>
+            <text x="190" y="82" text-anchor="middle" fill="#64748b" font-size="11">Simple, automatic. Fixed exponential backoff.</text>
+            <text x="190" y="102" text-anchor="middle" fill="#64748b" font-size="11">Good for simple scripts.</text>
+            <text x="190" y="122" text-anchor="middle" fill="#64748b" font-size="11">No control over exception types.</text>
+            <rect x="400" y="30" width="340" height="110" rx="12" fill="rgba(16,185,129,0.06)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="570" y="60" text-anchor="middle" fill="#86efac" font-size="13" font-weight="700">Tenacity: full control</text>
+            <text x="570" y="82" text-anchor="middle" fill="#64748b" font-size="11">Choose which exceptions to retry.</text>
+            <text x="570" y="102" text-anchor="middle" fill="#64748b" font-size="11">Custom wait strategies and logging.</text>
+            <text x="570" y="122" text-anchor="middle" fill="#64748b" font-size="11">Best for production workloads.</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 9</div><h2>Decision Framework</h2></div></div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Use tenacity when</div>
+            <ul>
+              <li>Production workloads with rate limit risk (parallelism, high volume).</li>
+              <li>You need selective retry (only 429/5xx, not 400/401).</li>
+              <li>Logging retry attempts is required for observability.</li>
+              <li>Different backoff needed per error type.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Use SDK built-in retries when</div>
+            <ul>
+              <li>Simple scripts where 2 automatic retries suffice.</li>
+              <li>Prototyping — <code>OpenAI(max_retries=3)</code> is one line.</li>
+              <li>Combined: <code>max_retries=0</code> in SDK + tenacity for full control.</li>
+              <li>Note: Set SDK <code>max_retries=0</code> when wrapping with tenacity to avoid double-retrying.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head"><div><div class="section-kicker">Section 10</div><h2>Pitfalls</h2></div></div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — Double-retrying with SDK + tenacity</div>
+          <p>If you use both the SDK's built-in <code>max_retries</code> and tenacity, a 429 can be retried up to <code>max_retries × tenacity_attempts</code> times. Set <code>max_retries=0</code> on the OpenAI client when wrapping with tenacity.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — No timeout on long-running requests</div>
+          <p>Without a timeout, a hung API request blocks forever. Set <code>timeout=60</code> at the client or request level. For streaming, set a longer read timeout but a short connect timeout.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — Retrying non-idempotent operations</div>
+          <p>If your request has side effects (charges, external writes), retrying it can cause duplicate operations. Ensure idempotency by checking if the effect already occurred before retrying, or use idempotency keys where supported.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Interview insight</div>
+          <p>Distinguish circuit breaker from retry: "Retry handles individual transient failures — the service is mostly healthy. Circuit breakers handle sustained outages — after N failures in T seconds, stop all requests and fail fast until the service recovers. They prevent retry storms from amplifying downstream failures."</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 11</div><h2>Practice</h2></div></div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Coding drill</div>
+          <p>Configure an OpenAI client with: (1) SDK-level retries disabled, (2) a 30-second per-request timeout, (3) tenacity retry only on <code>RateLimitError</code> and <code>APIConnectionError</code> with full jitter backoff (min=1, max=60), (4) log each retry to a logger at WARNING level.</p>
+        </div>
+        <details>
+          <summary>Suggested answer</summary>
+          <div class="code"><span class="kw">import</span> logging
+<span class="kw">from</span> openai <span class="kw">import</span> OpenAI, RateLimitError, APIConnectionError
+<span class="kw">from</span> tenacity <span class="kw">import</span> (
+    retry, wait_random_exponential, stop_after_attempt,
+    retry_if_exception_type, before_sleep_log
+)
+
+logger = logging.getLogger(<span class="str">"ai.client"</span>)
+
+<span class="cm"># Disable SDK retries — tenacity takes over</span>
+client = OpenAI(max_retries=<span class="num">0</span>, timeout=<span class="num">30.0</span>)
+
+@retry(
+    retry=retry_if_exception_type((RateLimitError, APIConnectionError)),
+    wait=wait_random_exponential(min=<span class="num">1</span>, max=<span class="num">60</span>),
+    stop=stop_after_attempt(<span class="num">6</span>),
+    before_sleep=before_sleep_log(logger, logging.WARNING)
+)
+<span class="kw">def</span> <span class="fn">call</span>(prompt: str) -&gt; str:
+    <span class="kw">return</span> client.chat.completions.create(
+        model=<span class="str">"gpt-4o-mini"</span>,
+        messages=[{<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: prompt}]
+    ).choices[<span class="num">0</span>].message.content</div>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head"><div><div class="section-kicker">Section 12</div><h2>Quiz &amp; Takeaways</h2></div></div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>Why should you set <code>max_retries=0</code> when using tenacity with the OpenAI SDK?</strong>
+              <p>The SDK has its own built-in retry logic. Using both means retries are multiplied (SDK retries × tenacity attempts). Setting <code>max_retries=0</code> disables SDK retries so tenacity is the only retry layer with full control.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>What is the difference between a retry strategy and a circuit breaker?</strong>
+              <p>Retry handles individual transient failures by waiting and trying again. A circuit breaker detects sustained failure patterns and stops all retries, failing fast until the service recovers after a timeout period.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>Which timeout component catches a hung streaming response?</strong>
+              <p>The <code>read</code> timeout — it limits how long to wait for response bytes after the connection is established. Set it generously for streaming (120s+) but shorter for regular calls (30-60s). The <code>connect</code> timeout handles TCP establishment.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaways</div>
+          <p>Retry 429 + 5xx; fail fast on 400 + 401. Disable SDK max_retries=0 when using tenacity. Use wait_random_exponential(min=1, max=60) + stop_after_attempt(6). Set httpx timeout: connect=5, read=60. Log retries with before_sleep_log. Circuit breaker: stop retrying after N failures in window. Only retry idempotent operations.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="19-sdk-choices.html">
+        <div><div class="dir">Previous</div><div class="title">← SDK Choices</div></div>
+      </a>
+      <a class="next" href="21-tracing-observability.html">
+        <div><div class="dir">Next</div><div class="title">Tracing &amp; Observability →</div></div>
+      </a>
+    </nav>
+    <footer class="footer">AI Genius · Pillar 3 / Byte 20 · AI Tools &amp; APIs</footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Foundation Models — AI Genius Byte 14</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#adaptation">Adaptation</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 14 · Pillar 1 · AI Foundations</div>
+          <h1>Foundation <span class="gradient">Models</span></h1>
+          <p>A foundation model is a large model pre-trained on broad data at scale, then adapted to many downstream tasks. Scale enables generalization: one model base serves translation, summarization, coding, classification, and more — without retraining from scratch for each task.</p>
+          <div class="formula">large pretrain → foundation → adapt to tasks</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the paradigm shift</a>
+            <a class="btn" href="#adaptation">Adaptation strategies</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 280" role="img" aria-label="Foundation model diagram showing one large pre-trained model base branching into multiple downstream tasks via fine-tuning prompting and RAG">
+            <rect x="20" y="20" width="320" height="240" rx="18" fill="rgba(139,92,246,0.06)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="180" y="44" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="900">Foundation Model Paradigm</text>
+
+            <!-- Foundation model -->
+            <rect x="80" y="58" width="200" height="48" rx="12" fill="rgba(139,92,246,0.2)" stroke="#8b5cf6"/>
+            <text x="180" y="82" text-anchor="middle" fill="#e9d5ff" font-size="13" font-weight="900">Foundation Model</text>
+            <text x="180" y="97" text-anchor="middle" fill="#94a3b8" font-size="9">pre-trained on web-scale data</text>
+
+            <!-- Branches -->
+            <line x1="140" y1="108" x2="80" y2="142" stroke="#8b5cf6" stroke-width="1.5"/>
+            <line x1="160" y1="108" x2="150" y2="142" stroke="#8b5cf6" stroke-width="1.5"/>
+            <line x1="180" y1="108" x2="210" y2="142" stroke="#8b5cf6" stroke-width="1.5"/>
+            <line x1="200" y1="108" x2="290" y2="142" stroke="#8b5cf6" stroke-width="1.5"/>
+
+            <rect x="40" y="144" width="70" height="28" rx="8" fill="rgba(34,211,238,0.2)" stroke="#22d3ee"/>
+            <text x="75" y="162" text-anchor="middle" fill="#67e8f9" font-size="9" font-weight="700">Translation</text>
+
+            <rect x="118" y="144" width="64" height="28" rx="8" fill="rgba(16,185,129,0.2)" stroke="#10b981"/>
+            <text x="150" y="162" text-anchor="middle" fill="#6ee7b7" font-size="9" font-weight="700">Coding</text>
+
+            <rect x="188" y="144" width="66" height="28" rx="8" fill="rgba(245,158,11,0.2)" stroke="#f59e0b"/>
+            <text x="221" y="162" text-anchor="middle" fill="#fde68a" font-size="9" font-weight="700">Q&amp;A</text>
+
+            <rect x="260" y="144" width="66" height="28" rx="8" fill="rgba(244,63,94,0.2)" stroke="#f43f5e"/>
+            <text x="293" y="162" text-anchor="middle" fill="#fda4af" font-size="9" font-weight="700">Summarize</text>
+
+            <!-- Adaptation methods -->
+            <rect x="40" y="192" width="280" height="54" rx="10" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.1)"/>
+            <text x="180" y="212" text-anchor="middle" fill="#94a3b8" font-size="10" font-weight="700">Adaptation methods</text>
+            <text x="180" y="228" text-anchor="middle" fill="#64748b" font-size="9">Prompting · Fine-tuning · RAG · LoRA · Adapters</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">The old paradigm: one model per task</div>
+          <p>Before foundation models, every NLP task required a separate model trained from scratch: a sentiment classifier, a separate NER model, a separate translation model, a separate summarizer. Each required its own labeled dataset, its own training pipeline, and its own maintenance. Foundation models collapsed this into: one base model, multiple adaptation strategies.</p>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Old paradigm</th><th>Foundation model paradigm</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Separate model per task</td><td>One foundation, adapted per task</td></tr>
+            <tr><td>Thousands of labeled examples required per task</td><td>Zero-shot or few-shot prompting often sufficient</td></tr>
+            <tr><td>Months of training per task</td><td>Days to fine-tune, minutes to prompt</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">The core idea</div>
+          <p>Scale enables generalization. A model trained on enough data develops general representations that transfer to tasks not explicitly in training. GPT-3's few-shot capability — answering new tasks from just a few examples in the prompt — was emergent, not designed. Foundation models are not task-specific; they are capability platforms.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-blue">Task-specific models (BERT era)</div>
+            <p>Fine-tune BERT for sentiment, fine-tune again for NER, again for summarization. Each adaptation requires labeled data and compute. Capabilities don't transfer.</p>
+            <div class="chips">
+              <span class="chip">task-specific</span>
+              <span class="chip">needs labels</span>
+              <span class="chip">no transfer</span>
+            </div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Foundation models (GPT-4 era)</div>
+            <p>One model handles new tasks via prompting. Fine-tuning adapts it further. RAG adds knowledge. Emergent capabilities appear without explicit training on those tasks.</p>
+            <div class="chips">
+              <span class="chip">general purpose</span>
+              <span class="chip">prompting</span>
+              <span class="chip">emergent</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>The Formal Definition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>A <strong>foundation model</strong> (Bommasani et al., 2021) is a model trained on broad data at scale that can be adapted to a wide range of downstream tasks. The key properties: <em>emergence</em> (capabilities not explicitly trained), <em>homogenization</em> (one base for many tasks), and <em>scale</em> (performance improves with parameters and data).</p>
+        <table>
+          <thead>
+            <tr><th>Property</th><th>Meaning</th><th>Why it matters</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Emergence</td><td>Abilities appear at scale not seen in smaller models</td><td>Capabilities you didn't explicitly train for appear</td></tr>
+            <tr><td>Homogenization</td><td>One base model underpins many applications</td><td>Shared infrastructure; bugs and biases propagate broadly</td></tr>
+            <tr><td>Adaptability</td><td>Can be fine-tuned, prompted, or RAG-augmented per task</td><td>Dramatically reduces per-task development cost</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>The Visual</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 280" role="img" aria-label="Foundation model ecosystem showing pre-training data flows into one large model which then powers many applications via different adaptation methods">
+            <defs>
+              <marker id="fmArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#8b5cf6"/>
+              </marker>
+            </defs>
+            <!-- Data sources -->
+            <text x="80" y="28" text-anchor="middle" fill="#64748b" font-size="11">Training Data</text>
+            <rect x="20" y="38" width="56" height="28" rx="8" fill="rgba(59,130,246,0.15)" stroke="#3b82f6"/>
+            <text x="48" y="56" text-anchor="middle" fill="#93c5fd" font-size="9">Web</text>
+            <rect x="84" y="38" width="56" height="28" rx="8" fill="rgba(34,211,238,0.15)" stroke="#22d3ee"/>
+            <text x="112" y="56" text-anchor="middle" fill="#67e8f9" font-size="9">Books</text>
+
+            <line x1="80" y1="68" x2="320" y2="120" stroke="#8b5cf6" stroke-width="1.5" marker-end="url(#fmArrow)"/>
+            <line x1="112" y1="68" x2="330" y2="120" stroke="#8b5cf6" stroke-width="1.5" marker-end="url(#fmArrow)"/>
+
+            <!-- Foundation model center -->
+            <rect x="260" y="122" width="240" height="60" rx="16" fill="rgba(139,92,246,0.15)" stroke="#8b5cf6" stroke-width="2.5"/>
+            <text x="380" y="152" text-anchor="middle" fill="#e9d5ff" font-size="14" font-weight="900">Foundation Model</text>
+            <text x="380" y="170" text-anchor="middle" fill="#94a3b8" font-size="10">GPT-4 · Claude · Gemini · Llama</text>
+
+            <!-- Adaptation branches right -->
+            <line x1="500" y1="152" x2="550" y2="120" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#fmArrow)"/>
+            <rect x="552" y="100" width="110" height="36" rx="8" fill="rgba(34,211,238,0.1)" stroke="#22d3ee"/>
+            <text x="607" y="122" text-anchor="middle" fill="#67e8f9" font-size="10" font-weight="700">Prompting (0-shot)</text>
+
+            <line x1="500" y1="152" x2="550" y2="152" stroke="#10b981" stroke-width="1.5" marker-end="url(#fmArrow)"/>
+            <rect x="552" y="138" width="110" height="36" rx="8" fill="rgba(16,185,129,0.1)" stroke="#10b981"/>
+            <text x="607" y="160" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="700">Fine-tuning / LoRA</text>
+
+            <line x1="500" y1="152" x2="550" y2="184" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#fmArrow)"/>
+            <rect x="552" y="176" width="110" height="36" rx="8" fill="rgba(245,158,11,0.1)" stroke="#f59e0b"/>
+            <text x="607" y="198" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="700">RAG</text>
+
+            <!-- Applications -->
+            <line x1="500" y1="152" x2="550" y2="220" stroke="#8b5cf6" stroke-width="1.5" marker-end="url(#fmArrow)"/>
+            <rect x="552" y="214" width="110" height="36" rx="8" fill="rgba(139,92,246,0.1)" stroke="#8b5cf6"/>
+            <text x="607" y="236" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="700">Agents</text>
+
+            <!-- Note on homogenization risk -->
+            <rect x="20" y="200" width="220" height="60" rx="12" fill="rgba(244,63,94,0.06)" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="130" y="224" text-anchor="middle" fill="#fda4af" font-size="11" font-weight="700">Homogenization Risk</text>
+            <text x="130" y="242" text-anchor="middle" fill="#94a3b8" font-size="10">Bugs and biases in the base</text>
+            <text x="130" y="254" text-anchor="middle" fill="#94a3b8" font-size="10">model propagate to all apps</text>
+          </svg>
+          <p style="font-size:12px; color:var(--soft); margin-top:8px; text-align:center;">One foundation model underpins many applications through different adaptation strategies. This homogenization creates both efficiency and systemic risk.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="adaptation">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>Adaptation Strategies</h2>
+        </div>
+      </div>
+      <div class="card">
+        <table>
+          <thead>
+            <tr><th>Method</th><th>Cost</th><th>Data needed</th><th>Best for</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Zero-shot prompting</td><td>~$0</td><td>None</td><td>General tasks the model already handles well</td></tr>
+            <tr><td>Few-shot prompting</td><td>~$0 + tokens</td><td>3–20 examples in prompt</td><td>Novel formatting or domain vocabulary</td></tr>
+            <tr><td>RAG</td><td>Low (retrieval infra)</td><td>Documents/knowledge base</td><td>Factual Q&A over private knowledge</td></tr>
+            <tr><td>LoRA fine-tuning</td><td>$50–$500 GPU hours</td><td>100–10K labeled examples</td><td>Consistent style, domain specialization</td></tr>
+            <tr><td>Full fine-tuning</td><td>$1K–$100K</td><td>10K+ examples</td><td>Major capability shift, narrow domain mastery</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Under the Hood</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">Why scale enables emergence</div>
+          <p>Emergence in foundation models is a phase transition: below a critical model size, a capability (e.g., in-context learning, chain-of-thought reasoning) is absent. Above it, the capability appears suddenly. This is believed to arise because the model has enough representational capacity to abstract general patterns that support the emergent capability — analogous to how enough neurons enable consciousness in biological systems.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 140" role="img" aria-label="Emergence diagram showing capability appearing suddenly above a critical model scale threshold">
+            <text x="380" y="22" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="900">Emergent Capabilities: Phase Transition at Scale</text>
+            <line x1="60" y1="110" x2="700" y2="110" stroke="rgba(255,255,255,0.1)" stroke-width="1.5"/>
+            <line x1="60" y1="30" x2="60" y2="110" stroke="rgba(255,255,255,0.1)" stroke-width="1.5"/>
+            <text x="380" y="130" text-anchor="middle" fill="#64748b" font-size="10">Model scale (parameters) →</text>
+
+            <!-- Flat then jump -->
+            <polyline points="60,108 200,107 340,106 400,104 420,60 440,55 500,50 600,48 700,46" fill="none" stroke="#8b5cf6" stroke-width="2.5"/>
+
+            <!-- Threshold line -->
+            <line x1="420" y1="30" x2="420" y2="110" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="5,3"/>
+            <text x="425" y="26" fill="#fde68a" font-size="9">Emergence threshold</text>
+
+            <!-- Labels -->
+            <text x="240" y="96" text-anchor="middle" fill="#64748b" font-size="10">Below threshold:</text>
+            <text x="240" y="108" text-anchor="middle" fill="#64748b" font-size="10">capability absent</text>
+            <text x="580" y="42" text-anchor="middle" fill="#c4b5fd" font-size="10">Above threshold:</text>
+            <text x="580" y="54" text-anchor="middle" fill="#c4b5fd" font-size="10">capability present</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Mental Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>The general-purpose platform</h3>
+        <p>A foundation model is like AWS — a general-purpose platform. You don't need to build your own data center (pre-train) for every application. Instead, you use the platform (foundation model) and adapt it with configuration (prompting), custom code (fine-tuning), or data stores (RAG). The platform handles the heavy infrastructure; you focus on the application logic.</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>Foundation models = large pretrain → adapt to tasks via prompting, fine-tuning, or RAG. Scale enables emergence — capabilities appear without explicit training. One base model powers many applications. Homogenization is both the advantage and the systemic risk.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>Major Foundation Models (2025)</h2>
+        </div>
+      </div>
+      <div class="card">
+        <table>
+          <thead>
+            <tr><th>Model family</th><th>Provider</th><th>Key strength</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>GPT-4o / o1 / o3</td><td>OpenAI</td><td>General reasoning, multimodal, coding</td></tr>
+            <tr><td>Claude 3.5 / 3</td><td>Anthropic</td><td>Long context, safety, instruction following</td></tr>
+            <tr><td>Gemini 1.5 / 2.0</td><td>Google DeepMind</td><td>Multimodal, 1M context, search grounding</td></tr>
+            <tr><td>Llama 3.1 / 3.3</td><td>Meta</td><td>Open weights, self-hostable, competitive quality</td></tr>
+            <tr><td>Mistral / Mixtral</td><td>Mistral AI</td><td>Efficient open weights, European privacy focus</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Decision Framework</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">When to stay with prompting</div>
+            <ul>
+              <li>General tasks the foundation model already handles well.</li>
+              <li>Prototyping — confirm the approach works before investing in fine-tuning.</li>
+              <li>No labeled examples available for fine-tuning.</li>
+              <li>Diverse tasks requiring flexibility across runs.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">When to fine-tune</div>
+            <ul>
+              <li>Consistent domain-specific style, tone, or vocabulary needed.</li>
+              <li>Latency/cost optimization: smaller fine-tuned model beats large prompted model.</li>
+              <li>Proprietary knowledge too large to put in context (RAG alternative).</li>
+              <li>You have 100+ high-quality labeled examples of desired behavior.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1</div>
+          <p>Fine-tuning before exhausting prompting strategies. Fine-tuning is expensive and slow to iterate. Many tasks that seem to require fine-tuning can be solved with better prompt engineering, few-shot examples, or RAG.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2</div>
+          <p>Assuming foundation models have up-to-date knowledge. Knowledge cutoff is a hard limit. For current events, regulations, or product information, use RAG or tool calls to fetch live data.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3</div>
+          <p>Underestimating homogenization risk. All applications built on the same foundation model share its failure modes, biases, and security vulnerabilities. A base model update can change behavior across all downstream applications simultaneously.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Adaptation strategy drill</div>
+          <p>Choose the right adaptation strategy for each scenario.</p>
+          <ul>
+            <li>A startup wants to build a legal Q&amp;A bot using a GPT-4-class model, with access to 10,000 legal documents but only 20 labeled Q&amp;A examples</li>
+            <li>A team needs a code review assistant that must always follow their internal style guide</li>
+            <li>A company wants to check if an LLM can handle customer service queries before committing to a project</li>
+          </ul>
+        </div>
+        <details>
+          <summary>Suggested answers</summary>
+          <ul>
+            <li>Legal Q&A: RAG — 10K documents are too many for context but perfect for a vector database. 20 examples is insufficient for fine-tuning. Semantic search retrieves relevant clauses.</li>
+            <li>Code review with style guide: Fine-tuning on 100+ examples of style guide compliant vs non-compliant code — consistent behavior across runs, custom vocabulary required.</li>
+            <li>Customer service exploration: Zero/few-shot prompting first — fastest way to validate the use case before investing in fine-tuning or RAG infrastructure.</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>What makes a model a "foundation model"?</strong>
+              <p>It is trained at scale on broad data, and can be adapted to many downstream tasks via prompting, fine-tuning, or RAG — rather than being designed for one specific task.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>What is emergence and why is it significant?</strong>
+              <p>Emergence is when capabilities not explicitly trained appear suddenly above a critical scale threshold. It means foundation models can perform tasks they were never directly trained for — unlocking zero-shot generalization.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>What is the homogenization risk of foundation models?</strong>
+              <p>When many applications share the same base model, a bug, bias, or security vulnerability in that model propagates to all downstream applications simultaneously. This concentrates systemic risk compared to the old paradigm of many independent task-specific models.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaway</div>
+          <p>Foundation models are general-purpose capability platforms: large pretrain → adapt via prompting, fine-tuning, or RAG. Scale enables emergent capabilities. One base serves many tasks, creating efficiency but also homogenization risk. Always start with prompting before committing to fine-tuning.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="13-rlhf.html">
+        <span>←</span>
+        <div>
+          <div class="dir">Previous</div>
+          <div class="title">RLHF</div>
+        </div>
+      </a>
+      <a class="next" href="15-open-vs-closed-models.html">
+        <div>
+          <div class="dir">Next</div>
+          <div class="title">Open vs Closed Models</div>
+        </div>
+        <span>→</span>
+      </a>
+    </nav>
+
+    <footer class="footer">
+      AI Genius · Pillar 1 / Byte 14 · AI Foundations
+    </footer>
+  </div>
+</body>
+</html>

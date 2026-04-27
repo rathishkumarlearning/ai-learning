@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Bedrock in Production — AI Genius Byte 5</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#code">Code</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 5 · Pillar 5 · Deploy AI</div>
+          <h1>Bedrock in <span class="gradient">Production</span></h1>
+          <p>Amazon Bedrock is the fully managed service for calling foundation models on AWS. In production you need to understand cross-account IAM roles, the provisioned throughput vs on-demand trade-off, model invocation logging for compliance, and Guardrails for content safety — before any model call hits production traffic.</p>
+          <div class="formula">app role → assume → bedrock:InvokeModel → log → monitor</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the architecture</a>
+            <a class="btn" href="#code">View the code</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Bedrock production architecture with IAM roles, guardrails, and logging">
+            <defs>
+              <linearGradient id="bedrockGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="rgba(245,158,11,0.24)"/>
+                <stop offset="100%" stop-color="rgba(245,158,11,0.06)"/>
+              </linearGradient>
+              <marker id="heroArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <rect x="18" y="22" width="344" height="256" rx="18" fill="url(#bedrockGrad)" stroke="#f59e0b" stroke-width="2"/>
+            <text x="190" y="50" text-anchor="middle" fill="#fde68a" font-size="13" font-weight="900">Bedrock Production Flow</text>
+            <rect x="34" y="64" width="100" height="36" rx="10" fill="rgba(59,130,246,0.2)" stroke="#3b82f6"/>
+            <text x="84" y="87" text-anchor="middle" fill="#bfdbfe" font-size="10" class="mono">App Role</text>
+            <line x1="134" y1="82" x2="158" y2="82" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#heroArrow)"/>
+            <rect x="158" y="64" width="100" height="36" rx="10" fill="rgba(139,92,246,0.2)" stroke="#8b5cf6"/>
+            <text x="208" y="87" text-anchor="middle" fill="#c4b5fd" font-size="10" class="mono">AssumeRole</text>
+            <line x1="258" y1="82" x2="278" y2="82" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#heroArrow)"/>
+            <rect x="278" y="64" width="64" height="36" rx="10" fill="rgba(16,185,129,0.2)" stroke="#10b981"/>
+            <text x="310" y="87" text-anchor="middle" fill="#bbf7d0" font-size="10" class="mono">Bedrock</text>
+            <line x1="190" y1="100" x2="190" y2="128" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#heroArrow)"/>
+            <rect x="60" y="128" width="260" height="36" rx="10" fill="rgba(236,72,153,0.15)" stroke="#ec4899"/>
+            <text x="190" y="151" text-anchor="middle" fill="#fbcfe8" font-size="10" class="mono">Guardrails check input + output</text>
+            <line x1="190" y1="164" x2="190" y2="188" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#heroArrow)"/>
+            <rect x="60" y="188" width="260" height="36" rx="10" fill="rgba(245,158,11,0.15)" stroke="#f59e0b"/>
+            <text x="190" y="211" text-anchor="middle" fill="#fde68a" font-size="10" class="mono">CloudWatch Logs — invocation log</text>
+            <rect x="60" y="234" width="260" height="28" rx="10" fill="rgba(255,255,255,0.04)"/>
+            <text x="190" y="253" text-anchor="middle" fill="#64748b" font-size="10">prompt, tokens, latency, model ID</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">What breaks without proper Bedrock setup</div>
+          <p>Teams rush Bedrock into production without enabling model invocation logging, setting up Guardrails, or configuring IAM correctly. The result: no audit trail for compliance, toxic content reaching users, and cross-account calls failing because the role trust policy is wrong. Bedrock in production requires deliberate setup beyond just calling the API.</p>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Missing piece</th><th>Risk</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>No invocation logging</td><td>No compliance trail; can't debug prompt issues</td></tr>
+            <tr><td>No Guardrails</td><td>Toxic outputs, PII leaks, jailbreaks reach users</td></tr>
+            <tr><td>On-demand only</td><td>Throttling during traffic spikes; rate limits hit suddenly</td></tr>
+            <tr><td>Inline IAM policy</td><td>Over-privileged; should be least-privilege + AssumeRole</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">Core idea</div>
+          <p>Bedrock production setup has four layers: <strong>IAM</strong> (who can call which model), <strong>throughput mode</strong> (on-demand vs provisioned), <strong>Guardrails</strong> (content filtering on every call), and <strong>logging</strong> (auditability). Each layer is independent — you configure them separately in the AWS console or IaC.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">On-demand throughput</div>
+            <p>Pay per token. No capacity reservation. During traffic spikes you hit service quota limits and get throttling errors. Fine for dev and low-traffic production.</p>
+            <div class="chips">
+              <span class="chip">pay per token</span>
+              <span class="chip">throttle risk</span>
+              <span class="chip">no reservation</span>
+            </div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Provisioned throughput</div>
+            <p>Reserve model units (MUs) for guaranteed tokens-per-minute. Higher cost but predictable performance, no throttling at reserved capacity, required for fine-tuned models.</p>
+            <div class="chips">
+              <span class="chip">reserved capacity</span>
+              <span class="chip">no throttling</span>
+              <span class="chip">predictable cost</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>The Formal Definition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p><strong>Model invocation logging:</strong> A Bedrock feature that logs every request and response (or just metadata) to S3 or CloudWatch Logs. Required for SOC2, HIPAA, and GDPR audit trails.</p>
+        <p><strong>Guardrails:</strong> A Bedrock layer applied before and after model invocation. Configures topic filters (deny certain subjects), content filters (toxic, hate, sexual content), PII redaction, and grounding checks for RAG. Each Guardrail has a version — deploy to production only tested versions.</p>
+        <p><strong>Provisioned throughput:</strong> A commitment to purchase model units (MUs). Each MU provides a fixed tokens-per-minute rate. Required for custom/fine-tuned models. Billed per hour regardless of usage.</p>
+        <table>
+          <thead>
+            <tr><th>Feature</th><th>Config location</th><th>Production requirement</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Invocation logging</td><td>Bedrock → Settings → Model invocation logging</td><td>Mandatory for compliance</td></tr>
+            <tr><td>Guardrails</td><td>Bedrock → Guardrails → Create guardrail</td><td>Mandatory for public-facing apps</td></tr>
+            <tr><td>Provisioned throughput</td><td>Bedrock → Provisioned throughput → Purchase</td><td>Required above ~100K TPM consistently</td></tr>
+            <tr><td>Cross-account role</td><td>IAM → Trust policy on Bedrock execution role</td><td>Required for multi-account architectures</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>The Visual</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" role="img" aria-label="Full Bedrock production architecture with IAM, guardrails, logging, and monitoring">
+            <defs>
+              <marker id="flowArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <text x="380" y="28" text-anchor="middle" fill="#fde68a" font-size="15" font-weight="900">Bedrock Production Architecture</text>
+            <rect x="30" y="50" width="130" height="60" rx="12" fill="rgba(59,130,246,0.1)" stroke="#3b82f6"/>
+            <text x="95" y="78" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="700">App / Lambda</text>
+            <text x="95" y="96" text-anchor="middle" fill="#64748b" font-size="10">IAM role attached</text>
+            <line x1="160" y1="80" x2="200" y2="80" stroke="#22d3ee" stroke-width="2" marker-end="url(#flowArrow)"/>
+            <rect x="200" y="50" width="130" height="60" rx="12" fill="rgba(139,92,246,0.1)" stroke="#8b5cf6"/>
+            <text x="265" y="78" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="700">STS AssumeRole</text>
+            <text x="265" y="96" text-anchor="middle" fill="#64748b" font-size="10">cross-account trust</text>
+            <line x1="330" y1="80" x2="370" y2="80" stroke="#22d3ee" stroke-width="2" marker-end="url(#flowArrow)"/>
+            <rect x="370" y="50" width="130" height="60" rx="12" fill="rgba(236,72,153,0.1)" stroke="#ec4899"/>
+            <text x="435" y="78" text-anchor="middle" fill="#fbcfe8" font-size="11" font-weight="700">Guardrail</text>
+            <text x="435" y="96" text-anchor="middle" fill="#64748b" font-size="10">input filter</text>
+            <line x1="500" y1="80" x2="540" y2="80" stroke="#22d3ee" stroke-width="2" marker-end="url(#flowArrow)"/>
+            <rect x="540" y="50" width="190" height="60" rx="12" fill="rgba(16,185,129,0.1)" stroke="#10b981"/>
+            <text x="635" y="78" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="700">Bedrock InvokeModel</text>
+            <text x="635" y="96" text-anchor="middle" fill="#64748b" font-size="10">Claude / Titan / Llama</text>
+            <line x1="635" y1="110" x2="635" y2="148" stroke="#22d3ee" stroke-width="2" marker-end="url(#flowArrow)"/>
+            <rect x="540" y="148" width="190" height="60" rx="12" fill="rgba(236,72,153,0.1)" stroke="#ec4899"/>
+            <text x="635" y="176" text-anchor="middle" fill="#fbcfe8" font-size="11" font-weight="700">Guardrail</text>
+            <text x="635" y="194" text-anchor="middle" fill="#64748b" font-size="10">output filter + PII</text>
+            <line x1="635" y1="208" x2="635" y2="248" stroke="#22d3ee" stroke-width="2" marker-end="url(#flowArrow)"/>
+            <rect x="470" y="248" width="320" height="60" rx="12" fill="rgba(245,158,11,0.1)" stroke="#f59e0b"/>
+            <text x="630" y="276" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">Invocation Logging</text>
+            <text x="630" y="294" text-anchor="middle" fill="#64748b" font-size="10">→ CloudWatch Logs + S3</text>
+            <rect x="30" y="148" width="460" height="160" rx="12" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.08)"/>
+            <text x="250" y="172" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="700">Monitoring &amp; Alerting</text>
+            <rect x="50" y="182" width="180" height="44" rx="10" fill="rgba(16,185,129,0.08)" stroke="rgba(16,185,129,0.2)"/>
+            <text x="140" y="206" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="700">Provisioned Throughput</text>
+            <text x="140" y="220" text-anchor="middle" fill="#64748b" font-size="9">Reserved MUs · no throttle</text>
+            <rect x="250" y="182" width="220" height="44" rx="10" fill="rgba(139,92,246,0.08)" stroke="rgba(139,92,246,0.2)"/>
+            <text x="360" y="206" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="700">CloudWatch Alarms</text>
+            <text x="360" y="220" text-anchor="middle" fill="#64748b" font-size="9">InvocationThrottles + Latency</text>
+            <rect x="50" y="240" width="420" height="52" rx="10" fill="rgba(244,63,94,0.08)" stroke="rgba(244,63,94,0.2)"/>
+            <text x="260" y="264" text-anchor="middle" fill="#fecdd3" font-size="10" font-weight="700">Bedrock Cost Metrics</text>
+            <text x="260" y="280" text-anchor="middle" fill="#64748b" font-size="9">InputTokenCount + OutputTokenCount → Cost Explorer tag by feature</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="code">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>The Code</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-blue">InvokeModel with Guardrail</div>
+            <div class="code"><span class="kw">import</span> boto3, json
+
+bedrock = boto3.<span class="fn">client</span>(<span class="str">"bedrock-runtime"</span>)
+
+response = bedrock.<span class="fn">invoke_model</span>(
+    modelId=<span class="str">"anthropic.claude-3-5-sonnet-20241022-v2:0"</span>,
+    guardrailIdentifier=<span class="str">"arn:aws:bedrock:us-east-1::guardrail/abc123"</span>,
+    guardrailVersion=<span class="str">"DRAFT"</span>,  <span class="cm"># use version numbers in prod</span>
+    body=json.<span class="fn">dumps</span>({
+        <span class="str">"anthropic_version"</span>: <span class="str">"bedrock-2023-05-31"</span>,
+        <span class="str">"max_tokens"</span>: <span class="num">1024</span>,
+        <span class="str">"messages"</span>: [{
+            <span class="str">"role"</span>: <span class="str">"user"</span>,
+            <span class="str">"content"</span>: prompt
+        }]
+    })
+)
+result = json.<span class="fn">loads</span>(response[<span class="str">"body"</span>].<span class="fn">read</span>())
+text = result[<span class="str">"content"</span>][<span class="num">0</span>][<span class="str">"text"</span>]</div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Enable model invocation logging (boto3)</div>
+            <div class="code"><span class="kw">import</span> boto3
+
+bedrock_mgmt = boto3.<span class="fn">client</span>(<span class="str">"bedrock"</span>)
+
+<span class="cm"># Enable logging once — do this via IaC</span>
+bedrock_mgmt.<span class="fn">put_model_invocation_logging_configuration</span>(
+    loggingConfig={
+        <span class="str">"cloudWatchConfig"</span>: {
+            <span class="str">"logGroupName"</span>: <span class="str">"/aws/bedrock/model-invocations"</span>,
+            <span class="str">"roleArn"</span>: <span class="str">"arn:aws:iam::ACCOUNT:role/BedrockLoggingRole"</span>,
+            <span class="str">"largeDataDeliveryS3Config"</span>: {
+                <span class="str">"bucketName"</span>: <span class="str">"my-bedrock-logs"</span>,
+                <span class="str">"keyPrefix"</span>: <span class="str">"prompts/"</span>
+            }
+        },
+        <span class="str">"textDataDeliveryEnabled"</span>: <span class="kw">True</span>,
+        <span class="str">"imageDataDeliveryEnabled"</span>: <span class="kw">False</span>,
+    }
+)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Under the Hood</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">How Guardrails intercept model calls</div>
+          <p>When you pass <code>guardrailIdentifier</code> to InvokeModel, Bedrock applies the guardrail in two phases: <strong>input assessment</strong> (before the model sees the prompt) and <strong>output assessment</strong> (before the response reaches your code). If either assessment triggers a block, Bedrock returns a <code>GuardrailIntervention</code> action and you receive a blocked response object instead of the model's text. Your code must handle this case.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 140" role="img" aria-label="Guardrail intervention flow showing input and output assessment phases">
+            <rect x="30" y="30" width="120" height="60" rx="12" fill="rgba(59,130,246,0.1)" stroke="#3b82f6"/>
+            <text x="90" y="62" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="700">Your prompt</text>
+            <line x1="150" y1="60" x2="190" y2="60" stroke="#22d3ee" stroke-width="2" marker-end="url(#flowArrow)"/>
+            <rect x="190" y="30" width="130" height="60" rx="12" fill="rgba(236,72,153,0.12)" stroke="#ec4899"/>
+            <text x="255" y="55" text-anchor="middle" fill="#fbcfe8" font-size="10" font-weight="700">Input Assessment</text>
+            <text x="255" y="72" text-anchor="middle" fill="#64748b" font-size="9">topic/content filter</text>
+            <text x="255" y="85" text-anchor="middle" fill="#64748b" font-size="9">PII detect</text>
+            <line x1="320" y1="60" x2="360" y2="60" stroke="#22d3ee" stroke-width="2" marker-end="url(#flowArrow)"/>
+            <rect x="360" y="30" width="120" height="60" rx="12" fill="rgba(16,185,129,0.1)" stroke="#10b981"/>
+            <text x="420" y="62" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="700">Model</text>
+            <line x1="480" y1="60" x2="520" y2="60" stroke="#22d3ee" stroke-width="2" marker-end="url(#flowArrow)"/>
+            <rect x="520" y="30" width="130" height="60" rx="12" fill="rgba(236,72,153,0.12)" stroke="#ec4899"/>
+            <text x="585" y="55" text-anchor="middle" fill="#fbcfe8" font-size="10" font-weight="700">Output Assessment</text>
+            <text x="585" y="72" text-anchor="middle" fill="#64748b" font-size="9">grounding check</text>
+            <text x="585" y="85" text-anchor="middle" fill="#64748b" font-size="9">PII redact</text>
+            <line x1="650" y1="60" x2="690" y2="60" stroke="#22d3ee" stroke-width="2" marker-end="url(#flowArrow)"/>
+            <rect x="690" y="30" width="60" height="60" rx="12" fill="rgba(16,185,129,0.1)" stroke="#10b981"/>
+            <text x="720" y="62" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="700">App</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Mental Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Bedrock as a managed AI API gateway</h3>
+        <p>Think of Bedrock as an API gateway in front of foundation models. Just as API Gateway provides auth, throttling, and logging for HTTP services, Bedrock provides IAM auth, throughput management, Guardrails filtering, and invocation logging for model calls. You configure the gateway once and every model call inherits those controls.</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>Bedrock production checklist: enable invocation logging, attach Guardrails with a versioned ID, configure IAM least-privilege, evaluate provisioned throughput if &gt;100K TPM, set CloudWatch alarms on throttles and latency.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>AWS Lens</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>Bedrock integrates natively with the rest of the AWS ecosystem. Each integration point has a specific IAM action you must allow.</p>
+        <table>
+          <thead>
+            <tr><th>AWS service</th><th>Bedrock integration</th><th>Required IAM action</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Lambda</td><td>Call Bedrock from handler</td><td>bedrock:InvokeModel on model ARN</td></tr>
+            <tr><td>CloudWatch Logs</td><td>Receive invocation logs</td><td>logs:CreateLogGroup, logs:PutLogEvents on log role</td></tr>
+            <tr><td>S3</td><td>Store full prompt/response for audit</td><td>s3:PutObject on log bucket</td></tr>
+            <tr><td>Guardrails</td><td>Apply content filters</td><td>bedrock:ApplyGuardrail on guardrail ARN</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Decision Framework</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Use provisioned throughput when</div>
+            <ul>
+              <li>Traffic exceeds ~100K tokens per minute consistently.</li>
+              <li>You can't tolerate throttling errors during peak hours.</li>
+              <li>You need to deploy a fine-tuned or custom model.</li>
+              <li>SLA requires guaranteed response time bounds.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Stick with on-demand when</div>
+            <ul>
+              <li>Traffic is unpredictable or low-volume.</li>
+              <li>You're in dev / staging / evaluation phase.</li>
+              <li>Cost predictability matters more than guaranteed throughput.</li>
+              <li>You can implement retry logic with backoff for throttles.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — Using DRAFT guardrail version in production</div>
+          <p>The <code>DRAFT</code> guardrail version changes every time you edit the guardrail. In production, always pin a specific numeric version (e.g., <code>"1"</code>) so guardrail behavior is immutable for a given deployment.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — Not handling GuardrailIntervention responses</div>
+          <p>When a Guardrail blocks a request, the response body contains an <code>amazon-bedrock-guardrailAction</code> field set to <code>BLOCKED</code>. Code that blindly reads <code>content[0].text</code> will throw a KeyError. Always check for the intervention action before parsing the response.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — Logging full prompt content without PII review</div>
+          <p>Bedrock invocation logging can store the complete prompt and response in CloudWatch Logs or S3. If users submit PII (names, emails, SSNs), that content lands in your logs. Configure Guardrails PII redaction, or implement application-level PII scrubbing before logging.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Interview question</div>
+          <p>"What is the difference between on-demand and provisioned throughput in Bedrock, and when would you choose each?" — On-demand is pay-per-token with throttle risk at scale; provisioned reserves capacity for guaranteed performance at higher fixed cost.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Build drill</div>
+          <p>Set up a production-ready Bedrock configuration in your AWS account:</p>
+          <ul>
+            <li>Enable model invocation logging to CloudWatch Logs with a dedicated log group.</li>
+            <li>Create a Guardrail that blocks hate speech and redacts email addresses.</li>
+            <li>Test the Guardrail using the Bedrock console test tool.</li>
+            <li>Write a Python function that calls Bedrock with the Guardrail and handles the BLOCKED case gracefully.</li>
+          </ul>
+        </div>
+        <details>
+          <summary>Key implementation hints</summary>
+          <ul>
+            <li>Use the Bedrock console under Settings → Model invocation logging, or boto3's <code>put_model_invocation_logging_configuration</code>.</li>
+            <li>Create a Guardrail with contentFilters for HATE at HIGH threshold and PII entity EMAIL with REDACT action.</li>
+            <li>Check <code>response.get("amazon-bedrock-guardrailAction") == "BLOCKED"</code> before parsing content.</li>
+            <li>Return a safe fallback message to the user if blocked.</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>What does model invocation logging capture?</strong>
+              <p>Every request and response to Bedrock models, including the prompt text, model ID, input/output token counts, latency, and the response content. Written to CloudWatch Logs and/or S3 for compliance auditing.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>Why should you pin a Guardrail version number in production?</strong>
+              <p>The DRAFT version changes every time you modify the guardrail. Pinning to a numeric version ensures the production behaviour is immutable and changes go through a review and deployment process.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>What is provisioned throughput and when is it worth the cost?</strong>
+              <p>A reserved capacity commitment (Model Units) that guarantees a fixed tokens-per-minute rate. Worth it when traffic consistently exceeds on-demand quotas, when SLA requires no throttling, or when deploying fine-tuned models.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaways</div>
+          <p>Bedrock production = invocation logging (compliance) + versioned Guardrails (safety) + IAM least-privilege + provisioned throughput for high traffic. These four together make Bedrock enterprise-ready.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="04-aws-lambda-for-ai.html">
+        <div>
+          <div class="dir">Previous</div>
+          <div class="title">← AWS Lambda for AI</div>
+        </div>
+      </a>
+      <a class="next" href="06-sagemaker-endpoints.html">
+        <div>
+          <div class="dir">Next</div>
+          <div class="title">SageMaker Endpoints →</div>
+        </div>
+      </a>
+    </nav>
+
+    <footer class="footer">
+      AI Genius · Pillar 5 / Byte 5 · Deploy AI · Open locally in a browser.
+    </footer>
+  </div>
+</body>
+</html>

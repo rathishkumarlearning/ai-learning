@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Cost Telemetry — AI Genius Byte 22</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#code">Code</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 22 · Pillar 3 · AI Tools &amp; APIs</div>
+          <h1>Cost <span class="gradient">Telemetry</span></h1>
+          <p>LLM API costs are invisible until the invoice arrives. Every API response returns a <code>usage</code> object with prompt and completion token counts. Multiply by per-model pricing to compute per-call cost. Aggregate, alert, and attribute costs to users or features before you hit a surprise bill.</p>
+          <div class="formula">usage.prompt_tokens × price_in + usage.completion_tokens × price_out = cost</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the cost flow</a>
+            <a class="btn" href="#code">Jump to code</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Cost accumulation diagram showing token counts from API response multiplied by pricing to get per-call and aggregated costs">
+            <defs>
+              <linearGradient id="ctGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" style="stop-color:#10b981;stop-opacity:0.3"/>
+                <stop offset="100%" style="stop-color:#f59e0b;stop-opacity:0.3"/>
+              </linearGradient>
+              <marker id="ctArr" markerWidth="6" markerHeight="5" refX="6" refY="2.5" orient="auto">
+                <polygon points="0,0 6,2.5 0,5" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <text x="190" y="26" text-anchor="middle" fill="#64748b" font-size="11" font-weight="700">Per-Call Cost Calculation</text>
+            <!-- API response -->
+            <rect x="60" y="44" width="260" height="60" rx="10" fill="rgba(99,102,241,0.1)" stroke="#6366f1" stroke-width="1.5"/>
+            <text x="190" y="68" text-anchor="middle" fill="#a5b4fc" font-size="11" font-weight="700">response.usage</text>
+            <text x="110" y="92" text-anchor="middle" fill="#86efac" font-size="10">prompt: 1,200 tok</text>
+            <text x="270" y="92" text-anchor="middle" fill="#fde68a" font-size="10">completion: 340 tok</text>
+            <!-- Arrow -->
+            <line x1="190" y1="106" x2="190" y2="126" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#ctArr)"/>
+            <!-- Pricing -->
+            <rect x="60" y="128" width="260" height="50" rx="10" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="190" y="150" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">× pricing (per 1M tokens)</text>
+            <text x="110" y="170" text-anchor="middle" fill="#64748b" font-size="10">$0.15 / 1M in</text>
+            <text x="270" y="170" text-anchor="middle" fill="#64748b" font-size="10">$0.60 / 1M out</text>
+            <!-- Arrow -->
+            <line x1="190" y1="180" x2="190" y2="200" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#ctArr)"/>
+            <!-- Cost output -->
+            <rect x="80" y="202" width="220" height="44" rx="10" fill="rgba(16,185,129,0.15)" stroke="#10b981" stroke-width="2"/>
+            <text x="190" y="224" text-anchor="middle" fill="#86efac" font-size="12" font-weight="700">call cost = $0.000384</text>
+            <text x="190" y="240" text-anchor="middle" fill="#64748b" font-size="10">($0.00018 in + $0.000204 out)</text>
+            <!-- Aggregate -->
+            <rect x="60" y="260" width="260" height="30" rx="8" fill="rgba(99,102,241,0.1)" stroke="#6366f1" stroke-width="1"/>
+            <text x="190" y="279" text-anchor="middle" fill="#a5b4fc" font-size="11">daily total: sum all calls → alert</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 1</div><h2>The Pain</h2></div></div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">The $3,000 surprise bill</div>
+          <p>A startup launches a RAG chatbot with a verbose system prompt (2,000 tokens). They get 10,000 messages per day. At GPT-4o pricing, that's $200+/day in input tokens alone — before counting responses. Without cost tracking, they discover this only at month-end. Had they tracked cost per message from day one, they'd have optimized the system prompt size or switched to a cheaper model for simple queries.</p>
+        </div>
+        <table>
+          <thead><tr><th>Hidden cost driver</th><th>Fix</th></tr></thead>
+          <tbody>
+            <tr><td>Verbose system prompt sent every call</td><td>Minimize system prompt; use caching when available</td></tr>
+            <tr><td>Using GPT-4o for simple classification</td><td>Route simple tasks to gpt-4o-mini (10× cheaper)</td></tr>
+            <tr><td>Retrieving 20 docs instead of 5</td><td>Track tokens per call; tune top_k</td></tr>
+            <tr><td>No per-user cost attribution</td><td>Tag calls with user_id; alert on outliers</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 2</div><h2>The Intuition</h2></div></div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">Every token has a price — track it like a meter</div>
+          <p>Token pricing is simple multiplication: <code>cost = (prompt_tokens / 1,000,000) × price_per_1M_input + (completion_tokens / 1,000,000) × price_per_1M_output</code>. Every API response gives you the token counts. The only thing you add is the price table for each model. Build a small cost ledger and you get per-call, per-user, and per-feature cost attribution with no external service.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">No cost tracking</div>
+            <p>All you see is the monthly invoice. Can't attribute to features, users, or model choices. Optimization is guesswork — which feature is expensive?</p>
+            <div class="chips"><span class="chip">surprise invoices</span><span class="chip">no attribution</span></div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Per-call cost tracking</div>
+            <p>Every call logs tokens + computed cost + user_id + feature tag. Dashboard shows: summarization costs 3× more than search. Optimize the right thing.</p>
+            <div class="chips"><span class="chip">per-feature cost</span><span class="chip">daily alerts</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 3</div><h2>The Formal Definition</h2></div></div>
+      <div class="card">
+        <p>The <code>usage</code> object in OpenAI and Anthropic responses contains <code>prompt_tokens</code> (input) and <code>completion_tokens</code> (output). For Claude, it's <code>input_tokens</code> and <code>output_tokens</code>. Pricing is quoted per 1 million tokens for most providers. Cache-read tokens (when prompt caching is enabled) are billed at a discounted rate — worth tracking separately.</p>
+        <table>
+          <thead><tr><th>Model</th><th>Input per 1M</th><th>Output per 1M</th><th>Ratio</th></tr></thead>
+          <tbody>
+            <tr><td>gpt-4o</td><td>$2.50</td><td>$10.00</td><td>output 4× pricier</td></tr>
+            <tr><td>gpt-4o-mini</td><td>$0.15</td><td>$0.60</td><td>17× cheaper than 4o</td></tr>
+            <tr><td>claude-3-5-sonnet</td><td>$3.00</td><td>$15.00</td><td>output 5× pricier</td></tr>
+            <tr><td>claude-3-haiku</td><td>$0.25</td><td>$1.25</td><td>12× cheaper than sonnet</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head"><div><div class="section-kicker">Section 4</div><h2>The Visual</h2></div></div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" role="img" aria-label="Cost telemetry pipeline showing API call through cost calculator to ledger and alerting">
+            <defs>
+              <marker id="costArr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <rect x="20" y="60" width="130" height="100" rx="12" fill="rgba(99,102,241,0.08)" stroke="#6366f1" stroke-width="1.5"/>
+            <text x="85" y="100" text-anchor="middle" fill="#a5b4fc" font-size="12" font-weight="700">API Call</text>
+            <text x="85" y="118" text-anchor="middle" fill="#64748b" font-size="10">returns usage{}</text>
+            <text x="85" y="134" text-anchor="middle" fill="#64748b" font-size="10">tokens in/out</text>
+            <line x1="152" y1="110" x2="182" y2="110" stroke="#22d3ee" stroke-width="2" marker-end="url(#costArr)"/>
+            <rect x="184" y="60" width="160" height="100" rx="12" fill="rgba(245,158,11,0.08)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="264" y="96" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">Cost Calculator</text>
+            <text x="264" y="116" text-anchor="middle" fill="#64748b" font-size="10">tokens × price table</text>
+            <text x="264" y="134" text-anchor="middle" fill="#64748b" font-size="10">= $ per call</text>
+            <line x1="346" y1="110" x2="376" y2="110" stroke="#22d3ee" stroke-width="2" marker-end="url(#costArr)"/>
+            <rect x="378" y="60" width="160" height="100" rx="12" fill="rgba(16,185,129,0.08)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="458" y="96" text-anchor="middle" fill="#86efac" font-size="12" font-weight="700">Cost Ledger</text>
+            <text x="458" y="116" text-anchor="middle" fill="#64748b" font-size="10">per user, feature</text>
+            <text x="458" y="134" text-anchor="middle" fill="#64748b" font-size="10">daily / hourly totals</text>
+            <line x1="540" y1="110" x2="570" y2="110" stroke="#22d3ee" stroke-width="2" marker-end="url(#costArr)"/>
+            <rect x="572" y="60" width="160" height="100" rx="12" fill="rgba(244,63,94,0.08)" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="652" y="96" text-anchor="middle" fill="#fca5a5" font-size="12" font-weight="700">Alert</text>
+            <text x="652" y="116" text-anchor="middle" fill="#64748b" font-size="10">daily budget threshold</text>
+            <text x="652" y="134" text-anchor="middle" fill="#64748b" font-size="10">Slack / PagerDuty</text>
+          </svg>
+          <p style="font-size:12px;color:var(--soft);margin-top:8px;text-align:center;">Track cost at the call site — don't wait for the monthly invoice. Attribution by user_id and feature enables optimization targeting.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="code">
+      <div class="section-head"><div><div class="section-kicker">Section 5</div><h2>The Code</h2></div></div>
+      <div class="card">
+        <p>Extract usage from the response and compute cost inline. Store in a lightweight ledger.</p>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">No cost tracking</div>
+            <div class="code"><span class="cm"># Token usage discarded — invisible spend</span>
+response = client.chat.completions.create(
+    model=<span class="str">"gpt-4o"</span>,
+    messages=messages
+)
+answer = response.choices[<span class="num">0</span>].message.content</div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">With per-call cost tracking</div>
+            <div class="code">PRICING = {
+    <span class="str">"gpt-4o"</span>:      (<span class="num">2.50</span>, <span class="num">10.00</span>),  <span class="cm"># ($/1M in, $/1M out)</span>
+    <span class="str">"gpt-4o-mini"</span>: (<span class="num">0.15</span>,  <span class="num">0.60</span>),
+}
+
+<span class="kw">def</span> <span class="fn">compute_cost</span>(model: str, usage) -&gt; float:
+    pin, pout = PRICING[model]
+    <span class="kw">return</span> (usage.prompt_tokens * pin
+          + usage.completion_tokens * pout) / <span class="num">1_000_000</span>
+
+response = client.chat.completions.create(
+    model=<span class="str">"gpt-4o-mini"</span>, messages=messages
+)
+cost = compute_cost(<span class="str">"gpt-4o-mini"</span>, response.usage)
+log_cost(user_id=user_id, feature=<span class="str">"chat"</span>, cost=cost,
+         prompt_tokens=response.usage.prompt_tokens,
+         completion_tokens=response.usage.completion_tokens)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 6</div><h2>Under the Hood — Usage Object</h2></div></div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">What's in the usage object</div>
+          <p>The <code>usage</code> object on every completion response is small but critical. It includes <code>prompt_tokens</code> (all input including system + history + context), <code>completion_tokens</code> (generated response), and <code>total_tokens</code> (sum). When prompt caching is active (e.g., Anthropic), there may also be <code>cache_read_input_tokens</code> and <code>cache_creation_input_tokens</code> at different prices.</p>
+        </div>
+        <div class="code"><span class="cm"># OpenAI usage object structure</span>
+usage = response.usage
+<span class="kw">print</span>(usage.prompt_tokens)      <span class="cm"># 1,200 tokens — system + history + query</span>
+<span class="kw">print</span>(usage.completion_tokens)  <span class="cm"># 340 tokens — assistant response</span>
+<span class="kw">print</span>(usage.total_tokens)       <span class="cm"># 1,540 tokens — sum</span>
+
+<span class="cm"># Anthropic usage object (different field names)</span>
+usage = response.usage
+<span class="kw">print</span>(usage.input_tokens)       <span class="cm"># input (prompt)</span>
+<span class="kw">print</span>(usage.output_tokens)      <span class="cm"># output (completion)</span>
+<span class="cm"># With caching enabled:</span>
+<span class="kw">print</span>(usage.cache_read_input_tokens)     <span class="cm"># cheaper cache hit</span>
+<span class="kw">print</span>(usage.cache_creation_input_tokens) <span class="cm"># cache miss/write</span></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 7</div><h2>Mental Model</h2></div></div>
+      <div class="card">
+        <h3>Token cost is a meter — read it after every call</h3>
+        <p>Think of LLM APIs like a taxi meter: it runs for every call, the amount depends on distance (tokens), and there are different rates for different vehicles (models). You wouldn't take a taxi blindfolded and hope the fare is reasonable. Read the meter after every trip, aggregate daily, and alert when you're about to exceed the budget. The data is right there in the response — you just need to look at it.</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>cost = (prompt_tokens × price_in + completion_tokens × price_out) / 1,000,000. OpenAI: response.usage.prompt_tokens / completion_tokens. Anthropic: usage.input_tokens / output_tokens. Build a price table, compute at call site, store with user_id + feature tag. Set daily budget alerts. Output tokens cost 4–5× more than input — keep completions short for cost.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 8</div><h2>Cost Attribution Patterns</h2></div></div>
+      <div class="card">
+        <p>Tag every API call with metadata to enable feature-level and user-level cost breakdown.</p>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" role="img" aria-label="Cost attribution showing calls tagged with user and feature then aggregated in a dashboard">
+            <defs><marker id="caArr" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><polygon points="0,0 7,2.5 0,5" fill="#22d3ee"/></marker></defs>
+            <rect x="20" y="40" width="200" height="100" rx="12" fill="rgba(99,102,241,0.08)" stroke="#6366f1" stroke-width="1.5"/>
+            <text x="120" y="70" text-anchor="middle" fill="#a5b4fc" font-size="12" font-weight="700">Tagged API Calls</text>
+            <text x="120" y="92" text-anchor="middle" fill="#64748b" font-size="10">user_id: u-42</text>
+            <text x="120" y="110" text-anchor="middle" fill="#64748b" font-size="10">feature: summarize</text>
+            <text x="120" y="128" text-anchor="middle" fill="#64748b" font-size="10">cost: $0.0012</text>
+            <line x1="222" y1="90" x2="252" y2="90" stroke="#22d3ee" stroke-width="2" marker-end="url(#caArr)"/>
+            <rect x="254" y="40" width="200" height="100" rx="12" fill="rgba(245,158,11,0.08)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="354" y="70" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">Aggregation</text>
+            <text x="354" y="92" text-anchor="middle" fill="#64748b" font-size="10">per user / per feature</text>
+            <text x="354" y="110" text-anchor="middle" fill="#64748b" font-size="10">hourly / daily / monthly</text>
+            <text x="354" y="128" text-anchor="middle" fill="#64748b" font-size="10">moving average</text>
+            <line x1="456" y1="90" x2="486" y2="90" stroke="#22d3ee" stroke-width="2" marker-end="url(#caArr)"/>
+            <rect x="488" y="40" width="240" height="100" rx="12" fill="rgba(16,185,129,0.08)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="608" y="70" text-anchor="middle" fill="#86efac" font-size="12" font-weight="700">Dashboard + Alerts</text>
+            <text x="608" y="92" text-anchor="middle" fill="#64748b" font-size="10">top-cost features today</text>
+            <text x="608" y="110" text-anchor="middle" fill="#64748b" font-size="10">top-cost users today</text>
+            <text x="608" y="128" text-anchor="middle" fill="#64748b" font-size="10">alert if daily &gt; $50</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 9</div><h2>Decision Framework</h2></div></div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Track cost when</div>
+            <ul>
+              <li>Any production system — from day one, not after the first invoice.</li>
+              <li>Multiple features use LLMs — attribute to understand which is expensive.</li>
+              <li>Multi-tenant apps — attribute to users for billing or usage limits.</li>
+              <li>Experimenting with model tiers — quantify gpt-4o vs gpt-4o-mini savings.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Cost optimization levers</div>
+            <ul>
+              <li>Prompt caching: Anthropic/OpenAI cache repeated prefixes at ~10% price.</li>
+              <li>Model routing: use cheap model for simple tasks, expensive for complex.</li>
+              <li>Shorter system prompts: 500 tokens → 50 tokens = 90% input cost reduction.</li>
+              <li>Batch API: 50% discount for non-real-time workloads.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head"><div><div class="section-kicker">Section 10</div><h2>Pitfalls</h2></div></div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — Forgetting output costs 4–5× more than input</div>
+          <p>Many developers optimize input tokens (shorter prompts) but let completions run long. Output tokens are consistently 4–5× pricier per token than input. Set <code>max_tokens</code> on every call to cap runaway completions. For tasks where output length is unpredictable, this is the biggest cost lever.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — Using the provider dashboard as the only cost signal</div>
+          <p>The provider dashboard shows total spend but no attribution. You can't tell which feature or user is expensive. Track at the call site with metadata — provider dashboards are a sanity check, not a cost analysis tool.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — Not accounting for prompt caching</div>
+          <p>When using Anthropic's prompt caching or OpenAI's cached prompts, the pricing model changes — cache hits are ~90% cheaper. If you compute cost using full input token price, you'll overestimate. Check the response for <code>cache_read_input_tokens</code> and apply the discounted rate.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Interview insight</div>
+          <p>On cost optimization: "The two biggest levers are model selection and output token control. Routing simple classification to gpt-4o-mini instead of gpt-4o is a 17× cost reduction. Setting max_tokens to the actual expected output length prevents runaway completions that can be 3-5× the necessary cost."</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 11</div><h2>Practice</h2></div></div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Coding drill</div>
+          <p>Write a <code>CostTracker</code> class that: (1) accepts model name in the constructor, (2) has a <code>track(usage)</code> method that computes and accumulates total cost, (3) has a <code>report()</code> method that returns total cost in dollars, total input tokens, and total output tokens. Support at least gpt-4o and gpt-4o-mini.</p>
+        </div>
+        <details>
+          <summary>Suggested answer</summary>
+          <div class="code">PRICES = {
+    <span class="str">"gpt-4o"</span>:      (<span class="num">2.50</span>, <span class="num">10.00</span>),
+    <span class="str">"gpt-4o-mini"</span>: (<span class="num">0.15</span>,  <span class="num">0.60</span>),
+}
+
+<span class="kw">class</span> <span class="fn">CostTracker</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, model: str):
+        self.model = model
+        self.total_cost = <span class="num">0.0</span>
+        self.input_tokens = <span class="num">0</span>
+        self.output_tokens = <span class="num">0</span>
+
+    <span class="kw">def</span> <span class="fn">track</span>(self, usage) -&gt; float:
+        pin, pout = PRICES[self.model]
+        cost = (usage.prompt_tokens * pin
+              + usage.completion_tokens * pout) / <span class="num">1_000_000</span>
+        self.total_cost += cost
+        self.input_tokens += usage.prompt_tokens
+        self.output_tokens += usage.completion_tokens
+        <span class="kw">return</span> cost
+
+    <span class="kw">def</span> <span class="fn">report</span>(self) -&gt; dict:
+        <span class="kw">return</span> {
+            <span class="str">"total_cost_usd"</span>: round(self.total_cost, <span class="num">6</span>),
+            <span class="str">"input_tokens"</span>: self.input_tokens,
+            <span class="str">"output_tokens"</span>: self.output_tokens,
+        }
+
+tracker = CostTracker(<span class="str">"gpt-4o-mini"</span>)
+resp = client.chat.completions.create(...)
+tracker.track(resp.usage)
+<span class="kw">print</span>(tracker.report())</div>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head"><div><div class="section-kicker">Section 12</div><h2>Quiz &amp; Takeaways</h2></div></div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>What is the cost formula for a single LLM API call?</strong>
+              <p>cost = (prompt_tokens × price_per_1M_input + completion_tokens × price_per_1M_output) / 1,000,000. The division by 1,000,000 converts from the per-million-token price to the per-token price.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>Why is tracking output tokens separately from input tokens important?</strong>
+              <p>Output tokens cost 4–5× more per token than input tokens. Without separate tracking, you can't tell if a cost spike is from large prompts (fix: shorter system prompt) or long completions (fix: lower max_tokens). They require different optimizations.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>What field would you add to every API call log for multi-tenant cost attribution?</strong>
+              <p>A <code>user_id</code> (and optionally a <code>feature</code> tag). Logging both enables per-user billing and per-feature cost analysis. Without these tags, you only see total cost — not which user or feature is driving it.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaways</div>
+          <p>cost = (prompt_tokens × price_in + completion_tokens × price_out) / 1M. Output tokens 4–5× pricier than input. OpenAI: response.usage.prompt_tokens / completion_tokens. Anthropic: usage.input_tokens / output_tokens. Tag every call with user_id + feature. Set max_tokens to cap completions. Use Batch API for 50% off. Provider dashboard = sanity check; per-call tracking = optimization tool.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="21-tracing-observability.html">
+        <div><div class="dir">Previous</div><div class="title">← Tracing &amp; Observability</div></div>
+      </a>
+      <a class="next" href="23-provider-failover.html">
+        <div><div class="dir">Next</div><div class="title">Provider Failover →</div></div>
+      </a>
+    </nav>
+    <footer class="footer">AI Genius · Pillar 3 / Byte 22 · AI Tools &amp; APIs</footer>
+  </div>
+</body>
+</html>

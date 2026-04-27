@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Content Generator — AI Genius Byte 3</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#code">Code</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 3 · Pillar 4 · Build AI Apps</div>
+          <h1>Content <span class="gradient">Generator</span></h1>
+          <p>Blog posts, emails, and social copy share the same skeleton: a brief, a tone, length constraints, and a template system that lets users parameterize without breaking. A two-pass approach — generate then edit — consistently outperforms single-shot generation.</p>
+          <div class="formula">brief + style → generate → edit pass → output</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the pipeline</a>
+            <a class="btn" href="#code">View the code</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Content generator pipeline hero">
+            <defs>
+              <marker id="cgArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <rect x="16" y="30" width="100" height="200" rx="16" fill="rgba(59,130,246,0.12)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="66" y="56" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="900">Brief</text>
+            <rect x="26" y="70" width="80" height="22" rx="7" fill="rgba(255,255,255,0.07)"/>
+            <text x="66" y="85" text-anchor="middle" fill="#bfdbfe" font-size="8">topic</text>
+            <rect x="26" y="100" width="80" height="22" rx="7" fill="rgba(255,255,255,0.07)"/>
+            <text x="66" y="115" text-anchor="middle" fill="#bfdbfe" font-size="8">tone</text>
+            <rect x="26" y="130" width="80" height="22" rx="7" fill="rgba(255,255,255,0.07)"/>
+            <text x="66" y="145" text-anchor="middle" fill="#bfdbfe" font-size="8">length</text>
+            <rect x="26" y="160" width="80" height="22" rx="7" fill="rgba(255,255,255,0.07)"/>
+            <text x="66" y="175" text-anchor="middle" fill="#bfdbfe" font-size="8">format</text>
+
+            <rect x="148" y="60" width="90" height="80" rx="16" fill="rgba(139,92,246,0.12)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="193" y="84" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="900">Generate</text>
+            <text x="193" y="104" text-anchor="middle" fill="#c4b5fd" font-size="8">Draft v1</text>
+            <text x="193" y="120" text-anchor="middle" fill="#c4b5fd" font-size="8">raw output</text>
+
+            <rect x="148" y="160" width="90" height="60" rx="16" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="193" y="182" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="900">Edit Pass</text>
+            <text x="193" y="200" text-anchor="middle" fill="#fde68a" font-size="8">polish, trim</text>
+
+            <rect x="270" y="90" width="90" height="100" rx="16" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="315" y="114" text-anchor="middle" fill="#86efac" font-size="10" font-weight="900">Output</text>
+            <text x="315" y="132" text-anchor="middle" fill="#86efac" font-size="8">Blog post</text>
+            <text x="315" y="148" text-anchor="middle" fill="#86efac" font-size="8">Email</text>
+            <text x="315" y="164" text-anchor="middle" fill="#86efac" font-size="8">Social copy</text>
+
+            <line x1="116" y1="120" x2="148" y2="100" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#cgArrow)"/>
+            <line x1="193" y1="140" x2="193" y2="160" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#cgArrow)"/>
+            <line x1="238" y1="185" x2="270" y2="155" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#cgArrow)"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 1</div><h2>The Pain</h2></div></div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Why single-shot generation disappoints</div>
+          <p>Ask an LLM "write a 500-word blog post about X" and you'll often get generic, padded content that misses the intended tone or audience. Without structure — a template, constraints, and an edit pass — the output needs heavy human revision, defeating the purpose of the tool.</p>
+        </div>
+        <table>
+          <thead><tr><th>Problem</th><th>Symptom</th><th>Fix</th></tr></thead>
+          <tbody>
+            <tr><td>No tone control</td><td>Output is always formal and generic</td><td>Explicit tone parameter in system prompt</td></tr>
+            <tr><td>Wrong length</td><td>500-word request → 300 or 800 words</td><td>Token budget in prompt + trim on edit pass</td></tr>
+            <tr><td>Missing brand voice</td><td>Sounds like every other AI blog</td><td>Few-shot examples of desired style</td></tr>
+            <tr><td>No SEO structure</td><td>Missing H2s, keywords, CTA</td><td>Explicit format template in prompt</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 2</div><h2>The Intuition</h2></div></div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">Core idea</div>
+          <p>Content generation is a two-stage problem: <strong>generate</strong> raw material fast, then <strong>edit</strong> for quality. The generate pass focuses on coverage and ideas. The edit pass focuses on tone, length, and polish. Two focused calls beat one overloaded call every time.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">Single-shot</div>
+            <p>"Write a 600-word SEO blog post about Python tips for beginners in a conversational tone with 3 H2 sections and a CTA at the end." Overloaded. Output is mediocre at all goals.</p>
+            <div class="chips"><span class="chip">overloaded prompt</span><span class="chip">mediocre all-around</span></div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Two-pass</div>
+            <p>Pass 1: "Draft 3 H2 sections about Python tips, be comprehensive." Pass 2: "Edit this to be conversational, 600 words, end with CTA." Each pass excels at one thing.</p>
+            <div class="chips"><span class="chip">focused passes</span><span class="chip">higher quality</span><span class="chip">controllable</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 3</div><h2>The Formal Definition</h2></div></div>
+      <div class="card">
+        <p>A <strong>content generator</strong> is a parameterized LLM pipeline that accepts a structured brief (topic, tone, format, length, audience) and produces formatted content via at least two stages: a generation stage for raw output and an edit/polish stage for quality control. A template system fills prompt slots from user inputs, keeping the prompt logic in code, not free text.</p>
+        <table>
+          <thead><tr><th>Parameter</th><th>Options</th><th>Effect</th></tr></thead>
+          <tbody>
+            <tr><td>content_type</td><td>blog, email, tweet, LinkedIn</td><td>Changes format template used</td></tr>
+            <tr><td>tone</td><td>professional, casual, humorous, authoritative</td><td>Injected into system prompt</td></tr>
+            <tr><td>length</td><td>short/medium/long or exact word count</td><td>Controls token budget</td></tr>
+            <tr><td>audience</td><td>beginners, experts, C-suite</td><td>Changes vocabulary and depth</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head"><div><div class="section-kicker">Section 4</div><h2>The Visual</h2></div></div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" role="img" aria-label="Content generator template system and two-pass pipeline">
+            <defs>
+              <marker id="cg2Arrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- Template system -->
+            <rect x="20" y="30" width="200" height="130" rx="16" fill="rgba(245,158,11,0.08)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="120" y="56" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="800">Template System</text>
+            <rect x="36" y="68" width="168" height="22" rx="8" fill="rgba(255,255,255,0.06)"/>
+            <text x="120" y="83" text-anchor="middle" fill="#fef3c7" font-size="9" class="mono">SYSTEM: You are {tone}...</text>
+            <rect x="36" y="98" width="168" height="22" rx="8" fill="rgba(255,255,255,0.06)"/>
+            <text x="120" y="113" text-anchor="middle" fill="#fef3c7" font-size="9" class="mono">USER: Write {format}...</text>
+            <rect x="36" y="128" width="168" height="22" rx="8" fill="rgba(255,255,255,0.06)"/>
+            <text x="120" y="143" text-anchor="middle" fill="#fef3c7" font-size="9" class="mono">about {topic} for {audience}</text>
+
+            <!-- Pass 1 -->
+            <rect x="260" y="30" width="140" height="130" rx="16" fill="rgba(139,92,246,0.08)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="330" y="56" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="800">Pass 1: Generate</text>
+            <text x="330" y="78" text-anchor="middle" fill="#ddd6fe" font-size="10">focus: coverage</text>
+            <text x="330" y="96" text-anchor="middle" fill="#ddd6fe" font-size="10">focus: ideas</text>
+            <text x="330" y="114" text-anchor="middle" fill="#ddd6fe" font-size="10">focus: structure</text>
+            <text x="330" y="132" text-anchor="middle" fill="#64748b" font-size="9">temperature: 0.7</text>
+
+            <!-- Pass 2 -->
+            <rect x="440" y="30" width="140" height="130" rx="16" fill="rgba(16,185,129,0.08)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="510" y="56" text-anchor="middle" fill="#86efac" font-size="12" font-weight="800">Pass 2: Edit</text>
+            <text x="510" y="78" text-anchor="middle" fill="#d1fae5" font-size="10">focus: tone</text>
+            <text x="510" y="96" text-anchor="middle" fill="#d1fae5" font-size="10">focus: length trim</text>
+            <text x="510" y="114" text-anchor="middle" fill="#d1fae5" font-size="10">focus: polish CTA</text>
+            <text x="510" y="132" text-anchor="middle" fill="#64748b" font-size="9">temperature: 0.3</text>
+
+            <!-- Output -->
+            <rect x="620" y="50" width="120" height="90" rx="16" fill="rgba(34,211,238,0.08)" stroke="#22d3ee" stroke-width="1.5"/>
+            <text x="680" y="76" text-anchor="middle" fill="#67e8f9" font-size="12" font-weight="800">Output</text>
+            <text x="680" y="96" text-anchor="middle" fill="#a5f3fc" font-size="9">final polished</text>
+            <text x="680" y="112" text-anchor="middle" fill="#a5f3fc" font-size="9">content ready</text>
+            <text x="680" y="128" text-anchor="middle" fill="#a5f3fc" font-size="9">to publish</text>
+
+            <line x1="220" y1="95" x2="260" y2="95" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#cg2Arrow)"/>
+            <line x1="400" y1="95" x2="440" y2="95" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#cg2Arrow)"/>
+            <line x1="580" y1="95" x2="620" y2="95" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#cg2Arrow)"/>
+
+            <!-- Format examples -->
+            <rect x="20" y="200" width="680" height="72" rx="14" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.1)" stroke-width="1.5"/>
+            <text x="360" y="222" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="800">Format Templates</text>
+            <rect x="40" y="234" width="120" height="26" rx="8" fill="rgba(59,130,246,0.12)" stroke="#3b82f6" stroke-width="1"/>
+            <text x="100" y="251" text-anchor="middle" fill="#93c5fd" font-size="9">Blog: H1 → 3×H2 → CTA</text>
+            <rect x="180" y="234" width="120" height="26" rx="8" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="1"/>
+            <text x="240" y="251" text-anchor="middle" fill="#fde68a" font-size="9">Email: Subj → Hook → Body</text>
+            <rect x="320" y="234" width="120" height="26" rx="8" fill="rgba(139,92,246,0.12)" stroke="#8b5cf6" stroke-width="1"/>
+            <text x="380" y="251" text-anchor="middle" fill="#c4b5fd" font-size="9">Tweet: Hook → Value → CTA</text>
+            <rect x="460" y="234" width="140" height="26" rx="8" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="1"/>
+            <text x="530" y="251" text-anchor="middle" fill="#86efac" font-size="9">LinkedIn: Story → Insight → Engage</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="code">
+      <div class="section-head"><div><div class="section-kicker">Section 5</div><h2>The Code</h2></div></div>
+      <div class="card">
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-blue">Template builder</div>
+            <div class="code">TEMPLATES = {
+  <span class="str">"blog"</span>: <span class="str">"""Write a blog post about {topic}.
+Structure: H1 title, intro, 3 H2 sections,
+conclusion, CTA. Target: {audience}."""</span>,
+  <span class="str">"email"</span>: <span class="str">"""Write a {tone} email about {topic}.
+Subject line, greeting, 3 short paragraphs,
+sign-off. Max {words} words."""</span>,
+  <span class="str">"tweet"</span>: <span class="str">"""Write a {tone} tweet about {topic}.
+Hook in first 8 words. Under 280 chars."""</span>
+}
+
+<span class="kw">def</span> <span class="fn">build_prompt</span>(content_type, **params):
+    <span class="kw">return</span> TEMPLATES[content_type].format(**params)</div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Two-pass pipeline</div>
+            <div class="code"><span class="kw">def</span> <span class="fn">generate_content</span>(brief: dict) -> str:
+    <span class="cm"># Pass 1: generate raw draft</span>
+    draft = client.chat.completions.create(
+        model=<span class="str">"gpt-4o"</span>,
+        temperature=<span class="num">0.7</span>,
+        messages=[{<span class="str">"role"</span>: <span class="str">"user"</span>,
+          <span class="str">"content"</span>: <span class="fn">build_prompt</span>(**brief)}]
+    ).choices[<span class="num">0</span>].message.content
+
+    <span class="cm"># Pass 2: edit for tone + length</span>
+    polished = client.chat.completions.create(
+        model=<span class="str">"gpt-4o"</span>,
+        temperature=<span class="num">0.3</span>,
+        messages=[{<span class="str">"role"</span>: <span class="str">"user"</span>,
+          <span class="str">"content"</span>: <span class="str">f"Edit to be {brief['tone']}, "
+                      f"exactly {brief['words']} words:\n\n{draft}"</span>}]
+    ).choices[<span class="num">0</span>].message.content
+    <span class="kw">return</span> polished</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 6</div><h2>Under the Hood</h2></div></div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">Temperature and why it matters</div>
+          <p>Pass 1 uses higher temperature (0.7–0.9) to get creative, varied content. Pass 2 uses lower temperature (0.2–0.4) to make precise edits without hallucinating new facts. Mixing temperatures across passes gives you the best of creativity and consistency.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 160" role="img" aria-label="Temperature effect on generation vs editing passes">
+            <rect x="20" y="30" width="320" height="100" rx="16" fill="rgba(236,72,153,0.08)" stroke="#ec4899" stroke-width="1.5"/>
+            <text x="180" y="58" text-anchor="middle" fill="#f9a8d4" font-size="13" font-weight="800">High Temp (0.7) → Pass 1</text>
+            <text x="180" y="80" text-anchor="middle" fill="#fce7f3" font-size="10">More creative, more variation</text>
+            <text x="180" y="98" text-anchor="middle" fill="#fce7f3" font-size="10">Explores different angles and phrasings</text>
+            <text x="180" y="116" text-anchor="middle" fill="#64748b" font-size="9">Good for: brainstorm, ideation, structure exploration</text>
+
+            <rect x="380" y="30" width="360" height="100" rx="16" fill="rgba(34,211,238,0.08)" stroke="#22d3ee" stroke-width="1.5"/>
+            <text x="560" y="58" text-anchor="middle" fill="#67e8f9" font-size="13" font-weight="800">Low Temp (0.3) → Pass 2</text>
+            <text x="560" y="80" text-anchor="middle" fill="#e0f2fe" font-size="10">More deterministic, precise edits</text>
+            <text x="560" y="98" text-anchor="middle" fill="#e0f2fe" font-size="10">Stays close to draft, doesn't hallucinate</text>
+            <text x="560" y="116" text-anchor="middle" fill="#64748b" font-size="9">Good for: tone fix, trim, grammar, brand voice</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 7</div><h2>Mental Model</h2></div></div>
+      <div class="card">
+        <h3>Journalist + editor</h3>
+        <p>A journalist writes a rough draft quickly — capturing ideas, facts, angles. An editor then tightens the prose, adjusts the tone for the publication, and trims to word count. Your content generator works the same way. Never ask one person to do both jobs simultaneously — it produces mediocre results at both.</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>Template system = parameters in code, not free-form prompts. Two-pass = generate fast + edit precisely. Always test your templates against multiple tones and formats before shipping.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 8</div><h2>Architecture Patterns</h2></div></div>
+      <div class="card">
+        <table>
+          <thead><tr><th>Enhancement</th><th>How</th><th>Benefit</th></tr></thead>
+          <tbody>
+            <tr><td>Few-shot brand voice</td><td>3–5 example outputs in system prompt</td><td>Consistent brand style without fine-tuning</td></tr>
+            <tr><td>Content variants</td><td>Generate N=3 variants, pick best</td><td>A/B testing material from one brief</td></tr>
+            <tr><td>SEO integration</td><td>Fetch target keywords, inject into brief</td><td>Content automatically targets search intent</td></tr>
+            <tr><td>Async batch</td><td>asyncio.gather() for multiple formats</td><td>Blog + email + 3 tweets in one request</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 9</div><h2>Decision Framework</h2></div></div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Use two-pass when</div>
+            <ul>
+              <li>Quality matters and you can afford two API calls.</li>
+              <li>Tone and length are strict requirements.</li>
+              <li>Output needs to match a brand voice.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Use single-pass when</div>
+            <ul>
+              <li>Latency is critical (real-time autocomplete).</li>
+              <li>Content is internal/throwaway (drafts, notes).</li>
+              <li>The model already has strong format instructions via fine-tuning.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head"><div><div class="section-kicker">Section 10</div><h2>Pitfalls</h2></div></div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — hallucinated facts</div>
+          <p>LLMs invent statistics and citations. Always instruct the model to mark claims that need fact-checking, or provide source material in the prompt (RAG-style) rather than relying on model knowledge.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — word count unreliability</div>
+          <p>"Write 500 words" produces 350–700 in practice. Use the edit pass to trim to exact length, or post-process by truncating at a sentence boundary near the word limit.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — template injection</div>
+          <p>User-supplied topic fields can contain prompt injection. Sanitize inputs: strip or escape instruction-like phrases before interpolating into prompt templates.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Senior engineer test</div>
+          <p>How do you ensure consistent brand voice without fine-tuning? Answer: 3–5 few-shot examples in the system prompt plus an explicit style guide section ("avoid passive voice, use short sentences, lead with value").</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 11</div><h2>Practice</h2></div></div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Build it drill</div>
+          <ul>
+            <li>Build a template for 3 content types: blog, email, LinkedIn post.</li>
+            <li>Parameterize: topic, tone, audience, word count.</li>
+            <li>Implement the two-pass pipeline (generate then edit).</li>
+            <li>Generate the same topic in "professional" and "casual" tone and compare quality difference.</li>
+          </ul>
+        </div>
+        <details>
+          <summary>Hints</summary>
+          <ul>
+            <li>Use Python's str.format() or Jinja2 for template interpolation.</li>
+            <li>For word count, count words after generation and feed count into the edit pass prompt: "This draft is N words. Trim to exactly 400 words."</li>
+            <li>Add few-shot examples as a brand_voice parameter that inserts 2 example outputs into the system prompt.</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head"><div><div class="section-kicker">Section 12</div><h2>Quiz &amp; Takeaways</h2></div></div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>Why use a two-pass approach instead of a single prompt?</strong>
+              <p>Each pass focuses on one job: coverage/ideation in pass 1, tone/polish in pass 2. Splitting the concerns produces higher quality than one overloaded prompt.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>Why is a template system better than free-form prompts?</strong>
+              <p>Templates keep prompt logic in code, are version-controlled, tested, and prevent users from accidentally or maliciously injecting instructions into the prompt.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>How do you enforce brand voice without fine-tuning?</strong>
+              <p>Include 3–5 few-shot examples of desired style in the system prompt alongside explicit style rules (vocabulary level, sentence length, CTA patterns).</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaway</div>
+          <p>Content generator = parameterized template + high-temp generate pass + low-temp edit pass. Separate ideation from polish. Facts always need human or RAG grounding.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="nav-bottom">
+      <a class="prev" href="02-resume-screener.html">
+        <div><div class="dir">← Previous</div><div class="title">Resume Screener</div></div>
+      </a>
+      <a class="next" href="04-rag-chunk-embed-retrieve-rerank-generate.html">
+        <div><div class="dir">Next →</div><div class="title">Full RAG Pipeline</div></div>
+      </a>
+    </div>
+    <footer class="footer">AI Genius · Pillar 4 / Byte 3 · Build AI Apps</footer>
+  </div>
+</body>
+</html>

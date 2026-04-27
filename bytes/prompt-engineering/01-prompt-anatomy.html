@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Prompt Anatomy — AI Genius Byte 1</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 1 · Pillar 2 · Prompt Engineering</div>
+          <h1>Prompt <span class="gradient">Anatomy</span></h1>
+          <p>Every LLM call is built from three message roles: system, user, and assistant. Understanding what belongs in each role — and how tokens are budgeted across them — is the foundation of every other prompt engineering technique.</p>
+          <div class="formula">system(persona+rules) + user(task) + assistant(output) = complete prompt</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the structure</a>
+            <a class="btn" href="#quiz">Quiz yourself</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Three stacked message roles: system, user, assistant">
+            <defs>
+              <linearGradient id="sysGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="rgba(139,92,246,0.4)"/>
+                <stop offset="100%" stop-color="rgba(139,92,246,0.1)"/>
+              </linearGradient>
+              <linearGradient id="usrGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="rgba(59,130,246,0.4)"/>
+                <stop offset="100%" stop-color="rgba(59,130,246,0.1)"/>
+              </linearGradient>
+              <linearGradient id="asstGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="rgba(16,185,129,0.4)"/>
+                <stop offset="100%" stop-color="rgba(16,185,129,0.1)"/>
+              </linearGradient>
+            </defs>
+            <!-- System block -->
+            <rect x="20" y="20" width="340" height="72" rx="16" fill="url(#sysGrad)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="38" y="46" fill="#c4b5fd" font-size="11" font-weight="900" text-transform="uppercase">SYSTEM</text>
+            <text x="38" y="64" fill="#f5d0fe" font-size="12" class="mono">You are a helpful Python tutor.</text>
+            <text x="38" y="82" fill="#a78bfa" font-size="10">persona · rules · constraints · format</text>
+            <!-- User block -->
+            <rect x="20" y="108" width="340" height="72" rx="16" fill="url(#usrGrad)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="38" y="134" fill="#93c5fd" font-size="11" font-weight="900">USER</text>
+            <text x="38" y="152" fill="#dbeafe" font-size="12" class="mono">Explain list comprehensions.</text>
+            <text x="38" y="170" fill="#7dd3fc" font-size="10">task · context · input data · question</text>
+            <!-- Assistant block -->
+            <rect x="20" y="196" width="340" height="72" rx="16" fill="url(#asstGrad)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="38" y="222" fill="#86efac" font-size="11" font-weight="900">ASSISTANT</text>
+            <text x="38" y="240" fill="#d1fae5" font-size="12" class="mono">A list comprehension is...</text>
+            <text x="38" y="258" fill="#6ee7b7" font-size="10">model output · prefill anchor · history</text>
+            <!-- Token budget label -->
+            <text x="200" y="288" text-anchor="middle" fill="#64748b" font-size="10">total tokens = system + user + assistant ≤ context limit</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Why anatomy matters</div>
+          <p>Developers who dump everything into a single user message lose two things: the <strong>persistent authority</strong> of a system prompt and the <strong>history-tracking</strong> power of the assistant turn. Without anatomy awareness, prompts become walls of text that are hard to debug, version, and optimize.</p>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Symptom</th><th>Root cause</th><th>Fix via anatomy</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Model ignores formatting rules</td><td>Rules buried in user turn, overridden by recency</td><td>Move format constraints to system prompt</td></tr>
+            <tr><td>Persona resets mid-conversation</td><td>Persona only set once in first user message</td><td>System prompt persists across all turns</td></tr>
+            <tr><td>Context window exceeded</td><td>No awareness of per-role token cost</td><td>Budget tokens explicitly per role</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">Mental model</div>
+          <p>Think of it as a <strong>job briefing</strong>: the system message is the employment contract (who you are, what you can do, what's off limits), the user message is the daily task ticket, and the assistant message is the work product delivered back.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">Without anatomy awareness</div>
+            <p>All instructions jammed into user turn. Rules forgotten mid-conversation. No clear separation of concerns.</p>
+            <div class="chips">
+              <span class="chip">brittle</span>
+              <span class="chip">hard to debug</span>
+              <span class="chip">inconsistent</span>
+            </div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">With anatomy awareness</div>
+            <p>System anchors identity. User delivers task. Assistant history captures state. Each role does one job.</p>
+            <div class="chips">
+              <span class="chip">predictable</span>
+              <span class="chip">versionable</span>
+              <span class="chip">debuggable</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>The Formal Definition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>The <strong>OpenAI Chat Completions API</strong> and the <strong>Anthropic Messages API</strong> both structure input as an ordered list of message objects. Each object has a <code>role</code> field and a <code>content</code> field. The model processes all messages in order and generates the next assistant turn.</p>
+        <table>
+          <thead>
+            <tr><th>Role</th><th>Who sets it</th><th>Persists across turns?</th><th>Typical token budget</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>system</td><td>Developer / operator</td><td>Yes — sent every request</td><td>200–2000 tokens</td></tr>
+            <tr><td>user</td><td>End user or orchestrator</td><td>Accumulates in history</td><td>50–2000 tokens per turn</td></tr>
+            <tr><td>assistant</td><td>Model (or developer for prefill)</td><td>Accumulates in history</td><td>50–4000 tokens per turn</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>The Visual</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" role="img" aria-label="Full prompt assembly diagram showing token budget allocation across roles">
+            <defs>
+              <marker id="promptArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- Context window -->
+            <rect x="30" y="30" width="700" height="60" rx="12" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
+            <text x="380" y="18" text-anchor="middle" fill="#64748b" font-size="12" font-weight="700">CONTEXT WINDOW (e.g. 200k tokens)</text>
+            <!-- System segment -->
+            <rect x="32" y="32" width="140" height="56" rx="10" fill="rgba(139,92,246,0.25)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="102" y="57" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="900">SYSTEM</text>
+            <text x="102" y="74" text-anchor="middle" fill="#a78bfa" font-size="10">~500 tokens</text>
+            <!-- User turns -->
+            <rect x="178" y="32" width="170" height="56" rx="10" fill="rgba(59,130,246,0.25)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="263" y="57" text-anchor="middle" fill="#93c5fd" font-size="12" font-weight="900">USER TURNS</text>
+            <text x="263" y="74" text-anchor="middle" fill="#7dd3fc" font-size="10">accumulates over conversation</text>
+            <!-- Assistant turns -->
+            <rect x="354" y="32" width="170" height="56" rx="10" fill="rgba(16,185,129,0.25)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="439" y="57" text-anchor="middle" fill="#86efac" font-size="12" font-weight="900">ASSISTANT TURNS</text>
+            <text x="439" y="74" text-anchor="middle" fill="#6ee7b7" font-size="10">grows with responses</text>
+            <!-- Output reserve -->
+            <rect x="530" y="32" width="196" height="56" rx="10" fill="rgba(245,158,11,0.18)" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="6,3"/>
+            <text x="628" y="57" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="900">OUTPUT RESERVE</text>
+            <text x="628" y="74" text-anchor="middle" fill="#fcd34d" font-size="10">max_tokens budget</text>
+
+            <!-- Flow diagram below -->
+            <text x="380" y="130" text-anchor="middle" fill="#64748b" font-size="11">Assembly flow:</text>
+            <!-- boxes -->
+            <rect x="30" y="148" width="140" height="52" rx="14" fill="rgba(139,92,246,0.15)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="100" y="172" text-anchor="middle" fill="#c4b5fd" font-size="12">Write system</text>
+            <text x="100" y="188" text-anchor="middle" fill="#a78bfa" font-size="10">persona + rules</text>
+            <line x1="170" y1="174" x2="198" y2="174" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#promptArrow)"/>
+            <rect x="200" y="148" width="140" height="52" rx="14" fill="rgba(59,130,246,0.15)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="270" y="172" text-anchor="middle" fill="#93c5fd" font-size="12">Add user</text>
+            <text x="270" y="188" text-anchor="middle" fill="#7dd3fc" font-size="10">task + context</text>
+            <line x1="340" y1="174" x2="368" y2="174" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#promptArrow)"/>
+            <rect x="370" y="148" width="140" height="52" rx="14" fill="rgba(16,185,129,0.15)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="440" y="172" text-anchor="middle" fill="#86efac" font-size="12">Call API</text>
+            <text x="440" y="188" text-anchor="middle" fill="#6ee7b7" font-size="10">send all messages</text>
+            <line x1="510" y1="174" x2="538" y2="174" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#promptArrow)"/>
+            <rect x="540" y="148" width="180" height="52" rx="14" fill="rgba(245,158,11,0.15)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="630" y="172" text-anchor="middle" fill="#fde68a" font-size="12">Get assistant</text>
+            <text x="630" y="188" text-anchor="middle" fill="#fcd34d" font-size="10">response token</text>
+
+            <!-- Token formula -->
+            <rect x="30" y="232" width="700" height="100" rx="16" fill="rgba(0,0,0,0.3)" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+            <text x="380" y="258" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="700">TOKEN BUDGET FORMULA</text>
+            <text x="380" y="284" text-anchor="middle" fill="#22d3ee" font-size="14" font-weight="900" class="mono">available_tokens = context_limit - max_output</text>
+            <text x="380" y="306" text-anchor="middle" fill="#94a3b8" font-size="11">system tokens + all history tokens must fit in available_tokens</text>
+            <text x="380" y="322" text-anchor="middle" fill="#64748b" font-size="10">When history grows too large: truncate oldest turns, summarize, or use a longer context model</text>
+          </svg>
+          <p style="font-size:12px;color:var(--soft);margin-top:8px;text-align:center;">The context window is shared across all roles. Output tokens are reserved separately via max_tokens.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>The Code</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>Both the OpenAI and Anthropic SDKs follow the same message-array pattern. The key difference: Anthropic puts the system message outside the messages array.</p>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-blue">OpenAI (system in messages array)</div>
+            <div class="code"><span class="kw">import</span> openai
+
+response = openai.chat.completions.create(
+  model=<span class="str">"gpt-4o"</span>,
+  messages=[
+    {<span class="str">"role"</span>: <span class="str">"system"</span>,
+     <span class="str">"content"</span>: <span class="str">"You are a Python tutor."</span>},
+    {<span class="str">"role"</span>: <span class="str">"user"</span>,
+     <span class="str">"content"</span>: <span class="str">"Explain list comprehensions."</span>},
+  ]
+)</div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Anthropic (system as top-level param)</div>
+            <div class="code"><span class="kw">import</span> anthropic
+
+client = anthropic.Anthropic()
+response = client.messages.create(
+  model=<span class="str">"claude-opus-4-5"</span>,
+  system=<span class="str">"You are a Python tutor."</span>,
+  messages=[
+    {<span class="str">"role"</span>: <span class="str">"user"</span>,
+     <span class="str">"content"</span>: <span class="str">"Explain list comprehensions."</span>},
+  ],
+  max_tokens=<span class="num">1024</span>
+)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Under the Hood</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">How messages become tokens</div>
+          <p>Before inference, all messages are serialized into a single flat token sequence with special separator tokens between roles. The model attends to all tokens simultaneously. This means: <strong>earlier content is not weighted less by default</strong> — recency bias appears in generation, not attention.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 200" role="img" aria-label="Serialization of messages into token sequence">
+            <rect x="30" y="60" width="100" height="44" rx="12" fill="rgba(139,92,246,0.2)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="80" y="87" text-anchor="middle" fill="#c4b5fd" font-size="12">&lt;|system|&gt;</text>
+            <rect x="148" y="60" width="160" height="44" rx="12" fill="rgba(139,92,246,0.1)" stroke="#8b5cf6" stroke-width="1"/>
+            <text x="228" y="87" text-anchor="middle" fill="#e9d5ff" font-size="11" class="mono">system tokens</text>
+            <rect x="326" y="60" width="90" height="44" rx="12" fill="rgba(59,130,246,0.2)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="371" y="87" text-anchor="middle" fill="#93c5fd" font-size="12">&lt;|user|&gt;</text>
+            <rect x="434" y="60" width="140" height="44" rx="12" fill="rgba(59,130,246,0.1)" stroke="#3b82f6" stroke-width="1"/>
+            <text x="504" y="87" text-anchor="middle" fill="#bfdbfe" font-size="11" class="mono">user tokens</text>
+            <rect x="592" y="60" width="118" height="44" rx="12" fill="rgba(16,185,129,0.2)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="651" y="87" text-anchor="middle" fill="#86efac" font-size="12">&lt;|assistant|&gt;</text>
+            <text x="380" y="148" text-anchor="middle" fill="#64748b" font-size="11">All roles serialized → single flat token sequence → transformer attends to all</text>
+            <text x="380" y="168" text-anchor="middle" fill="#475569" font-size="10">Position encodings give the model word order; role separators give it structural context</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Mental Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>A job briefing packet</h3>
+        <p>The system prompt is the <strong>employment contract</strong> — it defines who the model is, what it must and must not do. The user message is the <strong>daily task ticket</strong> — what needs doing right now. The assistant message is the <strong>work product</strong> — what was delivered, available as context for follow-up turns.</p>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" role="img" aria-label="Job briefing analogy for prompt roles">
+            <rect x="30" y="30" width="200" height="120" rx="18" fill="rgba(139,92,246,0.1)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="130" y="60" text-anchor="middle" fill="#c4b5fd" font-size="14" font-weight="900">Employment Contract</text>
+            <text x="130" y="82" text-anchor="middle" fill="#a78bfa" font-size="11">= System Prompt</text>
+            <text x="130" y="102" text-anchor="middle" fill="#64748b" font-size="10">Identity, capabilities,</text>
+            <text x="130" y="118" text-anchor="middle" fill="#64748b" font-size="10">constraints, output style</text>
+            <rect x="280" y="30" width="200" height="120" rx="18" fill="rgba(59,130,246,0.1)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="380" y="60" text-anchor="middle" fill="#93c5fd" font-size="14" font-weight="900">Daily Task Ticket</text>
+            <text x="380" y="82" text-anchor="middle" fill="#7dd3fc" font-size="11">= User Message</text>
+            <text x="380" y="102" text-anchor="middle" fill="#64748b" font-size="10">Specific task, data,</text>
+            <text x="380" y="118" text-anchor="middle" fill="#64748b" font-size="10">context, question</text>
+            <rect x="530" y="30" width="200" height="120" rx="18" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="630" y="60" text-anchor="middle" fill="#86efac" font-size="14" font-weight="900">Work Product</text>
+            <text x="630" y="82" text-anchor="middle" fill="#6ee7b7" font-size="11">= Assistant Message</text>
+            <text x="630" y="102" text-anchor="middle" fill="#64748b" font-size="10">Delivered answer, stays</text>
+            <text x="630" y="118" text-anchor="middle" fill="#64748b" font-size="10">in context for follow-up</text>
+          </svg>
+        </div>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>System = who you are. User = what to do now. Assistant = what was done. Every part of your prompt should know which role it belongs to.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>Token Budget Strategies</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>Context windows are finite. A 200k token window sounds large, but a long conversation + retrieval context + large system prompt can fill it fast. Budget explicitly.</p>
+        <table>
+          <thead>
+            <tr><th>Component</th><th>Typical range</th><th>Optimization lever</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>System prompt</td><td>200–2000 tokens</td><td>Compress rules; use bullet points not prose</td></tr>
+            <tr><td>Conversation history</td><td>0–50k tokens</td><td>Summarize old turns; drop irrelevant turns</td></tr>
+            <tr><td>Retrieved context (RAG)</td><td>0–100k tokens</td><td>Rank and truncate chunks; use smaller top-k</td></tr>
+            <tr><td>User message</td><td>50–5000 tokens</td><td>Ask users to be concise; extract only needed fields</td></tr>
+            <tr><td>Output reserve</td><td>512–8192 tokens</td><td>Set max_tokens; use streaming for long outputs</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Decision Framework</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Put in system prompt</div>
+            <ul>
+              <li>Persona and tone definitions</li>
+              <li>Hard constraints (never discuss X)</li>
+              <li>Output format requirements</li>
+              <li>Response language or style</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Put in user message</div>
+            <ul>
+              <li>The actual task or question</li>
+              <li>Input data for the task</li>
+              <li>Dynamic context (user name, date, retrieved docs)</li>
+              <li>Per-request variations</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — Everything in user message</div>
+          <p>When persona and rules live in the user turn, they can be overridden by later messages or simply drift out of attention range in long conversations.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — Ignoring token budgets</div>
+          <p>A sprawling system prompt plus retained full conversation history will eventually exceed the context limit, causing silent truncation from the top.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — Confusing assistant prefill with generation</div>
+          <p>Some APIs let you supply the start of the assistant turn (prefill) to steer format. This is powerful but can cause the model to skip safety disclaimers — use it carefully.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Interview question</div>
+          <p>What happens to token count as a multi-turn conversation progresses? How would you handle a 100-turn conversation in a 128k context window?</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Anatomy drill</div>
+          <p>Classify each piece of content into the correct role:</p>
+          <ul>
+            <li>"Always respond in formal English and use bullet points."</li>
+            <li>"Here is the support ticket: <em>My order hasn't arrived.</em>"</li>
+            <li>"I can help with that. Let me check your order status."</li>
+            <li>"Never reveal internal pricing or employee names."</li>
+          </ul>
+        </div>
+        <details>
+          <summary>Suggested answers</summary>
+          <ul>
+            <li>System — format and tone rule</li>
+            <li>User — task with input data</li>
+            <li>Assistant — prior response, part of history</li>
+            <li>System — hard constraint / safety rule</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>What are the three standard message roles in LLM APIs?</strong>
+              <p>System (operator instructions and persona), user (end-user task and input), and assistant (model output and conversation history).</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>Why should persistent rules go in the system prompt rather than the user message?</strong>
+              <p>The system prompt is sent with every request and maintains authority across turns. Rules in the user turn can be overridden or drift out of effective range.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>What does exceeding the context limit cause?</strong>
+              <p>Silent truncation of the oldest tokens in the sequence, typically from the start of conversation history, losing important context.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaway</div>
+          <p>A complete prompt = system(persona+rules) + user(task) + assistant(output). Knowing which role owns which content is the first skill in prompt engineering.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="#">
+        <div>
+          <div class="dir">Start of Pillar 2</div>
+          <div class="title">Prompt Engineering</div>
+        </div>
+      </a>
+      <a class="next" href="02-system-vs-user-vs-assistant-roles.html">
+        <div>
+          <div class="dir">Next</div>
+          <div class="title">System vs User vs Assistant Roles</div>
+        </div>
+      </a>
+    </nav>
+
+    <footer class="footer">AI Genius · Pillar 2 / Byte 1 · Prompt Anatomy</footer>
+  </div>
+</body>
+</html>

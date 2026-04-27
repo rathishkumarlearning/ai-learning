@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Cost Monitoring for AI Apps — AI Genius Byte 17</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#code">Code</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 17 · Pillar 4 · Build AI Apps</div>
+          <h1>Cost Monitoring <span class="gradient">for AI Apps</span></h1>
+          <p>LLM calls are priced per token, and costs compound fast. Per-user and per-feature cost tracking lets you spot outliers, enforce quotas, and send budget alerts before you get a surprise bill at month-end.</p>
+          <div class="formula">intercept API call → log tokens + model → aggregate → alert at threshold</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the pipeline</a>
+            <a class="btn" href="#code">View the code</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Cost monitoring pipeline hero diagram">
+            <defs>
+              <marker id="cmArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- API call -->
+            <rect x="10" y="110" width="80" height="60" rx="12" fill="rgba(59,130,246,0.15)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="50" y="136" text-anchor="middle" fill="#93c5fd" font-size="10" font-weight="900">API Call</text>
+            <text x="50" y="152" text-anchor="middle" fill="#bfdbfe" font-size="8">tokens used</text>
+            <line x1="90" y1="140" x2="110" y2="140" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#cmArrow)"/>
+
+            <!-- Logger -->
+            <rect x="110" y="100" width="80" height="80" rx="12" fill="rgba(245,158,11,0.15)" stroke="#f59e0b" stroke-width="2"/>
+            <text x="150" y="128" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="900">Logger</text>
+            <text x="150" y="144" text-anchor="middle" fill="#fef3c7" font-size="8">user_id</text>
+            <text x="150" y="158" text-anchor="middle" fill="#fef3c7" font-size="8">feature</text>
+            <text x="150" y="172" text-anchor="middle" fill="#fef3c7" font-size="8">cost $</text>
+            <line x1="190" y1="140" x2="210" y2="140" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#cmArrow)"/>
+
+            <!-- Aggregator -->
+            <rect x="210" y="100" width="80" height="80" rx="12" fill="rgba(139,92,246,0.15)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="250" y="128" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="900">Redis</text>
+            <text x="250" y="144" text-anchor="middle" fill="#ddd6fe" font-size="8">INCRBYFLOAT</text>
+            <text x="250" y="158" text-anchor="middle" fill="#ddd6fe" font-size="8">daily totals</text>
+            <text x="250" y="172" text-anchor="middle" fill="#a78bfa" font-size="8">per-user</text>
+            <line x1="290" y1="140" x2="310" y2="140" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#cmArrow)"/>
+
+            <!-- Alert -->
+            <rect x="310" y="110" width="60" height="60" rx="12" fill="rgba(239,68,68,0.15)" stroke="#ef4444" stroke-width="1.5"/>
+            <text x="340" y="136" text-anchor="middle" fill="#fca5a5" font-size="10" font-weight="900">Alert</text>
+            <text x="340" y="152" text-anchor="middle" fill="#fee2e2" font-size="8">threshold</text>
+
+            <!-- Budget bar -->
+            <rect x="110" y="210" width="200" height="16" rx="4" fill="rgba(255,255,255,0.05)" stroke="#334155" stroke-width="1"/>
+            <rect x="110" y="210" width="140" height="16" rx="4" fill="rgba(245,158,11,0.5)"/>
+            <text x="210" y="240" text-anchor="middle" fill="#94a3b8" font-size="9">$7.00 / $10.00 budget used</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1: The Pain -->
+    <section class="section pain-section">
+      <div class="section-inner">
+        <div class="pain">
+          <h2>The Pain</h2>
+          <p>One power user calls your summarization feature 800 times a day using GPT-4 Turbo with 8k-token contexts. You don't find out until the AWS invoice arrives. No quota, no alert, no breakdown by feature — just a $4,000 surprise charge that could have been capped at $50.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: The Intuition -->
+    <section class="section">
+      <div class="section-inner">
+        <div class="insight">
+          <h2>The Intuition</h2>
+          <p>Every LLM API call returns a <code>usage</code> object with <code>prompt_tokens</code>, <code>completion_tokens</code>, and <code>total_tokens</code>. Multiply tokens by the model's per-token rate to get cost in dollars. Log that cost atomically with <code>user_id</code> and <code>feature</code> to Redis or a time-series DB. Then enforce quotas at ingestion time — before the API call — using a simple budget check.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Formal Definition -->
+    <section class="section">
+      <div class="section-inner">
+        <h2>Formal Definition</h2>
+        <div class="card">
+          <p><strong>AI cost monitoring:</strong> the practice of intercepting every LLM API response, computing call cost from token counts and published rates, attributing cost to a (user, feature, tenant) tuple, aggregating in a fast store, comparing against budget thresholds, and triggering alerts or hard stops when thresholds are crossed.</p>
+          <ul>
+            <li><strong>Cost = (prompt_tokens × in_rate + completion_tokens × out_rate)</strong></li>
+            <li><strong>Quota enforcement:</strong> check Redis balance before the API call, reject if exhausted</li>
+            <li><strong>Alert:</strong> soft warning at 80% of budget, hard block at 100%</li>
+            <li><strong>Granularity:</strong> per-user, per-feature, per-tenant, per-model</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: The Visual -->
+    <section id="visual" class="section">
+      <div class="section-inner">
+        <h2>The Visual</h2>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 320" role="img" aria-label="Full cost tracking and quota enforcement pipeline">
+            <defs>
+              <marker id="cm2Arrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#94a3b8"/>
+              </marker>
+            </defs>
+            <!-- Stages -->
+            <text x="60" y="22" text-anchor="middle" fill="#64748b" font-size="10">Request</text>
+            <text x="185" y="22" text-anchor="middle" fill="#64748b" font-size="10">Budget Check</text>
+            <text x="315" y="22" text-anchor="middle" fill="#64748b" font-size="10">LLM Call</text>
+            <text x="450" y="22" text-anchor="middle" fill="#64748b" font-size="10">Log + Aggregate</text>
+            <text x="590" y="22" text-anchor="middle" fill="#64748b" font-size="10">Alert / Report</text>
+
+            <!-- Request -->
+            <rect x="10" y="115" width="100" height="80" rx="12" fill="rgba(59,130,246,0.1)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="60" y="145" text-anchor="middle" fill="#93c5fd" font-size="9" font-weight="900">Incoming</text>
+            <text x="60" y="161" text-anchor="middle" fill="#7dd3fc" font-size="8">user_id: u123</text>
+            <text x="60" y="177" text-anchor="middle" fill="#7dd3fc" font-size="8">feature: summarize</text>
+            <line x1="110" y1="155" x2="128" y2="155" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#cm2Arrow)"/>
+
+            <!-- Budget Check -->
+            <rect x="128" y="100" width="115" height="110" rx="12" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="185" y="128" text-anchor="middle" fill="#fde68a" font-size="9" font-weight="900">Budget Check</text>
+            <text x="185" y="146" text-anchor="middle" fill="#fef3c7" font-size="8">GET cost:u123:day</text>
+            <text x="185" y="162" text-anchor="middle" fill="#fef3c7" font-size="8">$2.40 &lt; $10 ✓</text>
+            <text x="185" y="178" text-anchor="middle" fill="#fbbf24" font-size="8">else → 429 block</text>
+            <line x1="243" y1="155" x2="261" y2="155" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#cm2Arrow)"/>
+
+            <!-- LLM -->
+            <rect x="261" y="115" width="110" height="80" rx="12" fill="rgba(139,92,246,0.1)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="316" y="143" text-anchor="middle" fill="#c4b5fd" font-size="9" font-weight="900">LLM API</text>
+            <text x="316" y="159" text-anchor="middle" fill="#ddd6fe" font-size="8">→ completion</text>
+            <text x="316" y="175" text-anchor="middle" fill="#ddd6fe" font-size="8">→ usage obj</text>
+            <line x1="371" y1="155" x2="389" y2="155" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#cm2Arrow)"/>
+
+            <!-- Log + Aggregate -->
+            <rect x="389" y="100" width="120" height="110" rx="12" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="449" y="128" text-anchor="middle" fill="#6ee7b7" font-size="9" font-weight="900">Log + Aggregate</text>
+            <text x="449" y="146" text-anchor="middle" fill="#a7f3d0" font-size="8">calc cost($)</text>
+            <text x="449" y="162" text-anchor="middle" fill="#a7f3d0" font-size="8">INCRBYFLOAT Redis</text>
+            <text x="449" y="178" text-anchor="middle" fill="#a7f3d0" font-size="8">INSERT pg audit</text>
+            <line x1="509" y1="155" x2="527" y2="155" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#cm2Arrow)"/>
+
+            <!-- Alert -->
+            <rect x="527" y="115" width="130" height="80" rx="12" fill="rgba(239,68,68,0.1)" stroke="#ef4444" stroke-width="1.5"/>
+            <text x="592" y="143" text-anchor="middle" fill="#fca5a5" font-size="9" font-weight="900">Alert / Report</text>
+            <text x="592" y="159" text-anchor="middle" fill="#fee2e2" font-size="8">80% → warning email</text>
+            <text x="592" y="175" text-anchor="middle" fill="#fee2e2" font-size="8">100% → block + SNS</text>
+
+            <!-- Budget bar bottom -->
+            <rect x="128" y="250" width="400" height="20" rx="6" fill="rgba(255,255,255,0.04)" stroke="#334155" stroke-width="1"/>
+            <rect x="128" y="250" width="280" height="20" rx="6" fill="rgba(245,158,11,0.45)"/>
+            <text x="328" y="263" text-anchor="middle" fill="#fbbf24" font-size="8">$7.00</text>
+            <text x="440" y="263" text-anchor="middle" fill="#64748b" font-size="8">$10.00 daily budget</text>
+            <text x="250" y="285" text-anchor="middle" fill="#64748b" font-size="9">70% of daily budget consumed — alert at 80%</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: The Code -->
+    <section id="code" class="section">
+      <div class="section-inner">
+        <h2>The Code</h2>
+        <pre class="code"><span class="c"># Per-user cost tracking with Redis + quota enforcement</span>
+<span class="kw">import</span> redis, datetime
+<span class="kw">from</span> openai <span class="kw">import</span> OpenAI
+<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass
+
+client = OpenAI()
+r = redis.Redis(host=<span class="str">"localhost"</span>, port=6379, decode_responses=<span class="kw">True</span>)
+
+PRICING = {
+    <span class="str">"gpt-4o"</span>: {<span class="str">"in"</span>: 2.50 / 1_000_000, <span class="str">"out"</span>: 10.00 / 1_000_000},
+    <span class="str">"gpt-4o-mini"</span>: {<span class="str">"in"</span>: 0.15 / 1_000_000, <span class="str">"out"</span>: 0.60 / 1_000_000},
+}
+
+DAILY_QUOTA = 10.0  <span class="c"># $ per user per day</span>
+
+<span class="kw">def</span> <span class="fn">_cost_key</span>(user_id: str) -&gt; str:
+    day = datetime.date.today().isoformat()
+    <span class="kw">return</span> <span class="str">f"cost:{user_id}:{day}"</span>
+
+<span class="kw">def</span> <span class="fn">check_quota</span>(user_id: str) -&gt; float:
+    spent = float(r.get(_cost_key(user_id)) <span class="kw">or</span> 0)
+    <span class="kw">if</span> spent &gt;= DAILY_QUOTA:
+        <span class="kw">raise</span> ValueError(<span class="str">f"Daily quota exhausted: ${spent:.4f} / ${DAILY_QUOTA}"</span>)
+    <span class="kw">return</span> spent
+
+<span class="kw">def</span> <span class="fn">log_cost</span>(user_id: str, feature: str, model: str, usage) -&gt; float:
+    rates = PRICING.get(model, PRICING[<span class="str">"gpt-4o-mini"</span>])
+    cost = (usage.prompt_tokens * rates[<span class="str">"in"</span>]
+            + usage.completion_tokens * rates[<span class="str">"out"</span>])
+    key = _cost_key(user_id)
+    new_total = r.incrbyfloat(key, cost)
+    r.expire(key, 86400 * 2)  <span class="c"># keep for 2 days</span>
+    <span class="c"># fire alert at 80%</span>
+    <span class="kw">if</span> new_total &gt;= DAILY_QUOTA * 0.8:
+        _send_alert(user_id, new_total)
+    <span class="kw">return</span> cost
+
+<span class="kw">def</span> <span class="fn">tracked_call</span>(user_id: str, feature: str, messages: list, model=<span class="str">"gpt-4o-mini"</span>):
+    check_quota(user_id)
+    resp = client.chat.completions.create(model=model, messages=messages)
+    log_cost(user_id, feature, model, resp.usage)
+    <span class="kw">return</span> resp.choices[0].message.content
+
+<span class="kw">def</span> <span class="fn">_send_alert</span>(user_id: str, total: float):
+    <span class="c"># In production: publish to SNS or send email via SES</span>
+    print(<span class="str">f"[ALERT] user {user_id} at ${total:.4f} today"</span>)</pre>
+      </div>
+    </section>
+
+    <!-- Section 6: Under the Hood -->
+    <section class="section">
+      <div class="section-inner">
+        <div class="hood">
+          <h2>Under the Hood</h2>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 180" role="img" aria-label="Redis INCRBYFLOAT cost aggregation internals">
+            <defs>
+              <marker id="cm3Arrow" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto">
+                <polygon points="0,0 7,2.5 0,5" fill="#64748b"/>
+              </marker>
+            </defs>
+            <!-- Redis key anatomy -->
+            <rect x="20" y="40" width="200" height="100" rx="10" fill="rgba(245,158,11,0.08)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="120" y="65" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="700">Redis Key</text>
+            <text x="120" y="85" text-anchor="middle" fill="#fef3c7" font-family="monospace" font-size="10">cost:u123:2026-04-26</text>
+            <text x="120" y="103" text-anchor="middle" fill="#fbbf24" font-size="10">value: "7.240000"</text>
+            <text x="120" y="120" text-anchor="middle" fill="#fde68a" font-size="9">TTL: 172800 s (2 days)</text>
+
+            <!-- Operation -->
+            <rect x="260" y="40" width="180" height="100" rx="10" fill="rgba(139,92,246,0.08)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="350" y="65" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="700">INCRBYFLOAT</text>
+            <text x="350" y="83" text-anchor="middle" fill="#ddd6fe" font-size="9">atomic, no race condition</text>
+            <text x="350" y="101" text-anchor="middle" fill="#ddd6fe" font-size="9">returns new float total</text>
+            <text x="350" y="119" text-anchor="middle" fill="#a78bfa" font-size="9">O(1) time complexity</text>
+            <line x1="220" y1="90" x2="258" y2="90" stroke="#64748b" stroke-width="1.5" marker-end="url(#cm3Arrow)"/>
+
+            <!-- Postgres audit -->
+            <rect x="480" y="40" width="170" height="100" rx="10" fill="rgba(16,185,129,0.08)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="565" y="65" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="700">Postgres Audit Log</text>
+            <text x="565" y="83" text-anchor="middle" fill="#a7f3d0" font-size="9">user_id, feature, model</text>
+            <text x="565" y="101" text-anchor="middle" fill="#a7f3d0" font-size="9">tokens, cost, timestamp</text>
+            <text x="565" y="119" text-anchor="middle" fill="#34d399" font-size="9">queryable for billing</text>
+            <line x1="440" y1="90" x2="478" y2="90" stroke="#64748b" stroke-width="1.5" marker-end="url(#cm3Arrow)"/>
+          </svg>
+          <p>Redis <code>INCRBYFLOAT</code> is atomic — no locking needed even under high concurrency. The daily key expires automatically, so you don't need a cleanup job. For billing queries, write a secondary row to Postgres with full detail. Use the Redis total only for fast quota enforcement.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 7: Mental Model -->
+    <section class="section">
+      <div class="section-inner">
+        <h2>Mental Model</h2>
+        <div class="compare">
+          <div class="compare-card bad">
+            <h3>No Cost Monitoring</h3>
+            <ul>
+              <li>One user triggers 10,000 calls at 8k tokens each</li>
+              <li>Bill arrives at end of month: $3,200</li>
+              <li>No feature-level attribution — no idea what drove it</li>
+              <li>Retroactive investigation takes days</li>
+            </ul>
+          </div>
+          <div class="compare-card good">
+            <h3>With Cost Monitoring</h3>
+            <ul>
+              <li>Quota check blocks call after $10 daily limit</li>
+              <li>Alert fires at $8 (80% of budget)</li>
+              <li>Postgres audit row shows exact feature + model</li>
+              <li>Month-end analysis: top 10 users by cost in seconds</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 8: AWS Lens -->
+    <section class="section">
+      <div class="section-inner">
+        <div class="card">
+          <h2>AWS Lens</h2>
+          <ul>
+            <li><strong>Amazon Bedrock:</strong> <code>InvokeModel</code> response includes <code>usage.inputTokens</code> and <code>outputTokens</code> — same pattern applies</li>
+            <li><strong>AWS Cost Explorer + tags:</strong> tag each API call with <code>user_id</code> and <code>feature</code> via resource tags for cloud-level cost reports</li>
+            <li><strong>Amazon CloudWatch Metrics:</strong> push custom metrics (cost per user per hour) for dashboard visualization</li>
+            <li><strong>Amazon SNS:</strong> publish budget alert events; subscribe via email, Slack webhook, or Lambda</li>
+            <li><strong>AWS Budgets:</strong> set service-level budgets with automated actions (detach IAM policy, send SNS)</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 9: Decision Framework -->
+    <section class="section">
+      <div class="section-inner">
+        <h2>Decision Framework</h2>
+        <div class="decision-grid">
+          <div class="card">
+            <h3>Model selection by cost tier</h3>
+            <p>Route simple tasks to gpt-4o-mini (~17× cheaper than gpt-4o). Only escalate to full GPT-4o for tasks requiring deep reasoning.</p>
+          </div>
+          <div class="card">
+            <h3>Quota granularity</h3>
+            <p>Daily per-user quota for consumer apps; hourly per-tenant quota for B2B SaaS to handle burst scenarios.</p>
+          </div>
+          <div class="card">
+            <h3>Storage for aggregation</h3>
+            <p>Redis for fast per-request checks (sub-millisecond). Postgres/BigQuery for billing analysis and monthly reporting.</p>
+          </div>
+          <div class="card">
+            <h3>Alert thresholds</h3>
+            <p>Soft alert at 70–80% (user warning), hard block at 100%. Send engineer alert if any single call exceeds 50% of daily budget.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 10: Pitfalls -->
+    <section id="pitfalls" class="section">
+      <div class="section-inner">
+        <div class="pitfall">
+          <h2>Pitfalls</h2>
+          <ul>
+            <li><strong>Counting only completion tokens:</strong> prompt tokens often exceed completion tokens for RAG apps — count both input and output.</li>
+            <li><strong>Forgetting embedded models:</strong> text-embedding-3-small is cheap but at scale (millions of chunks) it adds up — track separately.</li>
+            <li><strong>Hard quotas on shared services:</strong> if you block at 100% without warning, users get 429s with no explanation — warn early.</li>
+            <li><strong>No retention window:</strong> daily Redis keys that expire immediately prevent month-over-month trend analysis. Keep a longer-term record.</li>
+            <li><strong>Rate != Cost:</strong> token rate limits and cost quotas are different things. Hitting a rate limit doesn't mean you've exceeded budget and vice versa.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 11: Practice -->
+    <section class="section">
+      <div class="section-inner">
+        <div class="drill">
+          <h2>Practice</h2>
+          <ol>
+            <li>Wrap any existing OpenAI call in <code>tracked_call()</code> and confirm cost is logged to Redis.</li>
+            <li>Add a feature dimension: pass <code>feature="summarize"</code> and query Redis to see per-feature totals.</li>
+            <li>Write a <code>cost_report(user_id)</code> function that returns last-7-days cost from Postgres.</li>
+            <li>Add a CloudWatch custom metric push after each call: <code>put_metric_data(MetricName="TokenCost", Value=cost)</code>.</li>
+            <li>Test quota enforcement: call <code>tracked_call</code> 100× with the same user_id and verify it blocks at the daily limit.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 12: Quiz & Takeaways -->
+    <section id="quiz" class="section">
+      <div class="section-inner">
+        <h2>Quiz</h2>
+        <div class="quiz">
+          <div class="question">
+            <p><strong>Q1.</strong> Why is Redis <code>INCRBYFLOAT</code> preferred over incrementing a counter in application memory?</p>
+            <div class="options">
+              <div class="option correct">It is atomic, preventing race conditions when multiple app instances log costs simultaneously</div>
+              <div class="option">It is cheaper than using Postgres for every API call</div>
+              <div class="option">It automatically sends alerts when thresholds are crossed</div>
+            </div>
+          </div>
+          <div class="question">
+            <p><strong>Q2.</strong> For a RAG app making 10,000 calls per day at 2,000 prompt tokens each, which costs more?</p>
+            <div class="options">
+              <div class="option">Completion tokens, since they require more computation</div>
+              <div class="option correct">Prompt tokens, because 2,000 × 10,000 = 20M input tokens and input pricing applies to every call regardless of output length</div>
+              <div class="option">Both cost the same per token</div>
+            </div>
+          </div>
+          <div class="question">
+            <p><strong>Q3.</strong> What is the correct order for quota enforcement?</p>
+            <div class="options">
+              <div class="option">Call LLM → log cost → check quota</div>
+              <div class="option">Log cost → call LLM → check quota</div>
+              <div class="option correct">Check quota → call LLM → log cost — quota check must happen before the API call to prevent overspend</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="memory-box">
+          <h3>Memory Box</h3>
+          <p><strong>Cost = (prompt_tokens × in_rate) + (completion_tokens × out_rate).</strong> Check quota before the call, log cost after. Use Redis INCRBYFLOAT for atomic aggregation with a daily TTL. Alert at 80%, block at 100%. Route simple tasks to cheap models — the biggest cost win is model selection, not micro-optimizing token counts.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a href="16-ab-testing-prompts.html">&larr; Byte 16: A/B Testing Prompts</a>
+      <a href="18-caching-in-ai-apps.html">Byte 18: Caching in AI Apps &rarr;</a>
+    </nav>
+
+    <footer class="footer">
+      <p>AI Genius · Pillar 4 · Build AI Apps · Byte 17 of 25</p>
+    </footer>
+  </div>
+</body>
+</html>

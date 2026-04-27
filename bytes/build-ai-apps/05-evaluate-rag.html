@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Evaluate RAG — AI Genius Byte 5</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#code">Code</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 5 · Pillar 4 · Build AI Apps</div>
+          <h1>Evaluate <span class="gradient">RAG</span></h1>
+          <p>Building a RAG system is only half the work. Without evaluation you're flying blind — you can't tell if a change to chunking or retrieval improved or degraded quality. RAGAS and LLM-as-judge give you automatic, reproducible metrics you can run in CI.</p>
+          <div class="formula">answer + context + question → faithfulness score + relevance score</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the metrics</a>
+            <a class="btn" href="#code">View the code</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="RAG evaluation metrics hero diagram">
+            <defs>
+              <marker id="evalArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <rect x="14" y="30" width="350" height="240" rx="18" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.12)" stroke-width="1.5"/>
+            <text x="189" y="58" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="800">RAGAS Evaluation Triangle</text>
+
+            <!-- Triangle nodes -->
+            <rect x="130" y="74" width="120" height="40" rx="12" fill="rgba(34,211,238,0.12)" stroke="#22d3ee" stroke-width="1.5"/>
+            <text x="190" y="99" text-anchor="middle" fill="#67e8f9" font-size="10" font-weight="800">Question</text>
+
+            <rect x="34" y="174" width="120" height="40" rx="12" fill="rgba(139,92,246,0.12)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="94" y="199" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="800">Context</text>
+
+            <rect x="226" y="174" width="120" height="40" rx="12" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="286" y="199" text-anchor="middle" fill="#86efac" font-size="10" font-weight="800">Answer</text>
+
+            <!-- Metric labels on edges -->
+            <line x1="130" y1="94" x2="94" y2="174" stroke="#8b5cf6" stroke-width="1.5" stroke-dasharray="4"/>
+            <text x="92" y="142" text-anchor="middle" fill="#c4b5fd" font-size="8">context</text>
+            <text x="92" y="154" text-anchor="middle" fill="#c4b5fd" font-size="8">relevance</text>
+
+            <line x1="250" y1="94" x2="286" y2="174" stroke="#10b981" stroke-width="1.5" stroke-dasharray="4"/>
+            <text x="296" y="142" text-anchor="middle" fill="#86efac" font-size="8">answer</text>
+            <text x="296" y="154" text-anchor="middle" fill="#86efac" font-size="8">relevance</text>
+
+            <line x1="154" y1="194" x2="226" y2="194" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4"/>
+            <text x="190" y="224" text-anchor="middle" fill="#fde68a" font-size="8">faithfulness</text>
+
+            <!-- Score badges -->
+            <rect x="60" y="240" width="66" height="22" rx="8" fill="rgba(16,185,129,0.15)" stroke="#10b981"/>
+            <text x="93" y="256" text-anchor="middle" fill="#86efac" font-size="9">Faith: 0.91</text>
+            <rect x="160" y="240" width="66" height="22" rx="8" fill="rgba(245,158,11,0.15)" stroke="#f59e0b"/>
+            <text x="193" y="256" text-anchor="middle" fill="#fde68a" font-size="9">Ans: 0.84</text>
+            <rect x="260" y="240" width="66" height="22" rx="8" fill="rgba(139,92,246,0.15)" stroke="#8b5cf6"/>
+            <text x="293" y="256" text-anchor="middle" fill="#c4b5fd" font-size="9">Ctx: 0.78</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 1</div><h2>The Pain</h2></div></div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Why RAG without eval is dangerous</div>
+          <p>Every change to your RAG system — chunk size, retrieval k, embedding model, prompt template — can improve or break quality. Without metrics you rely on gut feel and anecdotal testing. A regression in faithfulness (model says things not in the context) can take days to notice if you're only reading outputs manually.</p>
+        </div>
+        <table>
+          <thead><tr><th>Metric</th><th>What it catches</th><th>How measured</th></tr></thead>
+          <tbody>
+            <tr><td>Faithfulness</td><td>Hallucinations not in context</td><td>LLM checks each claim vs context</td></tr>
+            <tr><td>Answer relevance</td><td>Off-topic or incomplete answers</td><td>LLM scores answer vs question</td></tr>
+            <tr><td>Context relevance</td><td>Retrieving irrelevant chunks</td><td>LLM scores context vs question</td></tr>
+            <tr><td>Context recall</td><td>Missing info that was in documents</td><td>Needs ground truth — human labeled</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 2</div><h2>The Intuition</h2></div></div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">Core idea</div>
+          <p>RAG evaluation checks three relationships: does the <strong>context</strong> contain what the <strong>question</strong> needs? Does the <strong>answer</strong> actually come from the <strong>context</strong>? Does the <strong>answer</strong> address the <strong>question</strong>? Each forms a side of the evaluation triangle. RAGAS automates all three using an LLM as judge.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">Manual eval</div>
+            <p>Read 50 Q&A pairs and score them 1–5. Slow, inconsistent across evaluators, can't run in CI. Great for final qualitative review, terrible for iteration.</p>
+            <div class="chips"><span class="chip">slow</span><span class="chip">subjective</span><span class="chip">not automatable</span></div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">LLM-as-judge (RAGAS)</div>
+            <p>Feed the (question, context, answer) triple to a judge LLM with a scoring rubric. Get 0–1 scores automatically. Reproducible, runs in CI, catches regressions instantly.</p>
+            <div class="chips"><span class="chip">automated</span><span class="chip">reproducible</span><span class="chip">CI-ready</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 3</div><h2>The Formal Definition</h2></div></div>
+      <div class="card">
+        <p><strong>Faithfulness</strong>: fraction of answer claims that are supported by the retrieved context (0 = fully hallucinated, 1 = fully grounded).<br>
+        <strong>Answer Relevance</strong>: how well the answer addresses the original question (penalizes incomplete or off-topic answers).<br>
+        <strong>Context Relevance</strong>: fraction of retrieved context that is actually needed to answer the question (penalizes noisy retrieval).<br>
+        <strong>Context Recall</strong>: fraction of the ground-truth answer facts that appear in the retrieved context (requires labeled data).</p>
+        <table>
+          <thead><tr><th>Metric</th><th>Needs ground truth</th><th>What to optimize</th></tr></thead>
+          <tbody>
+            <tr><td>Faithfulness</td><td>No</td><td>Improve prompt / add citation instructions</td></tr>
+            <tr><td>Answer relevance</td><td>No</td><td>Improve prompt / query rewriting</td></tr>
+            <tr><td>Context relevance</td><td>No</td><td>Improve retrieval / reranking</td></tr>
+            <tr><td>Context recall</td><td>Yes</td><td>Improve chunking / retrieval k</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head"><div><div class="section-kicker">Section 4</div><h2>The Visual</h2></div></div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 280" role="img" aria-label="RAGAS evaluation pipeline with metric breakdown">
+            <defs>
+              <marker id="evalFlow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- Input boxes -->
+            <rect x="20" y="40" width="100" height="44" rx="12" fill="rgba(34,211,238,0.1)" stroke="#22d3ee" stroke-width="1.5"/>
+            <text x="70" y="67" text-anchor="middle" fill="#67e8f9" font-size="10" font-weight="800">Question</text>
+
+            <rect x="20" y="104" width="100" height="44" rx="12" fill="rgba(139,92,246,0.1)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="70" y="131" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="800">Context</text>
+
+            <rect x="20" y="168" width="100" height="44" rx="12" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="70" y="195" text-anchor="middle" fill="#86efac" font-size="10" font-weight="800">Answer</text>
+
+            <!-- Judge LLM -->
+            <rect x="180" y="70" width="130" height="110" rx="16" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="245" y="98" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="800">Judge LLM</text>
+            <text x="245" y="118" text-anchor="middle" fill="#fef3c7" font-size="9">evaluate each</text>
+            <text x="245" y="134" text-anchor="middle" fill="#fef3c7" font-size="9">relationship pair</text>
+            <text x="245" y="150" text-anchor="middle" fill="#fef3c7" font-size="9">with rubric</text>
+
+            <!-- Metric outputs -->
+            <rect x="380" y="30" width="160" height="36" rx="10" fill="rgba(16,185,129,0.15)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="460" y="53" text-anchor="middle" fill="#86efac" font-size="10" font-weight="800">Faithfulness: 0.91</text>
+
+            <rect x="380" y="82" width="160" height="36" rx="10" fill="rgba(245,158,11,0.15)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="460" y="105" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="800">Answer Rel: 0.84</text>
+
+            <rect x="380" y="134" width="160" height="36" rx="10" fill="rgba(139,92,246,0.15)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="460" y="157" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="800">Context Rel: 0.78</text>
+
+            <rect x="380" y="186" width="160" height="36" rx="10" fill="rgba(59,130,246,0.15)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="460" y="209" text-anchor="middle" fill="#93c5fd" font-size="10" font-weight="800">Context Recall: 0.88</text>
+
+            <!-- Aggregate -->
+            <rect x="580" y="100" width="160" height="60" rx="16" fill="rgba(16,185,129,0.2)" stroke="#10b981" stroke-width="2"/>
+            <text x="660" y="126" text-anchor="middle" fill="#86efac" font-size="12" font-weight="800">RAGAS Score</text>
+            <text x="660" y="148" text-anchor="middle" fill="#d1fae5" font-size="16" font-weight="900">0.85</text>
+
+            <line x1="120" y1="62" x2="180" y2="110" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#evalFlow)"/>
+            <line x1="120" y1="126" x2="180" y2="126" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#evalFlow)"/>
+            <line x1="120" y1="190" x2="180" y2="142" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#evalFlow)"/>
+            <line x1="310" y1="125" x2="380" y2="100" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#evalFlow)"/>
+            <line x1="540" y1="100" x2="580" y2="120" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#evalFlow)"/>
+            <line x1="540" y1="204" x2="580" y2="148" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#evalFlow)"/>
+
+            <text x="380" y="258" text-anchor="middle" fill="#64748b" font-size="10">Lower scores point to specific pipeline stages to fix — no need to guess</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="code">
+      <div class="section-head"><div><div class="section-kicker">Section 5</div><h2>The Code</h2></div></div>
+      <div class="card">
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-blue">RAGAS evaluation</div>
+            <div class="code"><span class="kw">from</span> ragas <span class="kw">import</span> evaluate
+<span class="kw">from</span> ragas.metrics <span class="kw">import</span> (
+    faithfulness,
+    answer_relevancy,
+    context_relevancy,
+    context_recall
+)
+<span class="kw">from</span> datasets <span class="kw">import</span> Dataset
+
+data = {
+    <span class="str">"question"</span>: questions,
+    <span class="str">"answer"</span>: answers,
+    <span class="str">"contexts"</span>: contexts,   <span class="cm"># list of lists</span>
+    <span class="str">"ground_truth"</span>: gt_answers  <span class="cm"># for recall</span>
+}
+dataset = Dataset.from_dict(data)
+
+result = evaluate(
+    dataset=dataset,
+    metrics=[
+        faithfulness,
+        answer_relevancy,
+        context_relevancy,
+        context_recall
+    ]
+)
+<span class="fn">print</span>(result.to_pandas())</div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">LLM-as-judge (custom)</div>
+            <div class="code">FAITHFULNESS_PROMPT = <span class="str">"""
+Given context and answer, rate how
+faithfully the answer is supported
+by the context (0.0–1.0).
+
+Context: {context}
+Answer: {answer}
+
+Output JSON: {"score": 0.0-1.0,
+ "reason": "..."}
+"""</span>
+
+<span class="kw">def</span> <span class="fn">judge_faithfulness</span>(context, answer):
+    response = client.chat.completions.create(
+        model=<span class="str">"gpt-4o"</span>,
+        response_format={<span class="str">"type"</span>: <span class="str">"json_object"</span>},
+        messages=[{
+            <span class="str">"role"</span>: <span class="str">"user"</span>,
+            <span class="str">"content"</span>: FAITHFULNESS_PROMPT.format(
+                context=context, answer=answer)
+        }]
+    )
+    <span class="kw">return</span> json.loads(response.choices[<span class="num">0</span>].message.content)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 6</div><h2>Under the Hood</h2></div></div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">How LLM-as-judge works for faithfulness</div>
+          <p>The judge LLM receives the answer and decomposes it into individual claims. Then for each claim it asks: "Is this claim supported by the context?" The faithfulness score = #supported_claims / #total_claims. This is why faithfulness is claim-level, not answer-level — a mostly faithful answer with one hallucination gets penalized proportionally.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 160" role="img" aria-label="Faithfulness scoring claim decomposition">
+            <rect x="20" y="20" width="200" height="120" rx="16" fill="rgba(16,185,129,0.08)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="120" y="48" text-anchor="middle" fill="#86efac" font-size="11" font-weight="800">Answer Claims</text>
+            <text x="120" y="68" text-anchor="middle" fill="#d1fae5" font-size="9">1. "X is true" ✓ in ctx</text>
+            <text x="120" y="84" text-anchor="middle" fill="#d1fae5" font-size="9">2. "Y happened" ✓ in ctx</text>
+            <text x="120" y="100" text-anchor="middle" fill="#fca5a5" font-size="9">3. "Z costs $5" ✗ not in ctx</text>
+            <text x="120" y="116" text-anchor="middle" fill="#d1fae5" font-size="9">4. "W was founded" ✓ in ctx</text>
+            <text x="120" y="134" text-anchor="middle" fill="#64748b" font-size="8">4 claims, 3 supported</text>
+
+            <rect x="260" y="40" width="200" height="80" rx="16" fill="rgba(245,158,11,0.08)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="360" y="68" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="800">Score Calculation</text>
+            <text x="360" y="90" text-anchor="middle" fill="#fef3c7" font-size="10" class="mono">3 / 4 = 0.75</text>
+            <text x="360" y="110" text-anchor="middle" fill="#64748b" font-size="9">75% faithfulness</text>
+
+            <rect x="500" y="40" width="200" height="80" rx="16" fill="rgba(244,63,94,0.08)" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="600" y="68" text-anchor="middle" fill="#fca5a5" font-size="11" font-weight="800">Action</text>
+            <text x="600" y="90" text-anchor="middle" fill="#fecdd3" font-size="10">Add citation instruction</text>
+            <text x="600" y="108" text-anchor="middle" fill="#fecdd3" font-size="10">or constrain gen prompt</text>
+
+            <defs>
+              <marker id="jArrow" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto">
+                <polygon points="0,0 7,2.5 0,5" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <line x1="220" y1="80" x2="260" y2="80" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#jArrow)"/>
+            <line x1="460" y1="80" x2="500" y2="80" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#jArrow)"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 7</div><h2>Mental Model</h2></div></div>
+      <div class="card">
+        <h3>Diagnostic dashboard, not a single grade</h3>
+        <p>Think of RAGAS scores like a car dashboard. Faithfulness low → check your generation prompt (model is adding knowledge not in context). Context relevance low → check your retrieval (pulling wrong chunks). Answer relevance low → check your query rewriting or prompt. Each metric points to a different part of the pipeline.</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>Low faithfulness = fix generation. Low context relevance = fix retrieval. Low answer relevance = fix prompt or query. Each RAGAS metric is a diagnostic signal, not just a score to maximize.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 8</div><h2>Architecture Patterns</h2></div></div>
+      <div class="card">
+        <table>
+          <thead><tr><th>Pattern</th><th>How</th><th>Best for</th></tr></thead>
+          <tbody>
+            <tr><td>Offline eval</td><td>Run RAGAS on labeled test set nightly</td><td>Catching slow regressions</td></tr>
+            <tr><td>CI eval gate</td><td>Fail PR if faithfulness drops &gt;5%</td><td>Preventing prompt/config regressions</td></tr>
+            <tr><td>Shadow eval</td><td>Judge every production answer async</td><td>Real-user quality monitoring</td></tr>
+            <tr><td>A/B eval</td><td>Compare two RAG configs on same test set</td><td>Deciding between retrieval strategies</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 9</div><h2>Decision Framework</h2></div></div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Start with RAGAS when</div>
+            <ul>
+              <li>You want quick eval setup with minimal custom code.</li>
+              <li>You can tolerate the cost of LLM-as-judge calls.</li>
+              <li>You need the 4 core RAG metrics from day one.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Build custom judge when</div>
+            <ul>
+              <li>Domain-specific rubrics RAGAS doesn't support.</li>
+              <li>You need to control the judge model (compliance, cost).</li>
+              <li>You want to add domain-specific metrics like citation accuracy.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head"><div><div class="section-kicker">Section 10</div><h2>Pitfalls</h2></div></div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — judge model bias</div>
+          <p>Using the same model as generator and judge creates self-reinforcement. The judge tends to score its own outputs higher. Use a different model (e.g., GPT-4o judges Claude outputs) or human spot-check calibration.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — eval on training distribution only</div>
+          <p>A test set that mirrors your indexed documents will show high scores that don't generalize. Include adversarial questions, out-of-scope questions, and edge cases in your eval set.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — ignoring cost of eval</div>
+          <p>Running 4 RAGAS metrics on 200 Q&A pairs means ~800 LLM calls. Batch your test set, use cheaper judge models (gpt-4o-mini) for frequent checks, reserve full-eval for release gates.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Senior engineer test</div>
+          <p>How do you detect if your RAG system is silently degrading in production? Answer: shadow-judge every Nth production answer, log scores to a time-series DB, alert on 7-day rolling average drops.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 11</div><h2>Practice</h2></div></div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Build it drill</div>
+          <ul>
+            <li>Create a test dataset of 20 question/answer/context triples for your RAG system.</li>
+            <li>Run RAGAS evaluation and print all 4 metric scores.</li>
+            <li>Intentionally break faithfulness: modify the generation prompt to say "also add 2 facts not in the context." Observe the score drop.</li>
+            <li>Fix it and confirm the score recovers.</li>
+          </ul>
+        </div>
+        <details>
+          <summary>Hints</summary>
+          <ul>
+            <li>Install: pip install ragas datasets</li>
+            <li>For context_recall you need ground_truth answers in your dataset.</li>
+            <li>RAGAS defaults to gpt-3.5-turbo for judging — switch to gpt-4o for higher quality judges.</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head"><div><div class="section-kicker">Section 12</div><h2>Quiz &amp; Takeaways</h2></div></div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>What does a low faithfulness score specifically indicate?</strong>
+              <p>The answer contains claims not supported by the retrieved context — the model is hallucinating or adding parametric knowledge outside the grounded context.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>Why use a different model as judge than as generator?</strong>
+              <p>A model judging its own outputs is biased toward scoring them higher. Different judge models give more honest, calibrated scores and catch failure modes the generator model might miss.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>Which metric requires labeled ground truth and which don't?</strong>
+              <p>Context recall requires ground truth (you need to know what the answer should be). Faithfulness, answer relevance, and context relevance are all reference-free — no labels needed.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaway</div>
+          <p>RAGAS gives you four diagnostic signals. Low faithfulness → fix generation. Low context relevance → fix retrieval. Low answer relevance → fix prompt. Run eval in CI to catch every regression automatically.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="nav-bottom">
+      <a class="prev" href="04-rag-chunk-embed-retrieve-rerank-generate.html">
+        <div><div class="dir">← Previous</div><div class="title">Full RAG Pipeline</div></div>
+      </a>
+      <a class="next" href="06-agents-planner-executor-react.html">
+        <div><div class="dir">Next →</div><div class="title">Agents: ReAct & Planner-Executor</div></div>
+      </a>
+    </div>
+    <footer class="footer">AI Genius · Pillar 4 / Byte 5 · Build AI Apps</footer>
+  </div>
+</body>
+</html>

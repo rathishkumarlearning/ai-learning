@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Multimodal AI — AI Genius Byte 16</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#modalities">Modalities</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 16 · Pillar 1 · AI Foundations</div>
+          <h1>Multimodal <span class="gradient">AI</span></h1>
+          <p>Multimodal models process and generate multiple data types — text, images, audio, and video — in a unified architecture. A single model call can accept an image + question and return a text answer, or accept text and return both text and an image. This unified approach unlocks entirely new application categories.</p>
+          <div class="formula">image tokens + text tokens → unified model</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the architecture</a>
+            <a class="btn" href="#modalities">All modalities</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 270" role="img" aria-label="Hero diagram showing image audio and text inputs flowing into a shared transformer model and producing text or image output">
+            <rect x="20" y="20" width="320" height="230" rx="18" fill="rgba(245,158,11,0.05)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="180" y="44" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="900">Multimodal Model Architecture</text>
+
+            <!-- Inputs -->
+            <rect x="36" y="60" width="60" height="36" rx="8" fill="rgba(59,130,246,0.15)" stroke="#3b82f6"/>
+            <text x="66" y="82" text-anchor="middle" fill="#93c5fd" font-size="10" font-weight="700">Image</text>
+
+            <rect x="36" y="106" width="60" height="36" rx="8" fill="rgba(16,185,129,0.15)" stroke="#10b981"/>
+            <text x="66" y="128" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="700">Audio</text>
+
+            <rect x="36" y="152" width="60" height="36" rx="8" fill="rgba(34,211,238,0.15)" stroke="#22d3ee"/>
+            <text x="66" y="174" text-anchor="middle" fill="#67e8f9" font-size="10" font-weight="700">Text</text>
+
+            <!-- Encoders -->
+            <line x1="98" y1="78" x2="118" y2="78" stroke="#f59e0b" stroke-width="1.5"/>
+            <line x1="98" y1="124" x2="118" y2="124" stroke="#f59e0b" stroke-width="1.5"/>
+            <line x1="98" y1="170" x2="118" y2="170" stroke="#f59e0b" stroke-width="1.5"/>
+
+            <rect x="120" y="60" width="72" height="36" rx="8" fill="rgba(59,130,246,0.1)"/>
+            <text x="156" y="82" text-anchor="middle" fill="#93c5fd" font-size="9">Vision Enc</text>
+            <rect x="120" y="106" width="72" height="36" rx="8" fill="rgba(16,185,129,0.1)"/>
+            <text x="156" y="128" text-anchor="middle" fill="#6ee7b7" font-size="9">Audio Enc</text>
+            <rect x="120" y="152" width="72" height="36" rx="8" fill="rgba(34,211,238,0.1)"/>
+            <text x="156" y="174" text-anchor="middle" fill="#67e8f9" font-size="9">Token Emb</text>
+
+            <!-- Arrows to fusion -->
+            <line x1="194" y1="78" x2="214" y2="120" stroke="#f59e0b" stroke-width="1.5"/>
+            <line x1="194" y1="124" x2="214" y2="130" stroke="#f59e0b" stroke-width="1.5"/>
+            <line x1="194" y1="170" x2="214" y2="140" stroke="#f59e0b" stroke-width="1.5"/>
+
+            <!-- Unified transformer -->
+            <rect x="216" y="100" width="108" height="60" rx="12" fill="rgba(245,158,11,0.2)" stroke="#f59e0b"/>
+            <text x="270" y="128" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="700">Unified</text>
+            <text x="270" y="142" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="700">Transformer</text>
+
+            <!-- Output -->
+            <line x1="324" y1="130" x2="342" y2="130" stroke="#f59e0b" stroke-width="1.5"/>
+            <rect x="290" y="192" width="58" height="28" rx="8" fill="rgba(16,185,129,0.2)" stroke="#10b981"/>
+            <text x="319" y="210" text-anchor="middle" fill="#6ee7b7" font-size="9" font-weight="700">Output</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Why single-modality AI falls short</div>
+          <p>A text-only AI can't analyze a chart screenshot, describe what's wrong in a photo, transcribe an audio recording, or help debug a screen recording. Most real-world information is multimodal — documents have images, meetings have audio, products have photos. Text-only models require humans to manually convert non-text information into text before using AI.</p>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Task</th><th>Text-only limitation</th><th>Multimodal solution</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Invoice processing</td><td>Manual OCR + transcription required</td><td>Image → model → structured JSON directly</td></tr>
+            <tr><td>Medical imaging</td><td>Radiologist must describe image in text</td><td>Image + text report → unified analysis</td></tr>
+            <tr><td>Product search</td><td>Text description only</td><td>Image query → find visually similar products</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">The core idea</div>
+          <p>Multimodal models use modality-specific encoders to convert each input type into tokens in the same shared embedding space. Images become "image tokens," audio becomes "audio tokens." These tokens are then processed together by the same transformer that processes text tokens. The model learns cross-modal relationships — how visual concepts relate to language concepts.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-blue">Separate specialized models</div>
+            <p>Image model, text model, audio model each handle one modality. Connecting them requires manual pipelines, information loss at each conversion, and separate training pipelines.</p>
+            <div class="chips">
+              <span class="chip">isolated</span>
+              <span class="chip">pipeline brittle</span>
+              <span class="chip">info loss</span>
+            </div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Unified multimodal model</div>
+            <p>All modalities processed in one model. Cross-modal attention enables image+text reasoning without lossy conversions. One API handles diverse inputs.</p>
+            <div class="chips">
+              <span class="chip">unified</span>
+              <span class="chip">cross-modal</span>
+              <span class="chip">one API</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>The Architecture</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p><strong>Vision encoder</strong>: A ViT (Vision Transformer) or similar model converts an image into a sequence of patch-level embeddings. A 224×224 image at 16×16 patch size → 196 image tokens.</p>
+        <p><strong>Cross-modal projection</strong>: Image embeddings are projected into the text token embedding space via a learned linear layer (or small MLP), allowing the LLM to "see" images as if they were tokens.</p>
+        <p><strong>Unified attention</strong>: The main transformer processes image tokens and text tokens together using the same attention mechanism — enabling "describe what you see" across both modalities.</p>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>The Visual</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 280" role="img" aria-label="Detailed multimodal pipeline showing ViT image encoder patching and cross-modal projection before unified transformer processes both image and text tokens">
+            <defs>
+              <marker id="mmArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#f59e0b"/>
+              </marker>
+            </defs>
+            <!-- Image input -->
+            <rect x="20" y="60" width="80" height="80" rx="10" fill="rgba(59,130,246,0.15)" stroke="#3b82f6" stroke-width="2"/>
+            <text x="60" y="105" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="700">Image</text>
+            <text x="60" y="120" text-anchor="middle" fill="#64748b" font-size="9">224×224px</text>
+
+            <line x1="102" y1="100" x2="130" y2="100" stroke="#f59e0b" stroke-width="2" marker-end="url(#mmArrow)"/>
+
+            <!-- Patch splitting -->
+            <rect x="132" y="60" width="100" height="80" rx="10" fill="rgba(245,158,11,0.1)" stroke="#f59e0b"/>
+            <text x="182" y="93" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="700">Patch Split</text>
+            <text x="182" y="107" text-anchor="middle" fill="#64748b" font-size="9">196 patches</text>
+            <text x="182" y="121" text-anchor="middle" fill="#64748b" font-size="9">16×16 each</text>
+
+            <line x1="234" y1="100" x2="262" y2="100" stroke="#f59e0b" stroke-width="2" marker-end="url(#mmArrow)"/>
+
+            <!-- ViT encoder -->
+            <rect x="264" y="60" width="110" height="80" rx="10" fill="rgba(139,92,246,0.1)" stroke="#8b5cf6"/>
+            <text x="319" y="93" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="700">ViT Encoder</text>
+            <text x="319" y="107" text-anchor="middle" fill="#64748b" font-size="9">→ 196 image</text>
+            <text x="319" y="121" text-anchor="middle" fill="#64748b" font-size="9">tokens</text>
+
+            <line x1="376" y1="100" x2="404" y2="100" stroke="#f59e0b" stroke-width="2" marker-end="url(#mmArrow)"/>
+
+            <!-- Projection -->
+            <rect x="406" y="60" width="110" height="80" rx="10" fill="rgba(34,211,238,0.1)" stroke="#22d3ee"/>
+            <text x="461" y="93" text-anchor="middle" fill="#67e8f9" font-size="10" font-weight="700">Projection</text>
+            <text x="461" y="107" text-anchor="middle" fill="#64748b" font-size="9">→ LLM</text>
+            <text x="461" y="121" text-anchor="middle" fill="#64748b" font-size="9">token space</text>
+
+            <!-- Text tokens -->
+            <rect x="20" y="190" width="480" height="36" rx="8" fill="rgba(34,211,238,0.1)" stroke="#22d3ee"/>
+            <text x="260" y="212" text-anchor="middle" fill="#67e8f9" font-size="11" font-weight="700">Text Tokens: "What is in this image?"</text>
+
+            <!-- Both merge into transformer -->
+            <line x1="461" y1="142" x2="580" y2="180" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#mmArrow)"/>
+            <line x1="260" y1="226" x2="580" y2="210" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#mmArrow)"/>
+
+            <!-- Unified transformer -->
+            <rect x="570" y="160" width="170" height="100" rx="14" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="2"/>
+            <text x="655" y="205" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="900">Unified</text>
+            <text x="655" y="221" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="900">Transformer</text>
+            <text x="655" y="240" text-anchor="middle" fill="#64748b" font-size="9">"A cat sitting on a mat"</text>
+          </svg>
+          <p style="font-size:12px; color:var(--soft); margin-top:8px; text-align:center;">Image patches → ViT encoder → projection into token space → combined with text tokens → unified transformer produces cross-modal response.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="modalities">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>Leading Multimodal Models</h2>
+        </div>
+      </div>
+      <div class="card">
+        <table>
+          <thead>
+            <tr><th>Model</th><th>Input modalities</th><th>Output modalities</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>GPT-4o</td><td>Text, images, audio</td><td>Text, audio</td></tr>
+            <tr><td>Claude 3.5 (Vision)</td><td>Text, images, PDFs</td><td>Text</td></tr>
+            <tr><td>Gemini 1.5 Pro</td><td>Text, images, audio, video</td><td>Text</td></tr>
+            <tr><td>Gemini 2.0 Flash</td><td>Text, images, audio, video</td><td>Text, images, audio</td></tr>
+            <tr><td>Llava / InternVL</td><td>Text, images</td><td>Text</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Under the Hood</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">Image tokens and context cost</div>
+          <p>Images consume significant context window budget. A typical 512×512 image at high detail uses ~1,000 tokens in OpenAI's GPT-4 Vision implementation. A 1080p screenshot can consume 5,000+ tokens. In multimodal workflows, image token costs often dominate the budget — and the cost — of API calls. Always resize images to the minimum resolution needed for the task.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 130" role="img" aria-label="Image token cost table showing different image sizes and their approximate token consumption">
+            <text x="380" y="22" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="900">Image Token Costs (approximate, GPT-4 Vision)</text>
+            <rect x="60" y="40" width="640" height="72" rx="12" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.1)"/>
+
+            <rect x="80" y="52" width="120" height="42" rx="8" fill="rgba(16,185,129,0.1)" stroke="#10b981"/>
+            <text x="140" y="74" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="700">256×256</text>
+            <text x="140" y="88" text-anchor="middle" fill="#64748b" font-size="9">~250 tokens</text>
+
+            <rect x="220" y="52" width="120" height="42" rx="8" fill="rgba(34,211,238,0.1)" stroke="#22d3ee"/>
+            <text x="280" y="74" text-anchor="middle" fill="#67e8f9" font-size="10" font-weight="700">512×512</text>
+            <text x="280" y="88" text-anchor="middle" fill="#64748b" font-size="9">~765 tokens</text>
+
+            <rect x="360" y="52" width="140" height="42" rx="8" fill="rgba(245,158,11,0.1)" stroke="#f59e0b"/>
+            <text x="430" y="74" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="700">1080×1080</text>
+            <text x="430" y="88" text-anchor="middle" fill="#64748b" font-size="9">~2,200 tokens</text>
+
+            <rect x="520" y="52" width="140" height="42" rx="8" fill="rgba(244,63,94,0.1)" stroke="#f43f5e"/>
+            <text x="590" y="74" text-anchor="middle" fill="#fda4af" font-size="10" font-weight="700">Full HD 1920×1080</text>
+            <text x="590" y="88" text-anchor="middle" fill="#64748b" font-size="9">~4,000+ tokens</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Mental Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>A polyglot translator in a room</h3>
+        <p>A multimodal model is like a human who is fluent in multiple languages — text, vision, audio — and can translate between them fluidly. When you show them a photo and ask a question, they don't need a separate "vision expert" — they understand the image, integrate it with your words, and respond. The unification is what enables natural cross-modal reasoning.</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>Multimodal = image/audio/video encoded as tokens → shared transformer with text tokens → cross-modal understanding. Image tokens are expensive (hundreds to thousands per image). Always size inputs appropriately. GPT-4o, Claude Vision, and Gemini are the leading multimodal APIs today.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>Use Cases</h2>
+        </div>
+      </div>
+      <div class="card">
+        <table>
+          <thead>
+            <tr><th>Use case</th><th>Modalities</th><th>Model</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Invoice / receipt data extraction</td><td>Image → text JSON</td><td>GPT-4o, Claude Vision</td></tr>
+            <tr><td>Accessibility image descriptions</td><td>Image → text alt-text</td><td>Any vision-capable model</td></tr>
+            <tr><td>Chart analysis in reports</td><td>Image + text → text insights</td><td>GPT-4o, Gemini Pro</td></tr>
+            <tr><td>Meeting transcription + summary</td><td>Audio → text + summary</td><td>GPT-4o, Whisper+LLM</td></tr>
+            <tr><td>Visual Q&amp;A for customer support</td><td>Image + text question → text answer</td><td>GPT-4o, Llava</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Decision Framework</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Use multimodal when</div>
+            <ul>
+              <li>Input contains images, charts, screenshots, or PDFs with visuals.</li>
+              <li>Converting images to text descriptions would lose critical information.</li>
+              <li>Audio transcription + analysis is needed in one pipeline.</li>
+              <li>Visual search or image Q&amp;A is the core feature.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Consider text-only when</div>
+            <ul>
+              <li>All input is already high-quality text.</li>
+              <li>Latency is critical — text-only models are faster.</li>
+              <li>Budget is tight — image tokens multiply cost significantly.</li>
+              <li>Privacy requires avoiding sending images to external APIs.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1</div>
+          <p>Sending full-resolution images to vision APIs. A 4K screenshot might use 10,000+ tokens and cost as much as a complex text reasoning task. Always downscale to the minimum resolution sufficient for the visual detail your task requires.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2</div>
+          <p>Assuming vision models are equally capable on all image types. Models trained primarily on natural photos may struggle with technical diagrams, handwritten text, or domain-specific charts. Evaluate on your specific image types before deploying.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3</div>
+          <p>Ignoring image privacy. Sending product photos, medical images, or user screenshots to an external API may violate data protection obligations. For sensitive imagery, use an open vision model self-hosted on your infrastructure.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Multimodal design drill</div>
+          <p>Design the input/output pipeline for each application.</p>
+          <ul>
+            <li>An AI assistant that helps users understand their electricity bill (PDF with charts)</li>
+            <li>A real estate app where users upload photos of rooms and ask for renovation ideas</li>
+            <li>A logistics system that reads handwritten shipping labels from warehouse camera feeds</li>
+          </ul>
+        </div>
+        <details>
+          <summary>Suggested approaches</summary>
+          <ul>
+            <li>Electricity bill: PDF → render each page as image → Vision model extracts usage data and chart values → LLM explains bill and identifies anomalies</li>
+            <li>Renovation ideas: Image + "Give me 3 renovation ideas for this room" → GPT-4o or Claude Vision → text response with specific design suggestions</li>
+            <li>Shipping labels: Camera image → GPT-4o Vision or specialized OCR + LLM → JSON with recipient name, address, tracking number; evaluate accuracy of handwritten text recognition specifically</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>How does a vision-capable LLM "see" an image?</strong>
+              <p>A vision encoder (typically ViT) splits the image into patches, encodes each patch as a vector, and a projection layer maps these into the LLM's text token embedding space. The transformer then processes image tokens and text tokens together using the same attention mechanism.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>Why do images cost so many tokens?</strong>
+              <p>Each image is divided into many patches — typically 196+ for a standard resolution image. Each patch becomes a token. Higher resolution images require more patches → more tokens → higher cost and longer context window consumption.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>What makes multimodal models superior to separate specialized models for cross-modal tasks?</strong>
+              <p>Unified models learn cross-modal relationships during training — how visual concepts map to language. Separate models require manual conversions between modalities (image → text description), losing nuance at each conversion. Unified models can reason across modalities without this information loss.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaway</div>
+          <p>Multimodal AI encodes images, audio, and video as tokens in the same space as text, enabling cross-modal understanding in one model. Image tokens are expensive — resize inputs appropriately. GPT-4o, Claude Vision, and Gemini lead this space. Use multimodal when visual information cannot be adequately described in text.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="15-open-vs-closed-models.html">
+        <span>←</span>
+        <div>
+          <div class="dir">Previous</div>
+          <div class="title">Open vs Closed Models</div>
+        </div>
+      </a>
+      <a class="next" href="17-reasoning-models.html">
+        <div>
+          <div class="dir">Next</div>
+          <div class="title">Reasoning Models</div>
+        </div>
+        <span>→</span>
+      </a>
+    </nav>
+
+    <footer class="footer">
+      AI Genius · Pillar 1 / Byte 16 · AI Foundations
+    </footer>
+  </div>
+</body>
+</html>

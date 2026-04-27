@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SDK Choices — AI Genius Byte 19</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#code">Code</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 19 · Pillar 3 · AI Tools &amp; APIs</div>
+          <h1>SDK Choices: Python <span class="gradient">vs TypeScript</span></h1>
+          <p>Both Python and TypeScript/Node.js have first-class official SDKs for OpenAI, Anthropic, and AWS Bedrock. Choose Python for data science, ML pipelines, and backend scripts. Choose TypeScript for full-stack web apps, real-time streaming UIs, and server-side rendering with Next.js.</p>
+          <div class="formula">Python → ML pipelines · TypeScript → web streaming UIs</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the comparison</a>
+            <a class="btn" href="#code">Jump to code</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Python vs TypeScript SDK comparison showing ecosystem fit for each language">
+            <defs>
+              <linearGradient id="sdkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" style="stop-color:#3b82f6;stop-opacity:0.3"/>
+                <stop offset="100%" style="stop-color:#f59e0b;stop-opacity:0.3"/>
+              </linearGradient>
+            </defs>
+            <text x="190" y="28" text-anchor="middle" fill="#64748b" font-size="11" font-weight="700">SDK Ecosystem Fit</text>
+            <!-- Python column -->
+            <rect x="20" y="44" width="155" height="240" rx="12" fill="rgba(59,130,246,0.06)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="97" y="68" text-anchor="middle" fill="#93c5fd" font-size="14" font-weight="700">Python</text>
+            <text x="97" y="96" text-anchor="middle" fill="#64748b" font-size="10">LangChain / LlamaIndex</text>
+            <text x="97" y="114" text-anchor="middle" fill="#64748b" font-size="10">Pandas / NumPy / sklearn</text>
+            <text x="97" y="132" text-anchor="middle" fill="#64748b" font-size="10">Jupyter notebooks</text>
+            <text x="97" y="150" text-anchor="middle" fill="#64748b" font-size="10">FastAPI backends</text>
+            <text x="97" y="168" text-anchor="middle" fill="#64748b" font-size="10">async / await</text>
+            <text x="97" y="186" text-anchor="middle" fill="#64748b" font-size="10">tenacity retries</text>
+            <rect x="37" y="210" width="120" height="30" rx="8" fill="rgba(59,130,246,0.15)"/>
+            <text x="97" y="229" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="700">ML / Data / Backend</text>
+            <!-- TypeScript column -->
+            <rect x="205" y="44" width="155" height="240" rx="12" fill="rgba(245,158,11,0.06)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="282" y="68" text-anchor="middle" fill="#fde68a" font-size="14" font-weight="700">TypeScript</text>
+            <text x="282" y="96" text-anchor="middle" fill="#64748b" font-size="10">Vercel AI SDK</text>
+            <text x="282" y="114" text-anchor="middle" fill="#64748b" font-size="10">Next.js / React streaming</text>
+            <text x="282" y="132" text-anchor="middle" fill="#64748b" font-size="10">Edge runtime support</text>
+            <text x="282" y="150" text-anchor="middle" fill="#64748b" font-size="10">Server actions / RSC</text>
+            <text x="282" y="168" text-anchor="middle" fill="#64748b" font-size="10">Zod type inference</text>
+            <text x="282" y="186" text-anchor="middle" fill="#64748b" font-size="10">Native streaming chunks</text>
+            <rect x="222" y="210" width="120" height="30" rx="8" fill="rgba(245,158,11,0.15)"/>
+            <text x="282" y="229" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">Web / Full-stack UI</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 1</div><h2>The Pain</h2></div></div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Picking the wrong SDK for the job</div>
+          <p>A team builds an LLM backend in Node.js because they know JavaScript — then discovers LangChain's Python ecosystem is vastly richer, or vice versa: a data team uses Python for a Next.js chatbot and struggles with SSE streaming in a sync context. Both SDKs are feature-complete, but ecosystem fit matters. Wrong choice = fighting your toolchain instead of building.</p>
+        </div>
+        <table>
+          <thead><tr><th>Scenario</th><th>Better SDK</th><th>Why</th></tr></thead>
+          <tbody>
+            <tr><td>RAG pipeline with Chroma + LlamaIndex</td><td>Python</td><td>Native library support</td></tr>
+            <tr><td>Streaming chat in Next.js app</td><td>TypeScript</td><td>Vercel AI SDK, native async iterators</td></tr>
+            <tr><td>Jupyter data analysis with LLM</td><td>Python</td><td>Notebook environment, pandas integration</td></tr>
+            <tr><td>Edge function AI endpoint</td><td>TypeScript</td><td>Cloudflare Workers / Vercel Edge support</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 2</div><h2>The Intuition</h2></div></div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">APIs are identical — syntax differs</div>
+          <p>The underlying REST API is the same. Both SDKs are thin wrappers that handle auth headers, JSON serialization, and streaming. The object names map 1:1: <code>client.chat.completions.create()</code> in Python becomes <code>client.chat.completions.create()</code> in TypeScript — literally the same method chain. Choose based on your runtime and ecosystem, not API compatibility.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">Fighting your ecosystem</div>
+            <p>Using Python in a React/Next.js frontend stack means a separate service for every AI call, added latency, and no streaming into React Server Components.</p>
+            <div class="chips"><span class="chip">extra service hop</span><span class="chip">no RSC streaming</span></div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Working with your ecosystem</div>
+            <p>TypeScript SDK in Next.js: AI route handler streams directly into React. Python SDK in FastAPI: streams to any consumer over SSE. Each fits naturally.</p>
+            <div class="chips"><span class="chip">native streaming</span><span class="chip">type safety</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 3</div><h2>The Formal Definition</h2></div></div>
+      <div class="card">
+        <p>OpenAI's official SDKs are <code>openai</code> (Python, <code>pip install openai</code>) and <code>openai</code> (TypeScript/Node, <code>npm install openai</code>). Anthropic provides <code>anthropic</code> (Python) and <code>@anthropic-ai/sdk</code> (TypeScript). AWS Bedrock uses <code>boto3</code> (Python) or <code>@aws-sdk/client-bedrock-runtime</code> (TypeScript). All SDKs auto-read their respective environment variable keys.</p>
+        <table>
+          <thead><tr><th>Provider</th><th>Python package</th><th>TypeScript package</th></tr></thead>
+          <tbody>
+            <tr><td>OpenAI</td><td><code>openai</code></td><td><code>openai</code></td></tr>
+            <tr><td>Anthropic</td><td><code>anthropic</code></td><td><code>@anthropic-ai/sdk</code></td></tr>
+            <tr><td>AWS Bedrock</td><td><code>boto3</code></td><td><code>@aws-sdk/client-bedrock-runtime</code></td></tr>
+            <tr><td>Google Gemini</td><td><code>google-generativeai</code></td><td><code>@google/generative-ai</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head"><div><div class="section-kicker">Section 4</div><h2>The Visual</h2></div></div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" role="img" aria-label="Streaming async patterns showing Python asyncio generator vs TypeScript async iterator">
+            <defs>
+              <marker id="sdArr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <text x="190" y="24" text-anchor="middle" fill="#64748b" font-size="11" font-weight="700">Python Async Streaming</text>
+            <text x="570" y="24" text-anchor="middle" fill="#64748b" font-size="11" font-weight="700">TypeScript Async Streaming</text>
+            <!-- Python boxes -->
+            <rect x="20" y="40" width="340" height="160" rx="12" fill="rgba(59,130,246,0.06)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="40" y="68" fill="#a5b4fc" font-size="11" font-family="monospace">async for chunk in await aclient</text>
+            <text x="40" y="88" fill="#a5b4fc" font-size="11" font-family="monospace">  .chat.completions.create(</text>
+            <text x="40" y="108" fill="#a5b4fc" font-size="11" font-family="monospace">    stream=True, ...):</text>
+            <text x="40" y="128" fill="#86efac" font-size="11" font-family="monospace">  delta = chunk.choices[0].delta</text>
+            <text x="40" y="148" fill="#86efac" font-size="11" font-family="monospace">  yield delta.content or ""</text>
+            <!-- TypeScript boxes -->
+            <rect x="400" y="40" width="340" height="160" rx="12" fill="rgba(245,158,11,0.06)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="420" y="68" fill="#fde68a" font-size="11" font-family="monospace">const stream = await client</text>
+            <text x="420" y="88" fill="#fde68a" font-size="11" font-family="monospace">  .chat.completions.create(</text>
+            <text x="420" y="108" fill="#fde68a" font-size="11" font-family="monospace">    &#123; stream: true, ... &#125;);</text>
+            <text x="420" y="128" fill="#86efac" font-size="11" font-family="monospace">for await (const chunk of stream) &#123;</text>
+            <text x="420" y="148" fill="#86efac" font-size="11" font-family="monospace">  process.stdout.write(delta);</text>
+            <text x="420" y="168" fill="#86efac" font-size="11" font-family="monospace">&#125;</text>
+          </svg>
+          <p style="font-size:12px;color:var(--soft);margin-top:8px;text-align:center;">Streaming patterns are parallel: Python uses async for with await, TypeScript uses for await...of. Both iterate over the same SSE chunks.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="code">
+      <div class="section-head"><div><div class="section-kicker">Section 5</div><h2>The Code</h2></div></div>
+      <div class="card">
+        <p>Same API call in both languages — syntax differs, semantics are identical.</p>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">Python SDK</div>
+            <div class="code"><span class="kw">from</span> openai <span class="kw">import</span> OpenAI
+
+client = OpenAI()  <span class="cm"># reads OPENAI_API_KEY</span>
+
+response = client.chat.completions.create(
+    model=<span class="str">"gpt-4o-mini"</span>,
+    messages=[{<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: <span class="str">"Hello"</span>}]
+)
+<span class="kw">print</span>(response.choices[<span class="num">0</span>].message.content)</div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">TypeScript SDK</div>
+            <div class="code"><span class="kw">import</span> OpenAI <span class="kw">from</span> <span class="str">"openai"</span>;
+
+<span class="kw">const</span> client = <span class="kw">new</span> <span class="fn">OpenAI</span>();  <span class="cm">// reads OPENAI_API_KEY</span>
+
+<span class="kw">const</span> response = <span class="kw">await</span> client.chat.completions.<span class="fn">create</span>(&#123;
+  model: <span class="str">"gpt-4o-mini"</span>,
+  messages: [&#123; role: <span class="str">"user"</span>, content: <span class="str">"Hello"</span> &#125;]
+&#125;);
+console.<span class="fn">log</span>(response.choices[<span class="num">0</span>].message.content);</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 6</div><h2>Under the Hood — Async Patterns</h2></div></div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">Python async vs TypeScript async</div>
+          <p>Python has two client classes: <code>OpenAI</code> (sync) and <code>AsyncOpenAI</code> (async with asyncio). TypeScript is always async — all methods return Promises. In TypeScript you must <code>await</code> every call; in Python you can use the sync client in scripts and the async client in FastAPI / async frameworks. Both streaming patterns use async iterators under the hood.</p>
+        </div>
+        <div class="code"><span class="cm"># Python: two clients — sync for scripts, async for web</span>
+<span class="kw">from</span> openai <span class="kw">import</span> OpenAI, AsyncOpenAI
+
+sync_client = OpenAI()           <span class="cm"># use in scripts, CLI tools</span>
+async_client = AsyncOpenAI()    <span class="cm"># use in FastAPI, async contexts</span>
+
+<span class="cm"># TypeScript: always async — no sync client</span>
+<span class="cm">// const client = new OpenAI();
+// await client.chat.completions.create({...})</span></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 7</div><h2>Mental Model</h2></div></div>
+      <div class="card">
+        <h3>Same API, different runtime ergonomics</h3>
+        <p>The REST API underneath is completely language-agnostic. Both SDKs generate nearly identical HTTP requests. The difference is purely about runtime ergonomics: Python shines when you need the ML ecosystem (LangChain, LlamaIndex, numpy, pandas). TypeScript shines when you need tight web integration (React Server Components, Vercel Edge, streaming UI).</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>Python SDK: openai / anthropic / boto3. TypeScript SDK: openai / @anthropic-ai/sdk / @aws-sdk. APIs are identical — method chains match 1:1. Python has sync + async clients; TypeScript is always async. Choose by ecosystem: ML pipeline → Python; streaming web UI → TypeScript. Vercel AI SDK wraps OpenAI/Anthropic with React streaming helpers.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 8</div><h2>Vercel AI SDK</h2></div></div>
+      <div class="card">
+        <p>The Vercel AI SDK (<code>npm install ai</code>) is a TypeScript-first abstraction over multiple LLM providers with built-in React streaming hooks.</p>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 160" role="img" aria-label="Vercel AI SDK abstraction layer over OpenAI Anthropic Google and Mistral providers">
+            <defs><marker id="vArr" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><polygon points="0,0 7,2.5 0,5" fill="#22d3ee"/></marker></defs>
+            <rect x="260" y="20" width="240" height="50" rx="10" fill="rgba(99,102,241,0.15)" stroke="#6366f1" stroke-width="2"/>
+            <text x="380" y="50" text-anchor="middle" fill="#a5b4fc" font-size="14" font-weight="700">Vercel AI SDK</text>
+            <line x1="310" y1="72" x2="100" y2="108" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#vArr)"/>
+            <line x1="350" y1="72" x2="240" y2="108" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#vArr)"/>
+            <line x1="410" y1="72" x2="380" y2="108" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#vArr)"/>
+            <line x1="450" y1="72" x2="530" y2="108" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#vArr)"/>
+            <rect x="40" y="110" width="120" height="36" rx="8" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="100" y="132" text-anchor="middle" fill="#86efac" font-size="11">OpenAI</text>
+            <rect x="180" y="110" width="120" height="36" rx="8" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="240" y="132" text-anchor="middle" fill="#86efac" font-size="11">Anthropic</text>
+            <rect x="320" y="110" width="120" height="36" rx="8" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="380" y="132" text-anchor="middle" fill="#86efac" font-size="11">Google</text>
+            <rect x="460" y="110" width="120" height="36" rx="8" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="520" y="132" text-anchor="middle" fill="#86efac" font-size="11">Mistral</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 9</div><h2>Decision Framework</h2></div></div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Choose Python when</div>
+            <ul>
+              <li>Building RAG pipelines (LangChain, LlamaIndex, Chroma).</li>
+              <li>Running ML experiments in Jupyter notebooks.</li>
+              <li>FastAPI or Django backend where streaming is to a frontend client.</li>
+              <li>Team is primarily ML/data science focused.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Choose TypeScript when</div>
+            <ul>
+              <li>Building a Next.js / React app with streaming chat UI.</li>
+              <li>Deploying to Vercel Edge or Cloudflare Workers.</li>
+              <li>Using Vercel AI SDK's <code>useChat</code> / <code>useCompletion</code> hooks.</li>
+              <li>Full-stack team already in TypeScript — less context switching.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head"><div><div class="section-kicker">Section 10</div><h2>Pitfalls</h2></div></div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — Using sync OpenAI client in async Python framework</div>
+          <p>Calling the sync <code>OpenAI()</code> client inside a FastAPI async route blocks the event loop. Use <code>AsyncOpenAI()</code> in async contexts — it's the same API but non-blocking.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — Expecting 1:1 TypeScript/Python parity for frameworks</div>
+          <p>LangChain TypeScript (langchain.js) exists but lags behind the Python version in features, integrations, and documentation. For heavy LangChain usage, Python is the primary target.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — Not handling None/undefined delta.content in streaming</div>
+          <p>In both Python and TypeScript, the first chunk's <code>delta.content</code> is often <code>None</code> / <code>null</code>. Always guard with <code>delta.content or ""</code> (Python) or <code>delta.content ?? ""</code> (TypeScript) before concatenating.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Interview insight</div>
+          <p>When asked about SDK choice: "Both SDKs are first-party and feature-complete. The decision is ecosystem — Python for ML/data pipelines, TypeScript for web frontends and edge deployments. In a monorepo with both, you might use TypeScript for the Next.js API routes and Python for background RAG processing."</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 11</div><h2>Practice</h2></div></div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Coding drill</div>
+          <p>Write the same streaming chat function in both Python (<code>AsyncOpenAI</code>) and TypeScript (<code>openai</code> npm package). Both should: (1) accept a user message string, (2) stream the response token by token, (3) return the accumulated full text at the end.</p>
+        </div>
+        <details>
+          <summary>Suggested answer</summary>
+          <div class="code"><span class="cm"># Python — AsyncOpenAI streaming</span>
+<span class="kw">from</span> openai <span class="kw">import</span> AsyncOpenAI
+
+aclient = AsyncOpenAI()
+
+<span class="kw">async def</span> <span class="fn">stream_chat</span>(message: str) -&gt; str:
+    full = <span class="str">""</span>
+    <span class="kw">async with</span> aclient.chat.completions.stream(
+        model=<span class="str">"gpt-4o-mini"</span>,
+        messages=[{<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: message}]
+    ) <span class="kw">as</span> stream:
+        <span class="kw">async for</span> chunk <span class="kw">in</span> stream:
+            delta = chunk.choices[<span class="num">0</span>].delta.content <span class="kw">or</span> <span class="str">""</span>
+            <span class="kw">print</span>(delta, end=<span class="str">""</span>, flush=<span class="kw">True</span>)
+            full += delta
+    <span class="kw">return</span> full
+
+<span class="cm">// TypeScript — openai npm streaming</span>
+<span class="cm">// import OpenAI from "openai";
+// const client = new OpenAI();
+// async function streamChat(message: string) {
+//   let full = "";
+//   const stream = await client.chat.completions.create({
+//     model: "gpt-4o-mini",
+//     messages: [{ role: "user", content: message }],
+//     stream: true,
+//   });
+//   for await (const chunk of stream) {
+//     const delta = chunk.choices[0].delta.content ?? "";
+//     process.stdout.write(delta);
+//     full += delta;
+//   }
+//   return full;
+// }</span></div>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head"><div><div class="section-kicker">Section 12</div><h2>Quiz &amp; Takeaways</h2></div></div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>What is the key difference between <code>OpenAI()</code> and <code>AsyncOpenAI()</code> in Python?</strong>
+              <p><code>OpenAI()</code> is synchronous and blocks the thread while waiting for responses. <code>AsyncOpenAI()</code> is non-blocking and must be used in async contexts (FastAPI, asyncio). Same API methods, different execution model.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>When is the Vercel AI SDK preferred over the raw OpenAI TypeScript SDK?</strong>
+              <p>When building React/Next.js apps that need streaming UI with <code>useChat</code> hooks, multi-provider support, or server actions integration. The Vercel AI SDK wraps providers and adds React-specific streaming utilities.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>Why should you guard against <code>None</code>/<code>null</code> in streaming delta.content?</strong>
+              <p>The first chunk (and sometimes the last) has <code>delta.content = None/null</code> — it only contains role metadata. Concatenating None crashes the string builder. Always use <code>or ""</code> (Python) or <code>?? ""</code> (TypeScript).</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaways</div>
+          <p>Same REST API — two SDKs. Python: openai / anthropic / boto3. TypeScript: openai / @anthropic-ai/sdk / @aws-sdk. Python has OpenAI() (sync) and AsyncOpenAI() (async). TypeScript is always async with await. Choose Python for ML ecosystem, TypeScript for web/edge. Vercel AI SDK adds React hooks for streaming. Guard delta.content against None/null in streaming.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="18-auth-and-api-keys.html">
+        <div><div class="dir">Previous</div><div class="title">← Auth &amp; API Keys</div></div>
+      </a>
+      <a class="next" href="20-retries-and-backoff.html">
+        <div><div class="dir">Next</div><div class="title">Retries &amp; Backoff →</div></div>
+      </a>
+    </nav>
+    <footer class="footer">AI Genius · Pillar 3 / Byte 19 · AI Tools &amp; APIs</footer>
+  </div>
+</body>
+</html>

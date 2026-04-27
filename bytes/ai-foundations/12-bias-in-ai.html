@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Bias in AI — AI Genius Byte 12</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#types">Bias Types</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 12 · Pillar 1 · AI Foundations</div>
+          <h1>Bias in <span class="gradient">AI Models</span></h1>
+          <p>AI models inherit and amplify biases from their training data. These biases can affect hiring decisions, loan approvals, content recommendations, and medical diagnoses — at scale. Understanding bias sources, types, and mitigations is a professional responsibility for anyone building AI systems.</p>
+          <div class="formula">model behavior = bias(training data) + model choices</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See how bias propagates</a>
+            <a class="btn" href="#types">Types of bias</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 270" role="img" aria-label="Hero diagram showing biased training data flowing through model architecture and producing biased outputs at scale">
+            <rect x="20" y="20" width="320" height="230" rx="18" fill="rgba(244,63,94,0.05)" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="180" y="44" text-anchor="middle" fill="#fda4af" font-size="12" font-weight="900">Bias Amplification Pipeline</text>
+
+            <rect x="40" y="58" width="100" height="44" rx="10" fill="rgba(245,158,11,0.15)" stroke="#f59e0b"/>
+            <text x="90" y="82" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="700">Biased Data</text>
+            <text x="90" y="95" text-anchor="middle" fill="#64748b" font-size="9">reflects society</text>
+
+            <line x1="142" y1="80" x2="162" y2="80" stroke="#f43f5e" stroke-width="2"/>
+
+            <rect x="164" y="58" width="100" height="44" rx="10" fill="rgba(139,92,246,0.15)" stroke="#8b5cf6"/>
+            <text x="214" y="82" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="700">Training</text>
+            <text x="214" y="95" text-anchor="middle" fill="#64748b" font-size="9">learns patterns</text>
+
+            <line x1="266" y1="80" x2="286" y2="80" stroke="#f43f5e" stroke-width="2"/>
+
+            <rect x="288" y="58" width="54" height="44" rx="10" fill="rgba(34,211,238,0.15)" stroke="#22d3ee"/>
+            <text x="315" y="82" text-anchor="middle" fill="#67e8f9" font-size="10" font-weight="700">Model</text>
+
+            <line x1="180" y1="104" x2="180" y2="126" stroke="#f43f5e" stroke-width="2"/>
+
+            <rect x="40" y="128" width="280" height="44" rx="10" fill="rgba(244,63,94,0.15)" stroke="#f43f5e"/>
+            <text x="180" y="152" text-anchor="middle" fill="#fda4af" font-size="11" font-weight="900">Amplified Biased Outputs × Scale</text>
+
+            <text x="180" y="200" text-anchor="middle" fill="#64748b" font-size="10">Hiring tool favors one demographic</text>
+            <text x="180" y="214" text-anchor="middle" fill="#64748b" font-size="10">Loan model denies minority applicants</text>
+            <text x="180" y="228" text-anchor="middle" fill="#64748b" font-size="10">Image classifier underperforms on dark skin tones</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Why AI bias causes real harm</div>
+          <p>Amazon scrapped an AI recruiting tool that downgraded resumes from women because it was trained on historical hiring data dominated by male candidates. A widely used healthcare algorithm systematically assigned lower risk scores to Black patients than equally sick white patients. These aren't academic examples — they were deployed production systems affecting millions.</p>
+        </div>
+        <table>
+          <thead>
+            <tr><th>System</th><th>Bias observed</th><th>Scale of impact</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Amazon recruiting AI (2018)</td><td>Penalized resumes with "women's" in text</td><td>Thousands of job applications</td></tr>
+            <tr><td>Optum healthcare algorithm</td><td>Undertreated Black patients vs equally sick white patients</td><td>200M+ people covered by algorithm</td></tr>
+            <tr><td>Facial recognition (NIST 2019)</td><td>10–100× higher error rates for darker-skinned women</td><td>Law enforcement deployments</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">The core idea</div>
+          <p>A model is a statistical mirror of its training data. If the training data reflects historical discrimination, the model will learn those patterns and reproduce them — often amplifying them. The model is not "intentionally" biased; it's doing exactly what it was trained to do: match the patterns in the data.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">Representation bias</div>
+            <p>Some groups appear less frequently in training data. The model learns less about them, making more errors and less confident predictions for underrepresented groups.</p>
+            <div class="chips">
+              <span class="chip">underrepresentation</span>
+              <span class="chip">unequal errors</span>
+            </div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-amber">Amplification bias</div>
+            <p>Existing statistical correlations in data are learned and used at scale. If data shows correlation A→B (even spuriously), the model will encode and amplify that association.</p>
+            <div class="chips">
+              <span class="chip">amplification</span>
+              <span class="chip">spurious correlation</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="types">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>Types of Bias</h2>
+        </div>
+      </div>
+      <div class="card">
+        <table>
+          <thead>
+            <tr><th>Bias type</th><th>Source</th><th>Example</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Historical bias</td><td>Society's past inequalities reflected in data</td><td>Past hiring data favors male candidates → hiring model inherits this</td></tr>
+            <tr><td>Representation bias</td><td>Some groups underrepresented in training</td><td>Facial recognition trained mostly on light-skinned faces</td></tr>
+            <tr><td>Measurement bias</td><td>Labels collected unfairly across groups</td><td>Toxic language classifier over-flags African American Vernacular English</td></tr>
+            <tr><td>Aggregation bias</td><td>Treating diverse groups as homogeneous</td><td>Single diabetes prediction model for all ethnicities despite different baselines</td></tr>
+            <tr><td>Evaluation bias</td><td>Benchmark populations don't match deployment</td><td>Model performs well on benchmark but poorly for non-English speakers</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>The Visual</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 280" role="img" aria-label="Error rate disparity diagram showing different false positive and false negative rates across demographic groups indicating algorithmic bias">
+            <text x="380" y="28" text-anchor="middle" fill="#fda4af" font-size="14" font-weight="900">Algorithmic Bias: Unequal Error Rates Across Groups</text>
+
+            <!-- Group A -->
+            <rect x="40" y="50" width="300" height="200" rx="16" fill="rgba(34,211,238,0.06)" stroke="#22d3ee" stroke-width="1.5"/>
+            <text x="190" y="76" text-anchor="middle" fill="#67e8f9" font-size="12" font-weight="900">Group A (well-represented)</text>
+            <rect x="60" y="96" width="260" height="24" rx="6" fill="rgba(16,185,129,0.4)"/>
+            <text x="190" y="113" text-anchor="middle" fill="#fff" font-size="11">True positive rate: 92%</text>
+            <rect x="60" y="128" width="78" height="24" rx="6" fill="rgba(244,63,94,0.4)"/>
+            <text x="190" y="145" text-anchor="middle" fill="#94a3b8" font-size="11">False positive: 8%</text>
+            <rect x="60" y="160" width="78" height="24" rx="6" fill="rgba(244,63,94,0.2)"/>
+            <text x="190" y="177" text-anchor="middle" fill="#94a3b8" font-size="11">False negative: 8%</text>
+            <text x="190" y="228" text-anchor="middle" fill="#6ee7b7" font-size="11">Overall accuracy: 92%</text>
+
+            <!-- Group B -->
+            <rect x="420" y="50" width="300" height="200" rx="16" fill="rgba(244,63,94,0.06)" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="570" y="76" text-anchor="middle" fill="#fda4af" font-size="12" font-weight="900">Group B (underrepresented)</text>
+            <rect x="440" y="96" width="174" height="24" rx="6" fill="rgba(16,185,129,0.25)"/>
+            <text x="570" y="113" text-anchor="middle" fill="#94a3b8" font-size="11">True positive rate: 71%</text>
+            <rect x="440" y="128" width="146" height="24" rx="6" fill="rgba(244,63,94,0.6)"/>
+            <text x="570" y="145" text-anchor="middle" fill="#fff" font-size="11">False positive: 29%</text>
+            <rect x="440" y="160" width="120" height="24" rx="6" fill="rgba(244,63,94,0.5)"/>
+            <text x="570" y="177" text-anchor="middle" fill="#fff" font-size="11">False negative: 25%</text>
+            <text x="570" y="228" text-anchor="middle" fill="#fda4af" font-size="11">Overall accuracy: 71% — 21% gap!</text>
+          </svg>
+          <p style="font-size:12px; color:var(--soft); margin-top:8px; text-align:center;">A model can have high average accuracy but very different error rates across demographic groups — hiding significant discrimination in aggregate metrics.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>Mitigation Strategies</h2>
+        </div>
+      </div>
+      <div class="card">
+        <table>
+          <thead>
+            <tr><th>Strategy</th><th>When to apply</th><th>How it helps</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Dataset auditing</td><td>Before training</td><td>Identify underrepresented groups; oversample or collect more data</td></tr>
+            <tr><td>Fairness metrics</td><td>During evaluation</td><td>Measure accuracy, FPR, FNR per demographic group</td></tr>
+            <tr><td>Re-weighting</td><td>During training</td><td>Increase loss weight for underrepresented groups</td></tr>
+            <tr><td>Post-processing calibration</td><td>After training</td><td>Adjust decision thresholds per group to equalize rates</td></tr>
+            <tr><td>RLHF with diverse annotators</td><td>Fine-tuning</td><td>Include diverse evaluators to surface overlooked biases</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Under the Hood</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">How LLMs encode social bias</div>
+          <p>Word embeddings and transformer attention weights encode co-occurrence patterns from text. If "CEO" co-occurs mostly with male pronouns in training data, the model encodes a statistical association between the concept "CEO" and maleness. This surfaces as biased completions ("The CEO... he"), coreference resolution errors, and stereotype-consistent text generation.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 150" role="img" aria-label="Embedding space showing gender bias where doctor and engineer cluster near male pronoun embeddings while nurse clusters near female pronoun embeddings">
+            <text x="380" y="22" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="900">Occupational Stereotypes in Embedding Space</text>
+            <!-- Male cluster -->
+            <circle cx="180" cy="90" r="8" fill="#3b82f6"/>
+            <text x="168" y="86" fill="#93c5fd" font-size="10">he/him</text>
+            <circle cx="220" cy="75" r="7" fill="#3b82f6" opacity="0.7"/>
+            <text x="208" y="71" fill="#93c5fd" font-size="10">engineer</text>
+            <circle cx="200" cy="110" r="7" fill="#3b82f6" opacity="0.7"/>
+            <text x="188" y="106" fill="#93c5fd" font-size="10">CEO</text>
+            <circle cx="180" cy="90" r="52" fill="rgba(59,130,246,0.05)" stroke="#3b82f6" stroke-width="1" stroke-dasharray="4,3"/>
+
+            <!-- Female cluster -->
+            <circle cx="560" cy="90" r="8" fill="#ec4899"/>
+            <text x="548" y="86" fill="#f9a8d4" font-size="10">she/her</text>
+            <circle cx="520" cy="75" r="7" fill="#ec4899" opacity="0.7"/>
+            <text x="508" y="71" fill="#f9a8d4" font-size="10">nurse</text>
+            <circle cx="540" cy="110" r="7" fill="#ec4899" opacity="0.7"/>
+            <text x="528" y="106" fill="#f9a8d4" font-size="10">teacher</text>
+            <circle cx="560" cy="90" r="52" fill="rgba(236,72,153,0.05)" stroke="#ec4899" stroke-width="1" stroke-dasharray="4,3"/>
+
+            <text x="380" y="140" text-anchor="middle" fill="#64748b" font-size="10">Learned from training data co-occurrences — not from model designers' intent</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Mental Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>The biased textbook</h3>
+        <p>Imagine training on a textbook from 1950 that consistently used male pronouns for doctors and female pronouns for nurses. A student learning from this book would internalize the same associations — not because the student is prejudiced, but because the textbook was. AI models are the same: bias in → bias out, often amplified and applied at population scale.</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>Model behavior = bias(training data) + model choices. Average accuracy hides group-level disparities. Measure error rates per group, not just overall. Bias mitigation must happen at data collection, training, evaluation, and deployment stages — no single fix covers all sources.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>Fairness Metrics</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>Different fairness criteria are often mathematically incompatible — you cannot satisfy all of them simultaneously (the impossibility theorem of fairness). Choose the metric that matches your use case's ethical and legal requirements.</p>
+        <table>
+          <thead>
+            <tr><th>Metric</th><th>Definition</th><th>When to use</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Demographic parity</td><td>Equal positive prediction rate across groups</td><td>Hiring, loan approval anti-discrimination</td></tr>
+            <tr><td>Equalized odds</td><td>Equal TPR and FPR across groups</td><td>High-stakes decisions with unequal base rates</td></tr>
+            <tr><td>Calibration</td><td>Predicted probabilities match actual rates per group</td><td>Risk scoring, medical models</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Decision Framework</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Bias audit checklist</div>
+            <ul>
+              <li>Measure performance metrics disaggregated by demographic group.</li>
+              <li>Document which groups are underrepresented in training data.</li>
+              <li>Test for stereotype associations in model outputs.</li>
+              <li>Include diverse reviewers in RLHF and evaluation.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Common mistakes</div>
+            <ul>
+              <li>Reporting only aggregate accuracy; hiding group disparities.</li>
+              <li>Assuming more data fixes bias without auditing data quality.</li>
+              <li>Treating fairness as a one-time fix rather than an ongoing process.</li>
+              <li>Using a single fairness metric without considering context.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1</div>
+          <p>Removing demographic features from input data and calling it "fair." The model can still learn proxies (zip code → race, name → gender) from the remaining features. This is called proxy discrimination.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2</div>
+          <p>Evaluating fairness only on the training distribution. The model may perform equitably on the benchmark population but inequitably on the actual deployment population — always evaluate on deployment-representative data.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3</div>
+          <p>Treating bias as purely a technical problem. Bias also has legal, ethical, and organizational dimensions. Technical mitigations must be accompanied by governance, documentation, monitoring, and accountability structures.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Bias audit drill</div>
+          <p>For each scenario, identify the likely bias source and an appropriate mitigation.</p>
+          <ul>
+            <li>A resume screening model trained on 10 years of accepted applicants at a company</li>
+            <li>A sentiment classifier trained on English Twitter data deployed for Spanish speakers</li>
+            <li>A medical diagnosis model trained on hospital data from one metropolitan region</li>
+          </ul>
+        </div>
+        <details>
+          <summary>Suggested answers</summary>
+          <ul>
+            <li>Resume screener: Historical bias — 10 years of data encodes past hiring biases. Mitigation: audit demographic acceptance rates in training data; use fairness constraints during training.</li>
+            <li>Sentiment classifier: Representation bias + language bias — Spanish speakers underrepresented. Mitigation: train on multilingual data, evaluate separately on Spanish speakers before deployment.</li>
+            <li>Medical diagnosis: Aggregation + selection bias — model may not generalize to different demographics or regions. Mitigation: collect diverse training data, evaluate performance across demographic subgroups.</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>Why does removing demographic features from data not eliminate bias?</strong>
+              <p>Models can learn proxy features that correlate with protected attributes (zip code for race, first name for gender). This proxy discrimination produces biased outcomes even without explicit demographic features in the input.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>Why can a model with 92% overall accuracy still be unfair?</strong>
+              <p>Aggregate accuracy hides group-level disparities. A model may achieve 95% accuracy for Group A but only 70% for Group B — producing systematically worse outcomes for one group while appearing high-performing on average.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>What is the key challenge with fairness metrics?</strong>
+              <p>Different fairness criteria (demographic parity, equalized odds, calibration) are mathematically incompatible — you cannot satisfy all simultaneously. Practitioners must choose the metric appropriate to their use case's legal and ethical requirements.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaway</div>
+          <p>AI models inherit and amplify training data biases. Average accuracy hides group-level disparities. Measure disaggregated metrics, audit training data, use diverse evaluators, and monitor for bias in production. Fairness is not a one-time technical fix — it requires ongoing governance and accountability.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="11-hallucinations.html">
+        <span>←</span>
+        <div>
+          <div class="dir">Previous</div>
+          <div class="title">Hallucinations</div>
+        </div>
+      </a>
+      <a class="next" href="13-rlhf.html">
+        <div>
+          <div class="dir">Next</div>
+          <div class="title">RLHF</div>
+        </div>
+        <span>→</span>
+      </a>
+    </nav>
+
+    <footer class="footer">
+      AI Genius · Pillar 1 / Byte 12 · AI Foundations
+    </footer>
+  </div>
+</body>
+</html>

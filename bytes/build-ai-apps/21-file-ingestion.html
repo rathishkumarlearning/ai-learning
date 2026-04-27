@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>File Ingestion — AI Genius Byte 21</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#code">Code</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 21 · Pillar 4 · Build AI Apps</div>
+          <h1>File <span class="gradient">Ingestion</span></h1>
+          <p>AI apps that only work with plain text miss most enterprise content. PDF, DOCX, CSV, and image files each require a dedicated parser before chunking and embedding. The ingestion pipeline is where document AI begins — get it wrong and your RAG answers will be garbage.</p>
+          <div class="formula">file → detect format → extract text → normalize → chunk → embed</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the pipeline</a>
+            <a class="btn" href="#code">View the code</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="File ingestion format routing hero diagram">
+            <defs>
+              <marker id="fiArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- Upload -->
+            <rect x="10" y="120" width="70" height="50" rx="10" fill="rgba(59,130,246,0.15)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="45" y="142" text-anchor="middle" fill="#93c5fd" font-size="10" font-weight="900">Upload</text>
+            <text x="45" y="158" text-anchor="middle" fill="#bfdbfe" font-size="8">any file</text>
+            <line x1="80" y1="145" x2="100" y2="145" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#fiArrow)"/>
+
+            <!-- Router -->
+            <rect x="100" y="110" width="70" height="70" rx="12" fill="rgba(245,158,11,0.15)" stroke="#f59e0b" stroke-width="2"/>
+            <text x="135" y="135" text-anchor="middle" fill="#fde68a" font-size="9" font-weight="900">Format</text>
+            <text x="135" y="149" text-anchor="middle" fill="#fde68a" font-size="9" font-weight="900">Router</text>
+            <text x="135" y="165" text-anchor="middle" fill="#fbbf24" font-size="8">MIME type</text>
+
+            <line x1="170" y1="128" x2="200" y2="93" stroke="#22d3ee" stroke-width="1.2" marker-end="url(#fiArrow)"/>
+            <line x1="170" y1="140" x2="200" y2="135" stroke="#22d3ee" stroke-width="1.2" marker-end="url(#fiArrow)"/>
+            <line x1="170" y1="152" x2="200" y2="165" stroke="#22d3ee" stroke-width="1.2" marker-end="url(#fiArrow)"/>
+            <line x1="170" y1="162" x2="200" y2="200" stroke="#22d3ee" stroke-width="1.2" marker-end="url(#fiArrow)"/>
+
+            <!-- Parsers -->
+            <rect x="200" y="72" width="70" height="32" rx="6" fill="rgba(239,68,68,0.15)" stroke="#ef4444" stroke-width="1.2"/>
+            <text x="235" y="91" text-anchor="middle" fill="#fca5a5" font-size="8" font-weight="700">PDF → pdfplumber</text>
+
+            <rect x="200" y="116" width="70" height="32" rx="6" fill="rgba(139,92,246,0.15)" stroke="#8b5cf6" stroke-width="1.2"/>
+            <text x="235" y="135" text-anchor="middle" fill="#c4b5fd" font-size="8" font-weight="700">DOCX → python-docx</text>
+
+            <rect x="200" y="150" width="70" height="32" rx="6" fill="rgba(16,185,129,0.15)" stroke="#10b981" stroke-width="1.2"/>
+            <text x="235" y="169" text-anchor="middle" fill="#6ee7b7" font-size="8" font-weight="700">CSV → pandas</text>
+
+            <rect x="200" y="184" width="70" height="32" rx="6" fill="rgba(245,158,11,0.15)" stroke="#f59e0b" stroke-width="1.2"/>
+            <text x="235" y="203" text-anchor="middle" fill="#fde68a" font-size="8" font-weight="700">IMG → GPT-4V</text>
+
+            <!-- Normalize -->
+            <line x1="270" y1="88" x2="300" y2="140" stroke="#22d3ee" stroke-width="1.2" marker-end="url(#fiArrow)"/>
+            <line x1="270" y1="132" x2="300" y2="145" stroke="#22d3ee" stroke-width="1.2" marker-end="url(#fiArrow)"/>
+            <line x1="270" y1="166" x2="300" y2="152" stroke="#22d3ee" stroke-width="1.2" marker-end="url(#fiArrow)"/>
+            <line x1="270" y1="200" x2="300" y2="158" stroke="#22d3ee" stroke-width="1.2" marker-end="url(#fiArrow)"/>
+
+            <rect x="300" y="120" width="70" height="55" rx="10" fill="rgba(34,211,238,0.15)" stroke="#22d3ee" stroke-width="1.5"/>
+            <text x="335" y="143" text-anchor="middle" fill="#67e8f9" font-size="9" font-weight="900">Chunks</text>
+            <text x="335" y="159" text-anchor="middle" fill="#cffafe" font-size="8">+ metadata</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1: The Pain -->
+    <section class="section pain-section">
+      <div class="section-inner">
+        <div class="pain">
+          <h2>The Pain</h2>
+          <p>A user uploads a 120-page PDF annual report. You extract text with <code>PyPDF2</code>, get garbled columns, missing table data, and merged footnotes. The RAG answers are wrong because the source text is wrong. Or worse, you accepted the upload and stored raw bytes, then discovered you have no idea how to parse DOCX files six months later when a client asks.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: The Intuition -->
+    <section class="section">
+      <div class="section-inner">
+        <div class="insight">
+          <h2>The Intuition</h2>
+          <p>File ingestion is a format routing problem. Detect the MIME type from the file header (not the filename extension), then dispatch to a format-specific parser. Each parser returns a list of <code>(text, metadata)</code> tuples where metadata carries page number, row index, or image location. Normalize all output to plain text before chunking — the downstream embedder doesn't know or care what the original format was.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Formal Definition -->
+    <section class="section">
+      <div class="section-inner">
+        <h2>Formal Definition</h2>
+        <div class="card">
+          <p><strong>File ingestion pipeline:</strong> a sequence of format detection, text extraction, text normalization, chunking, and embedding applied to uploaded documents so their content becomes searchable in a vector store.</p>
+          <ul>
+            <li><strong>PDF:</strong> pdfplumber (table-aware), PyMuPDF (layout-preserving), or Textract (OCR)</li>
+            <li><strong>DOCX:</strong> python-docx iterates paragraphs, tables, and runs</li>
+            <li><strong>CSV:</strong> pandas reads rows; each row or row-group becomes a chunk</li>
+            <li><strong>Image:</strong> GPT-4V or Claude 3.5 Sonnet describe visual content as text</li>
+            <li><strong>Normalization:</strong> strip headers/footers, fix hyphenation, collapse whitespace</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: The Visual -->
+    <section id="visual" class="section">
+      <div class="section-inner">
+        <h2>The Visual</h2>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 310" role="img" aria-label="Full file ingestion pipeline with per-format parsers">
+            <defs>
+              <marker id="fi2Arrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#94a3b8"/>
+              </marker>
+            </defs>
+            <!-- Stages -->
+            <text x="60" y="22" text-anchor="middle" fill="#64748b" font-size="10">Upload</text>
+            <text x="175" y="22" text-anchor="middle" fill="#64748b" font-size="10">Detect</text>
+            <text x="310" y="22" text-anchor="middle" fill="#64748b" font-size="10">Parse</text>
+            <text x="460" y="22" text-anchor="middle" fill="#64748b" font-size="10">Normalize</text>
+            <text x="590" y="22" text-anchor="middle" fill="#64748b" font-size="10">Chunk + Embed</text>
+
+            <!-- Upload -->
+            <rect x="10" y="120" width="100" height="70" rx="12" fill="rgba(59,130,246,0.1)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="60" y="148" text-anchor="middle" fill="#93c5fd" font-size="9" font-weight="900">File Upload</text>
+            <text x="60" y="164" text-anchor="middle" fill="#7dd3fc" font-size="8">PDF, DOCX</text>
+            <text x="60" y="178" text-anchor="middle" fill="#7dd3fc" font-size="8">CSV, PNG/JPG</text>
+            <line x1="110" y1="155" x2="126" y2="155" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#fi2Arrow)"/>
+
+            <!-- Detect -->
+            <rect x="126" y="110" width="100" height="90" rx="12" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="176" y="136" text-anchor="middle" fill="#fde68a" font-size="9" font-weight="900">MIME Detect</text>
+            <text x="176" y="152" text-anchor="middle" fill="#fef3c7" font-size="8">python-magic</text>
+            <text x="176" y="168" text-anchor="middle" fill="#fef3c7" font-size="8">read file header</text>
+            <text x="176" y="184" text-anchor="middle" fill="#fbbf24" font-size="8">not filename ext</text>
+            <line x1="226" y1="155" x2="242" y2="155" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#fi2Arrow)"/>
+
+            <!-- Parse column -->
+            <rect x="242" y="72" width="130" height="40" rx="8" fill="rgba(239,68,68,0.1)" stroke="#ef4444" stroke-width="1.5"/>
+            <text x="307" y="97" text-anchor="middle" fill="#fca5a5" font-size="9" font-weight="700">PDF → pdfplumber (table-aware)</text>
+
+            <rect x="242" y="118" width="130" height="40" rx="8" fill="rgba(139,92,246,0.1)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="307" y="143" text-anchor="middle" fill="#c4b5fd" font-size="9" font-weight="700">DOCX → python-docx</text>
+
+            <rect x="242" y="164" width="130" height="40" rx="8" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="307" y="189" text-anchor="middle" fill="#6ee7b7" font-size="9" font-weight="700">CSV → pandas</text>
+
+            <rect x="242" y="210" width="130" height="40" rx="8" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="307" y="235" text-anchor="middle" fill="#fde68a" font-size="9" font-weight="700">Image → GPT-4V / OCR</text>
+
+            <line x1="372" y1="92" x2="392" y2="140" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#fi2Arrow)"/>
+            <line x1="372" y1="138" x2="392" y2="150" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#fi2Arrow)"/>
+            <line x1="372" y1="184" x2="392" y2="162" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#fi2Arrow)"/>
+            <line x1="372" y1="230" x2="392" y2="174" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#fi2Arrow)"/>
+
+            <!-- Normalize -->
+            <rect x="392" y="100" width="130" height="110" rx="12" fill="rgba(34,211,238,0.1)" stroke="#22d3ee" stroke-width="1.5"/>
+            <text x="457" y="128" text-anchor="middle" fill="#67e8f9" font-size="9" font-weight="900">Normalize</text>
+            <text x="457" y="146" text-anchor="middle" fill="#cffafe" font-size="8">strip headers/footers</text>
+            <text x="457" y="162" text-anchor="middle" fill="#cffafe" font-size="8">fix hyphenation</text>
+            <text x="457" y="178" text-anchor="middle" fill="#cffafe" font-size="8">collapse whitespace</text>
+            <text x="457" y="194" text-anchor="middle" fill="#cffafe" font-size="8">add page metadata</text>
+            <line x1="522" y1="155" x2="538" y2="155" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#fi2Arrow)"/>
+
+            <!-- Chunk + Embed -->
+            <rect x="538" y="100" width="148" height="110" rx="12" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="612" y="128" text-anchor="middle" fill="#6ee7b7" font-size="9" font-weight="900">Chunk + Embed</text>
+            <text x="612" y="146" text-anchor="middle" fill="#a7f3d0" font-size="8">RecursiveCharSplitter</text>
+            <text x="612" y="162" text-anchor="middle" fill="#a7f3d0" font-size="8">chunk_size=512</text>
+            <text x="612" y="178" text-anchor="middle" fill="#a7f3d0" font-size="8">embed → vector store</text>
+            <text x="612" y="194" text-anchor="middle" fill="#34d399" font-size="8">searchable ✓</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: The Code -->
+    <section id="code" class="section">
+      <div class="section-inner">
+        <h2>The Code</h2>
+        <pre class="code"><span class="c"># Multi-format file ingestion pipeline</span>
+<span class="kw">import</span> magic, io, base64
+<span class="kw">from</span> pathlib <span class="kw">import</span> Path
+<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass
+<span class="kw">import</span> pdfplumber, docx, pandas <span class="kw">as</span> pd
+<span class="kw">from</span> openai <span class="kw">import</span> OpenAI
+
+client = OpenAI()
+
+@dataclass
+<span class="kw">class</span> <span class="fn">Chunk</span>:
+    text: str
+    source: str
+    page: int | <span class="kw">None</span> = <span class="kw">None</span>
+    row: int | <span class="kw">None</span> = <span class="kw">None</span>
+
+<span class="kw">def</span> <span class="fn">detect_mime</span>(path: Path) -&gt; str:
+    <span class="kw">return</span> magic.from_file(str(path), mime=<span class="kw">True</span>)
+
+<span class="kw">def</span> <span class="fn">parse_pdf</span>(path: Path) -&gt; list[Chunk]:
+    chunks = []
+    <span class="kw">with</span> pdfplumber.open(path) <span class="kw">as</span> pdf:
+        <span class="kw">for</span> i, page <span class="kw">in</span> enumerate(pdf.pages, 1):
+            text = page.extract_text() <span class="kw">or</span> <span class="str">""</span>
+            <span class="c"># Extract tables as markdown</span>
+            <span class="kw">for</span> tbl <span class="kw">in</span> page.extract_tables():
+                rows = [<span class="str">" | "</span>.join(str(c) <span class="kw">for</span> c <span class="kw">in</span> row) <span class="kw">for</span> row <span class="kw">in</span> tbl <span class="kw">if</span> row]
+                text += <span class="str">"\n"</span> + <span class="str">"\n"</span>.join(rows)
+            <span class="kw">if</span> text.strip():
+                chunks.append(Chunk(text=text.strip(), source=str(path), page=i))
+    <span class="kw">return</span> chunks
+
+<span class="kw">def</span> <span class="fn">parse_docx</span>(path: Path) -&gt; list[Chunk]:
+    doc = docx.Document(str(path))
+    text = <span class="str">"\n"</span>.join(p.text <span class="kw">for</span> p <span class="kw">in</span> doc.paragraphs <span class="kw">if</span> p.text.strip())
+    <span class="kw">return</span> [Chunk(text=text, source=str(path))]
+
+<span class="kw">def</span> <span class="fn">parse_csv</span>(path: Path, chunk_rows: int = 50) -&gt; list[Chunk]:
+    df = pd.read_csv(path)
+    chunks = []
+    <span class="kw">for</span> i <span class="kw">in</span> range(0, len(df), chunk_rows):
+        subset = df.iloc[i:i+chunk_rows]
+        chunks.append(Chunk(text=subset.to_markdown(index=<span class="kw">False</span>),
+                            source=str(path), row=i))
+    <span class="kw">return</span> chunks
+
+<span class="kw">def</span> <span class="fn">parse_image</span>(path: Path) -&gt; list[Chunk]:
+    b64 = base64.b64encode(path.read_bytes()).decode()
+    resp = client.chat.completions.create(
+        model=<span class="str">"gpt-4o"</span>,
+        messages=[{<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: [
+            {<span class="str">"type"</span>: <span class="str">"text"</span>, <span class="str">"text"</span>: <span class="str">"Describe this image in detail for a search index."</span>},
+            {<span class="str">"type"</span>: <span class="str">"image_url"</span>, <span class="str">"image_url"</span>: {<span class="str">"url"</span>: <span class="str">f"data:image/png;base64,{b64}"</span>}},
+        ]}],
+    )
+    <span class="kw">return</span> [Chunk(text=resp.choices[0].message.content, source=str(path))]
+
+PARSERS = {
+    <span class="str">"application/pdf"</span>: parse_pdf,
+    <span class="str">"application/vnd.openxmlformats-officedocument.wordprocessingml.document"</span>: parse_docx,
+    <span class="str">"text/csv"</span>: parse_csv,
+    <span class="str">"image/png"</span>: parse_image,
+    <span class="str">"image/jpeg"</span>: parse_image,
+}
+
+<span class="kw">def</span> <span class="fn">ingest</span>(path: Path) -&gt; list[Chunk]:
+    mime = detect_mime(path)
+    parser = PARSERS.get(mime)
+    <span class="kw">if not</span> parser:
+        <span class="kw">raise</span> ValueError(<span class="str">f"Unsupported MIME type: {mime}"</span>)
+    <span class="kw">return</span> parser(path)</pre>
+      </div>
+    </section>
+
+    <!-- Section 6: Under the Hood -->
+    <section class="section">
+      <div class="section-inner">
+        <div class="hood">
+          <h2>Under the Hood</h2>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 180" role="img" aria-label="PDF structure showing text vs table extraction layers">
+            <defs>
+              <marker id="fi3Arrow" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto">
+                <polygon points="0,0 7,2.5 0,5" fill="#64748b"/>
+              </marker>
+            </defs>
+            <!-- PDF layers -->
+            <rect x="20" y="35" width="180" height="120" rx="10" fill="rgba(239,68,68,0.08)" stroke="#ef4444" stroke-width="1.5"/>
+            <text x="110" y="58" text-anchor="middle" fill="#fca5a5" font-size="10" font-weight="700">PDF Page</text>
+            <text x="110" y="76" text-anchor="middle" fill="#fee2e2" font-size="9">Text layer: paragraphs</text>
+            <text x="110" y="94" text-anchor="middle" fill="#fee2e2" font-size="9">Table layer: cell grid</text>
+            <text x="110" y="112" text-anchor="middle" fill="#fee2e2" font-size="9">Image layer: raster</text>
+            <text x="110" y="130" text-anchor="middle" fill="#fca5a5" font-size="9">pdfplumber reads all 3</text>
+
+            <!-- Text extraction -->
+            <rect x="240" y="35" width="170" height="120" rx="10" fill="rgba(245,158,11,0.08)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="325" y="58" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="700">pdfplumber</text>
+            <text x="325" y="76" text-anchor="middle" fill="#fef3c7" font-size="9">extract_text() → str</text>
+            <text x="325" y="94" text-anchor="middle" fill="#fef3c7" font-size="9">extract_tables() → list[list]</text>
+            <text x="325" y="112" text-anchor="middle" fill="#fef3c7" font-size="9">bbox coordinates preserved</text>
+            <text x="325" y="130" text-anchor="middle" fill="#fbbf24" font-size="9">page.number → metadata</text>
+            <line x1="200" y1="95" x2="238" y2="95" stroke="#64748b" stroke-width="1.5" marker-end="url(#fi3Arrow)"/>
+
+            <!-- Scanned PDF -->
+            <rect x="450" y="35" width="190" height="120" rx="10" fill="rgba(139,92,246,0.08)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="545" y="58" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="700">Scanned PDF (image)</text>
+            <text x="545" y="76" text-anchor="middle" fill="#ddd6fe" font-size="9">pdfplumber → empty text</text>
+            <text x="545" y="94" text-anchor="middle" fill="#ddd6fe" font-size="9">→ send page as image</text>
+            <text x="545" y="112" text-anchor="middle" fill="#ddd6fe" font-size="9">→ GPT-4V / Textract OCR</text>
+            <text x="545" y="130" text-anchor="middle" fill="#a78bfa" font-size="9">detect via text length check</text>
+            <line x1="410" y1="95" x2="448" y2="95" stroke="#64748b" stroke-width="1.5" marker-end="url(#fi3Arrow)"/>
+          </svg>
+          <p>Always check if pdfplumber returns an empty string — that signals a scanned (image-based) PDF. Fall back to sending each page as a base64 image to GPT-4V, or use Amazon Textract for high-volume OCR. <strong>MIME type detection must read the file's magic bytes</strong>, not trust the file extension — a user can upload a JPEG renamed to <code>.pdf</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 7: Mental Model -->
+    <section class="section">
+      <div class="section-inner">
+        <h2>Mental Model</h2>
+        <div class="compare">
+          <div class="compare-card bad">
+            <h3>Naive Ingestion</h3>
+            <ul>
+              <li>open(file).read() on every upload</li>
+              <li>Fails silently on binary PDF (returns garbled bytes)</li>
+              <li>Table data merged into a single text blob</li>
+              <li>Page number lost — no citation possible</li>
+            </ul>
+          </div>
+          <div class="compare-card good">
+            <h3>Format-aware Ingestion</h3>
+            <ul>
+              <li>Detect MIME from file header, not extension</li>
+              <li>Parser per format: pdfplumber, python-docx, pandas</li>
+              <li>Tables extracted as structured markdown</li>
+              <li>Each chunk carries page/row metadata for citations</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 8: AWS Lens -->
+    <section class="section">
+      <div class="section-inner">
+        <div class="card">
+          <h2>AWS Lens</h2>
+          <ul>
+            <li><strong>Amazon Textract:</strong> managed OCR for PDFs and images; returns structured blocks (lines, tables, forms) without running your own parser</li>
+            <li><strong>Amazon S3:</strong> store uploaded files; trigger ingestion via S3 Event Notification → Lambda → SQS → worker</li>
+            <li><strong>AWS Glue:</strong> ETL for CSV/JSON/Parquet at scale before embedding</li>
+            <li><strong>Amazon Bedrock Knowledge Bases:</strong> handles PDF/DOCX/HTML ingestion automatically — uploads to S3, parses, chunks, embeds, and stores in OpenSearch</li>
+            <li><strong>Amazon Comprehend:</strong> entity extraction and PII detection on extracted text before storing in the vector store</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 9: Decision Framework -->
+    <section class="section">
+      <div class="section-inner">
+        <h2>Decision Framework</h2>
+        <div class="decision-grid">
+          <div class="card">
+            <h3>PDF with tables</h3>
+            <p>Use pdfplumber. Check if extracted text is empty (scanned PDF) — if so, fall back to page-image OCR via GPT-4V or Amazon Textract.</p>
+          </div>
+          <div class="card">
+            <h3>DOCX with styles</h3>
+            <p>python-docx preserves heading levels — use them to split by section instead of arbitrary character counts. Heading 1/2 = natural chunk boundaries.</p>
+          </div>
+          <div class="card">
+            <h3>CSV / tabular data</h3>
+            <p>Chunk by N rows (50–100). Convert to markdown for embedding — the LLM understands pipe-table format better than raw CSV. Include column names in every chunk header.</p>
+          </div>
+          <div class="card">
+            <h3>Images</h3>
+            <p>Diagrams and charts: GPT-4V for description. Text-heavy scanned pages: Textract OCR for accuracy. Charts with axes: request structured JSON output from GPT-4V.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 10: Pitfalls -->
+    <section id="pitfalls" class="section">
+      <div class="section-inner">
+        <div class="pitfall">
+          <h2>Pitfalls</h2>
+          <ul>
+            <li><strong>Trusting file extensions:</strong> a renamed file can bypass format detection — always read magic bytes with <code>python-magic</code>.</li>
+            <li><strong>Losing table structure in PDFs:</strong> PyPDF2 merges table cells into a single text stream, making table data unreadable. Use pdfplumber's <code>extract_tables()</code>.</li>
+            <li><strong>Chunking without metadata:</strong> if you strip page number from the chunk, you can't generate citations. Store <code>source</code>, <code>page</code>, and <code>row</code> as metadata in the vector store.</li>
+            <li><strong>Ignoring encoding issues:</strong> DOCX files from older Word versions may have Windows-1252 encoding in embedded text. Always normalize to UTF-8 during extraction.</li>
+            <li><strong>Processing synchronously in the request handler:</strong> PDF parsing and LLM-based image description can take 10+ seconds. Offload ingestion to a background task queue (Celery, SQS + Lambda) and return a job ID.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 11: Practice -->
+    <section class="section">
+      <div class="section-inner">
+        <div class="drill">
+          <h2>Practice</h2>
+          <ol>
+            <li>Install <code>pdfplumber python-magic python-docx pandas</code> and run <code>ingest()</code> on a real PDF — print the first chunk's text and metadata.</li>
+            <li>Upload a scanned PDF (image-based) and verify that <code>extract_text()</code> returns an empty string — then add the GPT-4V fallback.</li>
+            <li>Parse a DOCX file and split chunks at Heading 1/2 boundaries instead of fixed character counts.</li>
+            <li>Process a 3-column CSV: verify each chunk includes the header row so the LLM knows what the columns mean.</li>
+            <li>Add async support: wrap all parsers in <code>asyncio.to_thread()</code> so they don't block the event loop during file I/O.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 12: Quiz & Takeaways -->
+    <section id="quiz" class="section">
+      <div class="section-inner">
+        <h2>Quiz</h2>
+        <div class="quiz">
+          <div class="question">
+            <p><strong>Q1.</strong> Why should MIME type detection use magic bytes instead of the filename extension?</p>
+            <div class="options">
+              <div class="option correct">File extensions are user-controlled and easily spoofed — a JPEG renamed to .pdf would break a parser that trusts the extension</div>
+              <div class="option">Magic bytes are faster to read than file extensions</div>
+              <div class="option">File extensions are not supported on Linux systems</div>
+            </div>
+          </div>
+          <div class="question">
+            <p><strong>Q2.</strong> pdfplumber's extract_text() returns an empty string. What does this indicate?</p>
+            <div class="options">
+              <div class="option">The PDF is password protected</div>
+              <div class="option correct">The PDF is scanned (image-based) — there is no text layer, so OCR is required</div>
+              <div class="option">pdfplumber is not installed correctly</div>
+            </div>
+          </div>
+          <div class="question">
+            <p><strong>Q3.</strong> You're chunking a CSV with 500 rows. What must be included in every chunk for the LLM to understand the data?</p>
+            <div class="options">
+              <div class="option">The file path and row count</div>
+              <div class="option correct">The column headers — without them the LLM has no context for what each value means</div>
+              <div class="option">The CSV metadata from the file system timestamp</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="memory-box">
+          <h3>Memory Box</h3>
+          <p><strong>Ingest = detect MIME → format-specific parser → (text, metadata) → normalize → chunk + embed.</strong> Detect from magic bytes, not extension. Use pdfplumber for PDFs (tables included). Fall back to GPT-4V for scanned pages. Carry page/row metadata through every chunk — it's the foundation for accurate citations in your RAG answers.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a href="20-function-calling-pipelines.html">&larr; Byte 20: Function Calling Pipelines</a>
+      <a href="22-image-gen-integration.html">Byte 22: Image Gen Integration &rarr;</a>
+    </nav>
+
+    <footer class="footer">
+      <p>AI Genius · Pillar 4 · Build AI Apps · Byte 21 of 25</p>
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Context Window — AI Genius Byte 7</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#strategies">Strategies</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 7 · Pillar 1 · AI Foundations</div>
+          <h1>The Context <span class="gradient">Window</span></h1>
+          <p>The context window is the maximum number of tokens an LLM can process in one call — including both your input (prompt) and the model's output (completion). Everything outside this window is invisible to the model.</p>
+          <div class="formula">prompt tokens + completion tokens ≤ context limit</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the window</a>
+            <a class="btn" href="#strategies">Truncation strategies</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 280" role="img" aria-label="Context window diagram showing system prompt user messages and assistant responses filling a fixed token budget">
+            <rect x="20" y="20" width="320" height="240" rx="18" fill="rgba(34,211,238,0.05)" stroke="#22d3ee" stroke-width="2"/>
+            <text x="180" y="44" text-anchor="middle" fill="#67e8f9" font-size="12" font-weight="900">128K Token Context Window</text>
+
+            <rect x="36" y="56" width="288" height="32" rx="8" fill="rgba(139,92,246,0.2)" stroke="#8b5cf6"/>
+            <text x="180" y="76" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="700">System Prompt — 500 tokens</text>
+
+            <rect x="36" y="96" width="288" height="24" rx="8" fill="rgba(34,211,238,0.2)" stroke="#22d3ee"/>
+            <text x="180" y="112" text-anchor="middle" fill="#67e8f9" font-size="10">User turn 1 — 120 tokens</text>
+
+            <rect x="36" y="128" width="288" height="24" rx="8" fill="rgba(16,185,129,0.2)" stroke="#10b981"/>
+            <text x="180" y="144" text-anchor="middle" fill="#6ee7b7" font-size="10">Assistant turn 1 — 380 tokens</text>
+
+            <rect x="36" y="160" width="288" height="24" rx="8" fill="rgba(34,211,238,0.2)" stroke="#22d3ee"/>
+            <text x="180" y="176" text-anchor="middle" fill="#67e8f9" font-size="10">User turn 2 — 200 tokens</text>
+
+            <rect x="36" y="192" width="144" height="24" rx="8" fill="rgba(245,158,11,0.2)" stroke="#f59e0b" stroke-dasharray="5,3"/>
+            <text x="108" y="208" text-anchor="middle" fill="#fde68a" font-size="10">Completion ← generating...</text>
+
+            <text x="180" y="240" text-anchor="middle" fill="#64748b" font-size="10">Used: 1,224 / 128,000 tokens</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">What happens when you hit the limit</div>
+          <p>When your prompt + response exceeds the context window, either the oldest content is silently truncated, or the API throws an error. Either way, the model loses access to part of the conversation or document. For long conversations, agents, or document processing, this is a constant operational challenge.</p>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Scenario</th><th>What breaks</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Long conversation history</td><td>Early turns get truncated; model "forgets" context set 10 turns ago</td></tr>
+            <tr><td>Large document analysis</td><td>End of document is cut off; conclusions based on partial input</td></tr>
+            <tr><td>RAG with too many chunks</td><td>Retrieved context fills the window, leaving no room for response</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">The core idea</div>
+          <p>The context window is like a whiteboard the model can see. Everything written on the whiteboard is visible and "remembered". Anything erased (truncated) or never written (outside the window) is completely unknown. The model can only use what's currently on the whiteboard.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-blue">Short context models (4K–16K)</div>
+            <p>Can handle a few exchanges or a short document. Common in early LLMs. Required aggressive truncation strategies for longer tasks.</p>
+            <div class="chips">
+              <span class="chip">GPT-3.5 (4K)</span>
+              <span class="chip">aggressive truncation</span>
+            </div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Long context models (128K–1M)</div>
+            <p>Can process entire books, codebases, or long conversations. Enables "just put the whole thing in" approaches, though cost scales with tokens used.</p>
+            <div class="chips">
+              <span class="chip">Claude (200K)</span>
+              <span class="chip">Gemini (1M)</span>
+              <span class="chip">GPT-4 (128K)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>The Formal Definition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>The <strong>context window</strong> (also called context length or context size) is the maximum number of tokens the model can attend to simultaneously — spanning system prompt, conversation history, retrieved documents, and the generated response.</p>
+        <p>Key constraint: <code>input_tokens + max_output_tokens ≤ context_limit</code>. If you allocate 100K tokens to input, you leave only 28K tokens for output in a 128K window.</p>
+        <table>
+          <thead>
+            <tr><th>Model</th><th>Context window</th><th>Max output tokens</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>GPT-4o</td><td>128,000</td><td>16,384</td></tr>
+            <tr><td>Claude 3.5 Sonnet</td><td>200,000</td><td>8,192</td></tr>
+            <tr><td>Gemini 1.5 Pro</td><td>1,048,576</td><td>8,192</td></tr>
+            <tr><td>Llama 3.1 70B</td><td>128,000</td><td>4,096</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>The Visual</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 280" role="img" aria-label="Token budget breakdown diagram for a typical RAG application showing how 128K tokens are allocated">
+            <text x="380" y="28" text-anchor="middle" fill="#67e8f9" font-size="14" font-weight="900">128K Token Budget Breakdown — Typical RAG App</text>
+
+            <!-- Full bar -->
+            <rect x="30" y="50" width="700" height="40" rx="8" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.1)"/>
+
+            <!-- Segments -->
+            <rect x="30" y="50" width="28" height="40" rx="8" fill="#8b5cf6"/>
+            <rect x="58" y="50" width="14" height="40" fill="#22d3ee"/>
+            <rect x="72" y="50" width="218" height="40" fill="#f59e0b"/>
+            <rect x="290" y="50" width="140" height="40" fill="#10b981"/>
+            <rect x="430" y="50" width="300" height="40" rx="8" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.1)" stroke-dasharray="4,3"/>
+
+            <!-- Labels -->
+            <text x="44" y="110" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="700">System</text>
+            <text x="44" y="122" text-anchor="middle" fill="#64748b" font-size="9">500</text>
+
+            <text x="65" y="110" text-anchor="middle" fill="#67e8f9" font-size="10" font-weight="700">User</text>
+            <text x="65" y="122" text-anchor="middle" fill="#64748b" font-size="9">200</text>
+
+            <text x="181" y="110" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="700">Retrieved Context (RAG)</text>
+            <text x="181" y="122" text-anchor="middle" fill="#64748b" font-size="9">~28,000 tokens (20 chunks × 1400)</text>
+
+            <text x="360" y="110" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="700">Completion</text>
+            <text x="360" y="122" text-anchor="middle" fill="#64748b" font-size="9">~18,000 tokens max</text>
+
+            <text x="580" y="110" text-anchor="middle" fill="#64748b" font-size="10">Unused budget</text>
+            <text x="580" y="122" text-anchor="middle" fill="#64748b" font-size="9">~81,300 tokens free</text>
+
+            <!-- "Lost in the middle" warning -->
+            <rect x="100" y="155" width="560" height="100" rx="16" fill="rgba(245,158,11,0.07)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="380" y="181" text-anchor="middle" fill="#fde68a" font-size="13" font-weight="900">⚠ "Lost in the Middle" Effect</text>
+            <text x="380" y="203" text-anchor="middle" fill="#94a3b8" font-size="11">Research shows models attend better to content at the beginning and end of the context window.</text>
+            <text x="380" y="221" text-anchor="middle" fill="#94a3b8" font-size="11">Content buried in the middle of a very long context is often "ignored" or given less weight.</text>
+            <text x="380" y="239" text-anchor="middle" fill="#64748b" font-size="10">Put the most critical instructions at the start or end — not the middle — of your prompts.</text>
+          </svg>
+          <p style="font-size:12px; color:var(--soft); margin-top:8px; text-align:center;">Token budget allocation for a 128K context RAG application. The "lost in the middle" effect means content position within the context matters for quality.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="strategies">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>Long-Context Models</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>Extending context windows is non-trivial — attention cost is O(n²). Modern techniques like RoPE scaling, Sliding Window Attention, and Flash Attention reduce this. But even with 1M token windows, cost scales linearly with input tokens used.</p>
+        <table>
+          <thead>
+            <tr><th>Technique</th><th>What it achieves</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>RoPE (Rotary Position Embedding)</td><td>Relative position encoding that extrapolates to longer contexts</td></tr>
+            <tr><td>Flash Attention</td><td>Memory-efficient attention algorithm; enables longer context practically</td></tr>
+            <tr><td>Sliding window attention</td><td>Each token only attends to a fixed window of neighbors; reduces O(n²)</td></tr>
+            <tr><td>Prompt caching</td><td>Prefix of context is cached; repeated calls with same system prompt reuse KV cache</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Under the Hood</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">KV Cache</div>
+          <p>During autoregressive generation, the model must attend to all previous tokens at every step. To avoid recomputing these, the Key and Value vectors for previous tokens are cached in GPU memory (the KV cache). This cache grows linearly with sequence length and is the primary memory bottleneck for long-context inference.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 150" role="img" aria-label="KV cache growth diagram showing memory usage increasing as context length grows">
+            <text x="380" y="22" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="900">KV Cache Memory vs. Context Length</text>
+            <line x1="60" y1="120" x2="700" y2="120" stroke="rgba(255,255,255,0.1)" stroke-width="1.5"/>
+            <line x1="60" y1="30" x2="60" y2="120" stroke="rgba(255,255,255,0.1)" stroke-width="1.5"/>
+            <text x="380" y="140" text-anchor="middle" fill="#64748b" font-size="10">Context length (tokens)</text>
+            <text x="30" y="75" fill="#64748b" font-size="10" transform="rotate(-90 30 75)">GPU mem (GB)</text>
+
+            <!-- Bar chart -->
+            <rect x="100" y="100" width="60" height="20" rx="4" fill="#22d3ee"/>
+            <text x="130" y="136" text-anchor="middle" fill="#64748b" font-size="9">4K</text>
+            <text x="130" y="94" text-anchor="middle" fill="#67e8f9" font-size="9">0.5GB</text>
+
+            <rect x="240" y="82" width="60" height="38" rx="4" fill="#8b5cf6"/>
+            <text x="270" y="136" text-anchor="middle" fill="#64748b" font-size="9">32K</text>
+            <text x="270" y="76" text-anchor="middle" fill="#c4b5fd" font-size="9">4GB</text>
+
+            <rect x="380" y="60" width="60" height="60" rx="4" fill="#f59e0b"/>
+            <text x="410" y="136" text-anchor="middle" fill="#64748b" font-size="9">128K</text>
+            <text x="410" y="54" text-anchor="middle" fill="#fde68a" font-size="9">16GB</text>
+
+            <rect x="520" y="32" width="60" height="88" rx="4" fill="#f43f5e"/>
+            <text x="550" y="136" text-anchor="middle" fill="#64748b" font-size="9">512K</text>
+            <text x="550" y="26" text-anchor="middle" fill="#fda4af" font-size="9">64GB</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Mental Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Working memory, not long-term memory</h3>
+        <p>The context window is the model's working memory — everything it can "think about" right now. It has no long-term memory by default. Once a conversation ends, the window is wiped. The only way to "remember" across sessions is to save relevant information externally and inject it into the context of future calls.</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>Context = working memory. Input + output share this budget. Long context costs more. Older content is truncated first. Put critical instructions at start or end. Use caching to avoid paying twice for repeated system prompts.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>Truncation Strategies</h2>
+        </div>
+      </div>
+      <div class="card">
+        <table>
+          <thead>
+            <tr><th>Strategy</th><th>What it does</th><th>Best for</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Truncate oldest messages</td><td>Drop conversation history beyond N turns</td><td>Stateless chatbots with rolling window</td></tr>
+            <tr><td>Summarize history</td><td>Periodically compress old turns into a summary</td><td>Long-running assistants needing continuity</td></tr>
+            <tr><td>RAG instead of stuffing</td><td>Retrieve only relevant document chunks</td><td>Large knowledge bases</td></tr>
+            <tr><td>Hierarchical processing</td><td>Process document in chunks, then aggregate</td><td>Very long document analysis</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Decision Framework</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Use long-context models when</div>
+            <ul>
+              <li>Document exceeds 10K tokens and context is all needed.</li>
+              <li>Multi-turn conversations need history beyond 20 turns.</li>
+              <li>Code review or analysis spanning many files simultaneously.</li>
+              <li>Few-shot examples need to stay in context throughout.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Don't just "stuff more" when</div>
+            <ul>
+              <li>RAG could retrieve only the relevant 5% of documents.</li>
+              <li>The long context contains mostly irrelevant content.</li>
+              <li>Cost is a constraint — long contexts cost proportionally more.</li>
+              <li>The "lost in the middle" effect would hurt answer quality.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1</div>
+          <p>Assuming large context window = no truncation needed. Even 200K tokens can be exhausted in multi-document workflows. Always monitor token usage in production.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2</div>
+          <p>Forgetting that output tokens also count against the window. Setting max_tokens=8192 on a nearly-full context will hit the window limit and generate nothing.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3</div>
+          <p>Ignoring the "lost in the middle" effect. For multi-document retrieval, models tend to overlook content in the middle of very long contexts. Place critical content at position 1 or at the end.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Budget planning drill</div>
+          <p>Calculate whether each scenario fits in a 128K token window.</p>
+          <ul>
+            <li>System prompt (2K) + 50 retrieved chunks (1K each) + user query (0.5K)</li>
+            <li>System prompt (500) + 40 conversation turns avg 300 tokens each + response budget (4K)</li>
+            <li>Code review: system (1K) + 5 Python files avg 800 lines each</li>
+          </ul>
+        </div>
+        <details>
+          <summary>Calculations</summary>
+          <ul>
+            <li>2K + 50K + 0.5K = 52.5K — fits with 75.5K to spare</li>
+            <li>500 + 12K + 4K = 16.5K — fits easily</li>
+            <li>1K + 5 files × 800 lines × ~10 tokens/line = 1K + 40K = 41K — fits (assuming 10 tokens/line average)</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>What does the context window constrain?</strong>
+              <p>The total tokens (input prompt + output response combined) in a single API call. Both sides share the same budget — a longer input leaves fewer tokens available for output.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>What is the "lost in the middle" effect?</strong>
+              <p>Research shows LLMs attend more effectively to content at the beginning and end of the context window. Content placed in the middle of very long contexts receives less attention and may be effectively ignored.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>What is the KV cache and why does it matter?</strong>
+              <p>The KV (Key-Value) cache stores attention keys and values for previously processed tokens to avoid recomputation during generation. It grows linearly with context length and is the main GPU memory bottleneck for long contexts.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaway</div>
+          <p>The context window is shared working memory: input + output together must fit within it. Monitor token counts, use prompt caching to reuse expensive system prompts, place critical content at the start or end, and use RAG when only a fraction of a large corpus is actually needed.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="06-embeddings.html">
+        <span>←</span>
+        <div>
+          <div class="dir">Previous</div>
+          <div class="title">Embeddings</div>
+        </div>
+      </a>
+      <a class="next" href="08-temperature.html">
+        <div>
+          <div class="dir">Next</div>
+          <div class="title">Temperature</div>
+        </div>
+        <span>→</span>
+      </a>
+    </nav>
+
+    <footer class="footer">
+      AI Genius · Pillar 1 / Byte 7 · AI Foundations
+    </footer>
+  </div>
+</body>
+</html>

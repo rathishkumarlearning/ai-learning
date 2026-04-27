@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Multi-Agent Orchestration — AI Genius Byte 7</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#code">Code</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 7 · Pillar 4 · Build AI Apps</div>
+          <h1>Multi-Agent <span class="gradient">Orchestration</span></h1>
+          <p>When a task exceeds what one agent can do well, split it across specialized agents. An orchestrator receives the goal, routes work to specialist workers, collects their outputs, and synthesizes the final answer. LangGraph makes the control flow explicit and observable.</p>
+          <div class="formula">orchestrator → route → specialist agent → return → orchestrator → done</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the architecture</a>
+            <a class="btn" href="#code">View the code</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Multi-agent orchestration hero diagram">
+            <defs>
+              <marker id="maArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+              <marker id="maBack" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#ec4899"/>
+              </marker>
+            </defs>
+            <!-- Orchestrator -->
+            <rect x="120" y="20" width="140" height="54" rx="16" fill="rgba(245,158,11,0.18)" stroke="#f59e0b" stroke-width="2"/>
+            <text x="190" y="43" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="900">Orchestrator</text>
+            <text x="190" y="62" text-anchor="middle" fill="#fef3c7" font-size="9">routes + synthesizes</text>
+
+            <!-- Specialists -->
+            <rect x="24" y="130" width="100" height="50" rx="14" fill="rgba(34,211,238,0.15)" stroke="#22d3ee" stroke-width="1.5"/>
+            <text x="74" y="152" text-anchor="middle" fill="#67e8f9" font-size="10" font-weight="800">Researcher</text>
+            <text x="74" y="168" text-anchor="middle" fill="#a5f3fc" font-size="8">search + summarize</text>
+
+            <rect x="140" y="130" width="100" height="50" rx="14" fill="rgba(139,92,246,0.15)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="190" y="152" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="800">Writer</text>
+            <text x="190" y="168" text-anchor="middle" fill="#ddd6fe" font-size="8">draft + polish</text>
+
+            <rect x="256" y="130" width="100" height="50" rx="14" fill="rgba(16,185,129,0.15)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="306" y="152" text-anchor="middle" fill="#86efac" font-size="10" font-weight="800">Coder</text>
+            <text x="306" y="168" text-anchor="middle" fill="#d1fae5" font-size="8">code + test</text>
+
+            <!-- Shared memory -->
+            <rect x="100" y="230" width="180" height="44" rx="14" fill="rgba(59,130,246,0.15)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="190" y="252" text-anchor="middle" fill="#93c5fd" font-size="10" font-weight="800">Shared Memory</text>
+            <text x="190" y="266" text-anchor="middle" fill="#bfdbfe" font-size="8">state dict / LangGraph</text>
+
+            <!-- Arrows -->
+            <line x1="140" y1="74" x2="74" y2="130" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#maArrow)"/>
+            <line x1="190" y1="74" x2="190" y2="130" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#maArrow)"/>
+            <line x1="240" y1="74" x2="306" y2="130" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#maArrow)"/>
+
+            <line x1="74" y1="180" x2="140" y2="230" stroke="#ec4899" stroke-width="1.5" stroke-dasharray="4" marker-end="url(#maBack)"/>
+            <line x1="190" y1="180" x2="190" y2="230" stroke="#ec4899" stroke-width="1.5" stroke-dasharray="4" marker-end="url(#maBack)"/>
+            <line x1="306" y1="180" x2="240" y2="230" stroke="#ec4899" stroke-width="1.5" stroke-dasharray="4" marker-end="url(#maBack)"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 1</div><h2>The Pain</h2></div></div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Why one agent can't do everything</div>
+          <p>A single agent trying to research, write, code, review, and deploy a feature produces mediocre results at each step because its prompt is a compromise. Specialized agents — each with a focused system prompt, narrow tool set, and clear responsibility — outperform generalist agents on complex tasks.</p>
+        </div>
+        <table>
+          <thead><tr><th>Problem with single agent</th><th>Multi-agent solution</th></tr></thead>
+          <tbody>
+            <tr><td>Context window fills with unrelated intermediate work</td><td>Each agent has a clean, focused context</td></tr>
+            <tr><td>Mixed quality: research vs writing vs code all mediocre</td><td>Each specialist excels at its narrow domain</td></tr>
+            <tr><td>No parallelism — serial bottleneck</td><td>Orchestrator can dispatch agents in parallel</td></tr>
+            <tr><td>Hard to debug which step failed</td><td>Each agent's output is independently inspectable</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 2</div><h2>The Intuition</h2></div></div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">Core idea</div>
+          <p>Multi-agent = divide and conquer for AI. The orchestrator is the project manager. Specialist agents are the team. Shared memory (LangGraph state) is the whiteboard everyone reads and writes. The orchestrator's job is routing work and synthesizing results — not doing the work itself.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">God agent</div>
+            <p>One agent with 20 tools and a 2000-word system prompt. Context is diluted, tool selection is confused, quality degrades as task complexity grows.</p>
+            <div class="chips"><span class="chip">confused routing</span><span class="chip">diluted context</span><span class="chip">hard to debug</span></div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Orchestrator + specialists</div>
+            <p>Orchestrator knows who to call. Researcher has only search tools. Writer has only generation tools. Each context is small and focused — better outputs, easier debugging.</p>
+            <div class="chips"><span class="chip">focused</span><span class="chip">parallelizable</span><span class="chip">observable</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 3</div><h2>The Formal Definition</h2></div></div>
+      <div class="card">
+        <p>A <strong>multi-agent system</strong> consists of: (1) an <strong>orchestrator</strong> that receives the top-level goal, maintains shared state, and routes subtasks to specialist agents; (2) <strong>specialist agents</strong> with narrow capabilities and independent context windows; (3) a <strong>handoff protocol</strong> (typically function calls or message passing) for returning results to the orchestrator; and (4) a <strong>shared memory</strong> (state dict, Redis, or LangGraph state) all agents can read and write.</p>
+        <table>
+          <thead><tr><th>Role</th><th>Responsibility</th><th>Tools allowed</th></tr></thead>
+          <tbody>
+            <tr><td>Orchestrator</td><td>Route, plan, synthesize</td><td>transfer_to_X(), aggregate()</td></tr>
+            <tr><td>Researcher</td><td>Find and summarize information</td><td>web_search(), read_url()</td></tr>
+            <tr><td>Writer</td><td>Generate and polish text</td><td>generate(), edit()</td></tr>
+            <tr><td>Coder</td><td>Write and execute code</td><td>write_file(), shell_exec()</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head"><div><div class="section-kicker">Section 4</div><h2>The Visual</h2></div></div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 280" role="img" aria-label="LangGraph multi-agent flow with state sharing">
+            <defs>
+              <marker id="lgArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+              <marker id="lgBack" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#ec4899"/>
+              </marker>
+            </defs>
+            <!-- User goal -->
+            <rect x="20" y="110" width="90" height="60" rx="14" fill="rgba(59,130,246,0.12)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="65" y="138" text-anchor="middle" fill="#93c5fd" font-size="10" font-weight="800">User Goal</text>
+            <text x="65" y="156" text-anchor="middle" fill="#bfdbfe" font-size="8">"Build a landing</text>
+            <text x="65" y="166" text-anchor="middle" fill="#bfdbfe" font-size="8">page for X"</text>
+
+            <!-- Orchestrator -->
+            <rect x="160" y="100" width="120" height="80" rx="16" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="2"/>
+            <text x="220" y="128" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="900">Orchestrator</text>
+            <text x="220" y="148" text-anchor="middle" fill="#fef3c7" font-size="9">routes subtasks</text>
+            <text x="220" y="162" text-anchor="middle" fill="#fef3c7" font-size="9">synthesizes</text>
+
+            <!-- Specialists -->
+            <rect x="346" y="30" width="120" height="70" rx="14" fill="rgba(34,211,238,0.12)" stroke="#22d3ee" stroke-width="1.5"/>
+            <text x="406" y="58" text-anchor="middle" fill="#67e8f9" font-size="10" font-weight="800">Researcher</text>
+            <text x="406" y="78" text-anchor="middle" fill="#a5f3fc" font-size="8">finds content, facts</text>
+            <text x="406" y="90" text-anchor="middle" fill="#a5f3fc" font-size="8">web_search()</text>
+
+            <rect x="346" y="115" width="120" height="70" rx="14" fill="rgba(139,92,246,0.12)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="406" y="143" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="800">Copywriter</text>
+            <text x="406" y="163" text-anchor="middle" fill="#ddd6fe" font-size="8">writes headlines</text>
+            <text x="406" y="175" text-anchor="middle" fill="#ddd6fe" font-size="8">generate()</text>
+
+            <rect x="346" y="200" width="120" height="70" rx="14" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="406" y="228" text-anchor="middle" fill="#86efac" font-size="10" font-weight="800">Frontend Coder</text>
+            <text x="406" y="248" text-anchor="middle" fill="#d1fae5" font-size="8">writes HTML/CSS</text>
+            <text x="406" y="260" text-anchor="middle" fill="#d1fae5" font-size="8">write_file()</text>
+
+            <!-- Shared state -->
+            <rect x="530" y="100" width="120" height="80" rx="14" fill="rgba(59,130,246,0.12)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="590" y="128" text-anchor="middle" fill="#93c5fd" font-size="10" font-weight="800">Shared State</text>
+            <text x="590" y="148" text-anchor="middle" fill="#bfdbfe" font-size="8">research_notes</text>
+            <text x="590" y="164" text-anchor="middle" fill="#bfdbfe" font-size="8">copy_draft</text>
+
+            <!-- Final output -->
+            <rect x="666" y="110" width="80" height="60" rx="14" fill="rgba(16,185,129,0.18)" stroke="#10b981" stroke-width="2"/>
+            <text x="706" y="138" text-anchor="middle" fill="#86efac" font-size="10" font-weight="800">Output</text>
+            <text x="706" y="156" text-anchor="middle" fill="#d1fae5" font-size="8">landing page</text>
+
+            <!-- Connections -->
+            <line x1="110" y1="140" x2="160" y2="140" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#lgArrow)"/>
+            <line x1="280" y1="120" x2="346" y2="65" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#lgArrow)"/>
+            <line x1="280" y1="140" x2="346" y2="150" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#lgArrow)"/>
+            <line x1="280" y1="160" x2="346" y2="235" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#lgArrow)"/>
+            <line x1="466" y1="65" x2="530" y2="130" stroke="#ec4899" stroke-width="1.5" stroke-dasharray="4" marker-end="url(#lgBack)"/>
+            <line x1="466" y1="150" x2="530" y2="150" stroke="#ec4899" stroke-width="1.5" stroke-dasharray="4" marker-end="url(#lgBack)"/>
+            <line x1="466" y1="235" x2="530" y2="170" stroke="#ec4899" stroke-width="1.5" stroke-dasharray="4" marker-end="url(#lgBack)"/>
+            <line x1="650" y1="140" x2="666" y2="140" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#lgArrow)"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="code">
+      <div class="section-head"><div><div class="section-kicker">Section 5</div><h2>The Code</h2></div></div>
+      <div class="card">
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-blue">LangGraph multi-agent state</div>
+            <div class="code"><span class="kw">from</span> langgraph.graph <span class="kw">import</span> StateGraph, END
+<span class="kw">from</span> typing <span class="kw">import</span> TypedDict, Annotated
+<span class="kw">import</span> operator
+
+<span class="kw">class</span> <span class="type">AgentState</span>(TypedDict):
+    goal: str
+    research: str
+    copy_draft: str
+    code: str
+    messages: Annotated[list, operator.add]
+
+<span class="kw">def</span> <span class="fn">researcher_node</span>(state: AgentState):
+    results = <span class="fn">research_agent</span>(state[<span class="str">"goal"</span>])
+    <span class="kw">return</span> {<span class="str">"research"</span>: results}
+
+<span class="kw">def</span> <span class="fn">copywriter_node</span>(state: AgentState):
+    copy = <span class="fn">copywriter_agent</span>(
+        state[<span class="str">"goal"</span>], state[<span class="str">"research"</span>])
+    <span class="kw">return</span> {<span class="str">"copy_draft"</span>: copy}</div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Graph wiring + handoffs</div>
+            <div class="code">graph = StateGraph(AgentState)
+
+graph.add_node(<span class="str">"researcher"</span>, researcher_node)
+graph.add_node(<span class="str">"copywriter"</span>, copywriter_node)
+graph.add_node(<span class="str">"coder"</span>, coder_node)
+graph.add_node(<span class="str">"orchestrator"</span>, orchestrator_node)
+
+<span class="cm"># Wire the flow</span>
+graph.set_entry_point(<span class="str">"orchestrator"</span>)
+graph.add_edge(<span class="str">"orchestrator"</span>, <span class="str">"researcher"</span>)
+graph.add_edge(<span class="str">"researcher"</span>, <span class="str">"copywriter"</span>)
+graph.add_edge(<span class="str">"copywriter"</span>, <span class="str">"coder"</span>)
+graph.add_edge(<span class="str">"coder"</span>, END)
+
+app = graph.compile()
+result = app.invoke({<span class="str">"goal"</span>: <span class="str">"Build landing page"</span>})</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 6</div><h2>Under the Hood</h2></div></div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">Handoffs and shared state</div>
+          <p>In LangGraph, agents communicate via <strong>state mutations</strong>. Each node function receives the full state dict and returns a partial update. The graph engine merges updates using the annotated reducers (e.g., <code>operator.add</code> for message lists). This makes state transitions explicit, observable, and reproducible — you can replay any step from its input state.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 160" role="img" aria-label="LangGraph state mutation flow">
+            <rect x="20" y="20" width="160" height="120" rx="16" fill="rgba(59,130,246,0.08)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="100" y="48" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="800">State Before</text>
+            <text x="100" y="70" text-anchor="middle" fill="#bfdbfe" font-size="9" class="mono">goal: "Build X"</text>
+            <text x="100" y="86" text-anchor="middle" fill="#64748b" font-size="9" class="mono">research: null</text>
+            <text x="100" y="102" text-anchor="middle" fill="#64748b" font-size="9" class="mono">copy: null</text>
+
+            <rect x="230" y="40" width="160" height="80" rx="16" fill="rgba(245,158,11,0.08)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="310" y="68" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="800">Researcher Node</text>
+            <text x="310" y="90" text-anchor="middle" fill="#fef3c7" font-size="9">runs search, summarizes</text>
+            <text x="310" y="108" text-anchor="middle" fill="#fef3c7" font-size="9">returns {research: "..."}</text>
+
+            <rect x="440" y="20" width="160" height="120" rx="16" fill="rgba(16,185,129,0.08)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="520" y="48" text-anchor="middle" fill="#86efac" font-size="11" font-weight="800">State After</text>
+            <text x="520" y="70" text-anchor="middle" fill="#d1fae5" font-size="9" class="mono">goal: "Build X"</text>
+            <text x="520" y="86" text-anchor="middle" fill="#86efac" font-size="9" class="mono">research: "XYZ..."</text>
+            <text x="520" y="102" text-anchor="middle" fill="#64748b" font-size="9" class="mono">copy: null</text>
+
+            <text x="650" y="80" text-anchor="middle" fill="#c4b5fd" font-size="10">→ next node</text>
+            <text x="650" y="96" text-anchor="middle" fill="#c4b5fd" font-size="10">reads state</text>
+
+            <defs><marker id="stArrow" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><polygon points="0,0 7,2.5 0,5" fill="#22d3ee"/></marker></defs>
+            <line x1="180" y1="80" x2="230" y2="80" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#stArrow)"/>
+            <line x1="390" y1="80" x2="440" y2="80" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#stArrow)"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 7</div><h2>Mental Model</h2></div></div>
+      <div class="card">
+        <h3>Software team, not a single developer</h3>
+        <p>A company doesn't hire one person who does design, frontend, backend, QA, and deployment. It hires specialists who communicate through shared artifacts (designs, tickets, PRs). Multi-agent systems work the same way: each agent is a specialist, shared state is the ticket system, and the orchestrator is the tech lead who sequences the work.</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>Multi-agent doesn't mean more LLM calls = better results. Use it only when: (1) the task genuinely requires different expertise, (2) parallelism saves meaningful time, or (3) the context window of a single agent is insufficient. Otherwise, a single well-prompted agent is simpler and faster.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 8</div><h2>Architecture Patterns</h2></div></div>
+      <div class="card">
+        <table>
+          <thead><tr><th>Pattern</th><th>Structure</th><th>Best for</th></tr></thead>
+          <tbody>
+            <tr><td>Hub-and-spoke</td><td>Orchestrator ↔ many specialists</td><td>Complex tasks with many domains</td></tr>
+            <tr><td>Sequential pipeline</td><td>Agent A → Agent B → Agent C</td><td>Document processing chains</td></tr>
+            <tr><td>Peer-to-peer debate</td><td>Agents review each other's outputs</td><td>Code review, fact-checking</td></tr>
+            <tr><td>Hierarchical</td><td>Manager → sub-managers → workers</td><td>Large enterprise automation</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 9</div><h2>Decision Framework</h2></div></div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Use multi-agent when</div>
+            <ul>
+              <li>Different subtasks require genuinely different capabilities.</li>
+              <li>Independent subtasks can run in parallel to save time.</li>
+              <li>A single agent's context window is too small for the full task.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Stay single-agent when</div>
+            <ul>
+              <li>Task is short and fits in one context window.</li>
+              <li>Added orchestration complexity exceeds the benefit.</li>
+              <li>Latency from inter-agent communication would frustrate users.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head"><div><div class="section-kicker">Section 10</div><h2>Pitfalls</h2></div></div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — runaway agent chains</div>
+          <p>Without a global timeout or iteration budget across the whole graph, one stuck agent can block the entire pipeline. Set per-node and per-graph timeouts.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — state pollution</div>
+          <p>If agents write conflicting keys to shared state, later agents receive corrupted context. Version your state keys or use reducer functions to merge safely.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — unclear handoff contracts</div>
+          <p>If the orchestrator doesn't know what keys each specialist writes to state, it can't reliably route after each step. Document agent inputs/outputs with TypedDict schemas — treat them like function signatures.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Senior engineer test</div>
+          <p>How do you make a multi-agent system auditable and debuggable? Answer: use LangGraph's built-in checkpointing — save a snapshot of state after every node. Replay any failing run from its last checkpoint without re-running successful steps.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 11</div><h2>Practice</h2></div></div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Build it drill</div>
+          <ul>
+            <li>Build a 3-node LangGraph pipeline: researcher → writer → reviewer.</li>
+            <li>Researcher: mock web search, returns 3 bullet-point facts.</li>
+            <li>Writer: takes facts, writes a 200-word summary.</li>
+            <li>Reviewer: takes summary, outputs a score (0–10) and one suggested improvement.</li>
+            <li>Print the full state dict after every node to see state evolution.</li>
+          </ul>
+        </div>
+        <details>
+          <summary>Hints</summary>
+          <ul>
+            <li>Install: pip install langgraph langchain-openai</li>
+            <li>Use TypedDict for your AgentState to get type checking.</li>
+            <li>Add graph.add_node() + graph.add_edge() for each step.</li>
+            <li>Use app.stream() instead of app.invoke() to see events as nodes execute.</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head"><div><div class="section-kicker">Section 12</div><h2>Quiz &amp; Takeaways</h2></div></div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>What is the orchestrator's role in a multi-agent system?</strong>
+              <p>Route subtasks to the right specialist agents, collect their results from shared state, and synthesize the final answer. It decides who does what — it does not do the work itself.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>How do LangGraph agents communicate?</strong>
+              <p>Through shared state mutations. Each node receives the full state dict and returns partial updates. The graph engine merges updates automatically using configured reducers.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>When should you NOT use multi-agent?</strong>
+              <p>When the task fits in a single context window, the orchestration overhead exceeds the benefit, or the inter-agent latency would make the user experience unacceptably slow.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaway</div>
+          <p>Multi-agent = divide task by expertise + orchestrator routes + shared state connects. Use it when tasks are too complex or diverse for one agent. Avoid it when a focused single agent is faster and simpler.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="nav-bottom">
+      <a class="prev" href="06-agents-planner-executor-react.html">
+        <div><div class="dir">← Previous</div><div class="title">Agents: ReAct & Planner-Executor</div></div>
+      </a>
+      <a class="next" href="08-memory-patterns.html">
+        <div><div class="dir">Next →</div><div class="title">Memory Patterns</div></div>
+      </a>
+    </div>
+    <footer class="footer">AI Genius · Pillar 4 / Byte 7 · Build AI Apps</footer>
+  </div>
+</body>
+</html>

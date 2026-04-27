@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Observability Stack — AI Genius Byte 21</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#code">Code</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 21 · Pillar 5 · Deploy AI</div>
+          <h1>The <span class="gradient">Observability Stack</span></h1>
+          <p>Full production observability for AI services requires all three pillars: metrics (Prometheus — quantitative signals), logs (structured JSON — context for debugging), and traces (OpenTelemetry — end-to-end request flow). Together they answer: "Is my AI service healthy? Why is this request slow? What happened to request X?"</p>
+          <div class="formula">metrics + logs + traces = three pillars of observability</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the full stack</a>
+            <a class="btn" href="#code">View the code</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Three pillars of observability: metrics, logs, and traces feeding into Grafana">
+            <defs>
+              <linearGradient id="heroGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="rgba(16,185,129,0.18)"/>
+                <stop offset="100%" stop-color="rgba(139,92,246,0.12)"/>
+              </linearGradient>
+            </defs>
+            <rect x="10" y="10" width="360" height="280" rx="16" fill="url(#heroGrad)" stroke="#10b981" stroke-width="1.5"/>
+            <!-- pillar 1: metrics -->
+            <rect x="25" y="30" width="90" height="100" rx="8" fill="#1e1b4b" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="70" y="52" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="700">Metrics</text>
+            <text x="70" y="68" text-anchor="middle" fill="#64748b" font-size="8">Prometheus</text>
+            <text x="70" y="83" text-anchor="middle" fill="#86efac" font-size="8">request rate</text>
+            <text x="70" y="97" text-anchor="middle" fill="#86efac" font-size="8">error rate</text>
+            <text x="70" y="111" text-anchor="middle" fill="#86efac" font-size="8">p99 latency</text>
+            <text x="70" y="125" text-anchor="middle" fill="#86efac" font-size="8">token/s</text>
+            <!-- pillar 2: logs -->
+            <rect x="145" y="30" width="90" height="100" rx="8" fill="#0c4a6e" stroke="#22d3ee" stroke-width="1.5"/>
+            <text x="190" y="52" text-anchor="middle" fill="#7dd3fc" font-size="10" font-weight="700">Logs</text>
+            <text x="190" y="68" text-anchor="middle" fill="#64748b" font-size="8">CloudWatch</text>
+            <text x="190" y="83" text-anchor="middle" fill="#a5f3fc" font-size="8">JSON structured</text>
+            <text x="190" y="97" text-anchor="middle" fill="#a5f3fc" font-size="8">trace_id link</text>
+            <text x="190" y="111" text-anchor="middle" fill="#a5f3fc" font-size="8">prompt_hash</text>
+            <text x="190" y="125" text-anchor="middle" fill="#a5f3fc" font-size="8">cost_usd</text>
+            <!-- pillar 3: traces -->
+            <rect x="265" y="30" width="90" height="100" rx="8" fill="#1c1917" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="310" y="52" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="700">Traces</text>
+            <text x="310" y="68" text-anchor="middle" fill="#64748b" font-size="8">OpenTelemetry</text>
+            <text x="310" y="83" text-anchor="middle" fill="#fde68a" font-size="8">request spans</text>
+            <text x="310" y="97" text-anchor="middle" fill="#fde68a" font-size="8">LLM call span</text>
+            <text x="310" y="111" text-anchor="middle" fill="#fde68a" font-size="8">attributes</text>
+            <text x="310" y="125" text-anchor="middle" fill="#fde68a" font-size="8">LangSmith</text>
+            <!-- arrows down -->
+            <line x1="70" y1="130" x2="70" y2="165" stroke="#8b5cf6" stroke-width="1.5"/>
+            <line x1="190" y1="130" x2="190" y2="165" stroke="#22d3ee" stroke-width="1.5"/>
+            <line x1="310" y1="130" x2="310" y2="165" stroke="#f59e0b" stroke-width="1.5"/>
+            <!-- convergence line -->
+            <line x1="70" y1="165" x2="310" y2="165" stroke="#334155" stroke-width="1.5"/>
+            <line x1="190" y1="165" x2="190" y2="200" stroke="#10b981" stroke-width="1.5"/>
+            <!-- Grafana / dashboard -->
+            <rect x="110" y="200" width="160" height="40" rx="8" fill="#064e3b" stroke="#10b981" stroke-width="1.5"/>
+            <text x="190" y="218" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="700">Grafana Dashboard</text>
+            <text x="190" y="233" text-anchor="middle" fill="#64748b" font-size="8">unified view + alerting</text>
+            <text x="190" y="270" text-anchor="middle" fill="#475569" font-size="9">Answer: healthy? slow? what happened to req X?</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. Pain -->
+    <section class="section" id="pain">
+      <h2>The Problem</h2>
+      <div class="pain">
+        <p>Users report "the AI is slow sometimes." You have no metrics to quantify "sometimes." You have no traces to show which part of the request is slow. You have logs but they're unstructured strings you can't query. You are flying blind and debugging by reproducing issues locally — if you can reproduce them at all.</p>
+      </div>
+    </section>
+
+    <!-- 2. Intuition -->
+    <section class="section" id="intuition">
+      <h2>The Intuition</h2>
+      <div class="insight">
+        <p>The three pillars answer three different questions: <strong>Metrics</strong> tell you <em>something is wrong</em> (p99 latency spiked). <strong>Logs</strong> tell you <em>what happened</em> (request X got a 429 from the LLM API). <strong>Traces</strong> tell you <em>where time was spent</em> (span for the RAG retrieval took 2.3s out of 2.5s total). You need all three to close the debugging loop.</p>
+      </div>
+    </section>
+
+    <!-- 3. Formal Definition -->
+    <section class="section" id="definition">
+      <h2>The Three Pillars</h2>
+      <div class="card">
+        <table class="table">
+          <thead><tr><th>Pillar</th><th>Tool</th><th>Answers</th><th>AI-specific addition</th></tr></thead>
+          <tbody>
+            <tr><td>Metrics</td><td>Prometheus + Grafana</td><td>Is the service healthy? Trends?</td><td>token_rate, cost_per_hour, eval_score gauge</td></tr>
+            <tr><td>Logs</td><td>CloudWatch Logs / Loki</td><td>What happened in request X?</td><td>prompt_hash, model, input/output tokens, cost_usd</td></tr>
+            <tr><td>Traces</td><td>OpenTelemetry + Jaeger / LangSmith</td><td>Where did time go in request X?</td><td>spans for retrieval, LLM call, postprocessing</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. Visual -->
+    <section class="section" id="visual">
+      <h2>Full Observability Architecture</h2>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 320" style="width:100%;max-width:700px;display:block;margin:0 auto" role="img" aria-label="Complete observability stack architecture with AI service emitting metrics logs and traces to separate backends converging in Grafana">
+        <defs>
+          <marker id="flowArrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#8b5cf6"/>
+          </marker>
+        </defs>
+        <rect x="0" y="0" width="700" height="320" rx="16" fill="#0f172a"/>
+
+        <!-- AI Service -->
+        <rect x="280" y="30" width="140" height="60" rx="10" fill="#1e1b4b" stroke="#8b5cf6" stroke-width="2"/>
+        <text x="350" y="57" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="700">AI Service</text>
+        <text x="350" y="73" text-anchor="middle" fill="#64748b" font-size="9">FastAPI + LLM calls</text>
+
+        <!-- Three arrows out -->
+        <line x1="280" y1="55" x2="180" y2="110" stroke="#8b5cf6" stroke-width="1.5" marker-end="url(#flowArrow)"/>
+        <line x1="350" y1="90" x2="350" y2="120" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#flowArrow)"/>
+        <line x1="420" y1="55" x2="520" y2="110" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#flowArrow)"/>
+
+        <text x="210" y="100" fill="#8b5cf6" font-size="8">metrics</text>
+        <text x="355" y="108" fill="#22d3ee" font-size="8">logs</text>
+        <text x="460" y="100" fill="#f59e0b" font-size="8">traces</text>
+
+        <!-- Prometheus -->
+        <rect x="80" y="110" width="150" height="80" rx="10" fill="#1e1b4b" stroke="#8b5cf6" stroke-width="1.5"/>
+        <text x="155" y="132" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="700">Prometheus</text>
+        <text x="155" y="148" text-anchor="middle" fill="#64748b" font-size="8">scrapes /metrics endpoint</text>
+        <text x="155" y="162" text-anchor="middle" fill="#64748b" font-size="8">request_count_total</text>
+        <text x="155" y="176" text-anchor="middle" fill="#64748b" font-size="8">llm_latency_seconds</text>
+
+        <!-- CloudWatch / Logs -->
+        <rect x="275" y="120" width="150" height="80" rx="10" fill="#0c4a6e" stroke="#22d3ee" stroke-width="1.5"/>
+        <text x="350" y="142" text-anchor="middle" fill="#7dd3fc" font-size="10" font-weight="700">CloudWatch Logs</text>
+        <text x="350" y="158" text-anchor="middle" fill="#64748b" font-size="8">JSON structured logs</text>
+        <text x="350" y="172" text-anchor="middle" fill="#64748b" font-size="8">prompt_hash, tokens</text>
+        <text x="350" y="186" text-anchor="middle" fill="#64748b" font-size="8">trace_id cross-link</text>
+
+        <!-- Jaeger / OTLP -->
+        <rect x="470" y="110" width="150" height="80" rx="10" fill="#1c1917" stroke="#f59e0b" stroke-width="1.5"/>
+        <text x="545" y="132" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="700">Jaeger / LangSmith</text>
+        <text x="545" y="148" text-anchor="middle" fill="#64748b" font-size="8">OTLP trace export</text>
+        <text x="545" y="162" text-anchor="middle" fill="#64748b" font-size="8">span: retrieval 2.3s</text>
+        <text x="545" y="176" text-anchor="middle" fill="#64748b" font-size="8">span: llm_call 0.9s</text>
+
+        <!-- Arrows to Grafana -->
+        <line x1="155" y1="190" x2="290" y2="245" stroke="#8b5cf6" stroke-width="1.5" marker-end="url(#flowArrow)"/>
+        <line x1="350" y1="200" x2="350" y2="245" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#flowArrow)"/>
+        <line x1="545" y1="190" x2="410" y2="245" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#flowArrow)"/>
+
+        <!-- Grafana -->
+        <rect x="230" y="245" width="240" height="55" rx="10" fill="#064e3b" stroke="#10b981" stroke-width="2"/>
+        <text x="350" y="268" text-anchor="middle" fill="#6ee7b7" font-size="12" font-weight="700">Grafana</text>
+        <text x="350" y="285" text-anchor="middle" fill="#64748b" font-size="9">unified dashboards + alerting</text>
+        <text x="350" y="298" text-anchor="middle" fill="#64748b" font-size="8">data sources: Prometheus + CloudWatch + Jaeger</text>
+      </svg>
+    </section>
+
+    <!-- 5. Code -->
+    <section class="section" id="code">
+      <h2>Code: Prometheus Metrics + OTel Traces</h2>
+      <div class="compare">
+        <div class="compare-card">
+          <div class="compare-label">Prometheus metrics for AI (FastAPI)</div>
+          <pre><code>from prometheus_client import (
+    Counter, Histogram, Gauge,
+    generate_latest, CONTENT_TYPE_LATEST,
+)
+from fastapi import FastAPI, Response
+
+app = FastAPI()
+
+REQUEST_COUNT = Counter(
+    "ai_requests_total",
+    "Total AI requests",
+    ["model", "feature", "status"],
+)
+LLM_LATENCY = Histogram(
+    "llm_latency_seconds",
+    "LLM call latency",
+    ["model"],
+    buckets=[0.1, 0.5, 1, 2, 5, 10, 30],
+)
+TOKEN_RATE = Gauge(
+    "llm_tokens_per_second",
+    "Rolling tokens/second",
+)
+
+@app.get("/metrics")
+async def metrics():
+    """Prometheus scrape endpoint."""
+    return Response(
+        generate_latest(),
+        media_type=CONTENT_TYPE_LATEST,
+    )
+
+import time
+async def call_llm_tracked(model, messages, feature):
+    start = time.perf_counter()
+    try:
+        resp = await client.messages.create(
+            model=model, max_tokens=512,
+            messages=messages,
+        )
+        latency = time.perf_counter() - start
+        LLM_LATENCY.labels(model=model).observe(latency)
+        REQUEST_COUNT.labels(
+            model=model, feature=feature,
+            status="success",
+        ).inc()
+        tokens = resp.usage.input_tokens + resp.usage.output_tokens
+        TOKEN_RATE.set(tokens / max(latency, 0.001))
+        return resp.content[0].text
+    except Exception as e:
+        REQUEST_COUNT.labels(
+            model=model, feature=feature,
+            status="error",
+        ).inc()
+        raise</code></pre>
+        </div>
+        <div class="compare-card">
+          <div class="compare-label">OpenTelemetry traces for AI requests</div>
+          <pre><code>from opentelemetry import trace
+from opentelemetry.sdk.trace import TracerProvider
+from opentelemetry.sdk.trace.export import BatchSpanProcessor
+from opentelemetry.exporter.otlp.proto.grpc.trace_exporter \
+    import OTLPSpanExporter
+
+# Configure OTel provider (at startup)
+provider = TracerProvider()
+provider.add_span_processor(
+    BatchSpanProcessor(
+        OTLPSpanExporter(
+            endpoint="http://jaeger:4317",
+        )
+    )
+)
+trace.set_tracer_provider(provider)
+tracer = trace.get_tracer("ai-service")
+
+async def traced_chat(user_msg: str, user_id: str):
+    with tracer.start_as_current_span("chat_request") as req_span:
+        req_span.set_attribute("user.id", user_id)
+        req_span.set_attribute("input.length",
+                               len(user_msg))
+
+        # RAG retrieval span
+        with tracer.start_as_current_span("retrieval") as r:
+            docs = await retrieve_docs(user_msg)
+            r.set_attribute("docs.count", len(docs))
+
+        # LLM call span
+        with tracer.start_as_current_span("llm_call") as llm:
+            llm.set_attribute("llm.model",
+                              "claude-3-5-sonnet-20241022")
+            result = await call_llm_tracked(
+                "claude-3-5-sonnet-20241022",
+                build_messages(user_msg, docs),
+                "chat",
+            )
+            llm.set_attribute("llm.output_length",
+                              len(result))
+
+        return result</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Under the Hood -->
+    <section class="section" id="hood">
+      <h2>Under the Hood</h2>
+      <div class="hood">
+        <p>The <strong>trace_id</strong> is the glue between all three pillars. Include it in every structured log entry. When a Grafana metric alert fires, you look up logs for that time window, find the trace_id, then open Jaeger to see exactly where time was spent in that specific request. This three-way cross-reference is what makes production debugging tractable.</p>
+      </div>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 170" style="width:100%;max-width:560px;display:block;margin:1.5rem auto" role="img" aria-label="trace_id connecting metrics alert to log entry to trace waterfall">
+        <rect x="0" y="0" width="560" height="170" rx="12" fill="#0f172a"/>
+        <!-- Step 1 -->
+        <rect x="10" y="20" width="140" height="50" rx="8" fill="#1e1b4b" stroke="#f43f5e" stroke-width="1.5"/>
+        <text x="80" y="42" text-anchor="middle" fill="#fca5a5" font-size="9" font-weight="700">① Metric Alert</text>
+        <text x="80" y="57" text-anchor="middle" fill="#64748b" font-size="8">p99 latency &gt; 5s</text>
+        <text x="80" y="70" text-anchor="middle" fill="#64748b" font-size="8">14:35 UTC window</text>
+        <defs>
+          <marker id="hoodArr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#22d3ee"/>
+          </marker>
+        </defs>
+        <line x1="150" y1="45" x2="178" y2="45" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#hoodArr)"/>
+        <!-- Step 2 -->
+        <rect x="178" y="20" width="160" height="50" rx="8" fill="#0c4a6e" stroke="#22d3ee" stroke-width="1.5"/>
+        <text x="258" y="42" text-anchor="middle" fill="#7dd3fc" font-size="9" font-weight="700">② Log Entry</text>
+        <text x="258" y="57" text-anchor="middle" fill="#64748b" font-size="8">{latency_ms: 5800,</text>
+        <text x="258" y="70" text-anchor="middle" fill="#64748b" font-size="8"> trace_id: "abc123"}</text>
+        <line x1="338" y1="45" x2="366" y2="45" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#hoodArr)"/>
+        <!-- Step 3 -->
+        <rect x="366" y="20" width="180" height="50" rx="8" fill="#1c1917" stroke="#f59e0b" stroke-width="1.5"/>
+        <text x="456" y="42" text-anchor="middle" fill="#fde68a" font-size="9" font-weight="700">③ Trace (Jaeger)</text>
+        <text x="456" y="57" text-anchor="middle" fill="#64748b" font-size="8">retrieval: 4.9s ← culprit</text>
+        <text x="456" y="70" text-anchor="middle" fill="#64748b" font-size="8">llm_call: 0.9s ← fine</text>
+
+        <!-- trace waterfall mini -->
+        <rect x="10" y="100" width="540" height="50" rx="6" fill="#1e293b" stroke="#334155"/>
+        <text x="20" y="118" fill="#94a3b8" font-size="9">trace_id: abc123</text>
+        <rect x="20" y="124" width="490" height="8" rx="2" fill="#334155"/>
+        <rect x="20" y="124" width="490" height="8" rx="2" fill="#8b5cf6" opacity="0.3"/>
+        <rect x="20" y="124" width="450" height="8" rx="2" fill="#f43f5e" opacity="0.5"/>
+        <text x="475" y="132" fill="#fca5a5" font-size="8">retrieval 4.9s</text>
+        <rect x="470" y="124" width="40" height="8" rx="2" fill="#10b981"/>
+        <text x="512" y="132" fill="#6ee7b7" font-size="8">llm</text>
+        <text x="280" y="148" text-anchor="middle" fill="#475569" font-size="8">trace_id is the cross-reference between all three pillars</text>
+      </svg>
+    </section>
+
+    <!-- 7. Mental Model -->
+    <section class="section" id="mental-model">
+      <h2>Mental Model</h2>
+      <div class="insight">
+        <p>Think of the three pillars as a hospital's monitoring system. Metrics are the vital signs monitor — it beeps when something is wrong. Logs are the patient chart — it records what happened and when. Traces are the imaging scan — it shows exactly where the problem is inside the system. You need all three to diagnose and treat effectively.</p>
+      </div>
+      <div class="memory-box">
+        <strong>Remember:</strong> Metrics = is it healthy? Logs = what happened? Traces = where did time go? Include trace_id in every log entry to cross-reference all three pillars.
+      </div>
+    </section>
+
+    <!-- 8. AWS Lens -->
+    <section class="section" id="aws">
+      <h2>AWS Lens</h2>
+      <table class="table">
+        <thead>
+          <tr><th>Pillar</th><th>AWS-native</th><th>OSS Alternative</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Metrics</td><td>CloudWatch Metrics + Alarms</td><td>Prometheus + Grafana (on EKS)</td></tr>
+          <tr><td>Logs</td><td>CloudWatch Logs + Logs Insights</td><td>Grafana Loki</td></tr>
+          <tr><td>Traces</td><td>AWS X-Ray (OTel compatible)</td><td>Jaeger + OTLP exporter</td></tr>
+          <tr><td>AI-specific</td><td>Bedrock model invocation logging</td><td>LangSmith / Langfuse</td></tr>
+          <tr><td>Unified view</td><td>CloudWatch Application Signals</td><td>Grafana (multi-datasource)</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 9. Decision Framework -->
+    <section class="section" id="decision">
+      <h2>Decision Framework</h2>
+      <div class="decision-grid">
+        <div class="decision-card">
+          <div class="decision-q">AWS-native vs Grafana stack?</div>
+          <div class="decision-a">AWS-native (CloudWatch + X-Ray) requires zero extra infrastructure but costs more at scale and has weaker dashboarding. Grafana OSS + Prometheus + Loki + Jaeger is free software but needs ops. Start with CloudWatch; migrate to Grafana when CloudWatch bills hurt.</div>
+        </div>
+        <div class="decision-card">
+          <div class="decision-q">Do I need LangSmith/Langfuse on top of OTel?</div>
+          <div class="decision-a">Yes, for AI-specific observability. Generic OTel traces don't understand prompts, token counts, or eval scores. LangSmith/Langfuse add a UI designed for LLM traces: side-by-side prompt/completion view, cost rollups, and eval integration.</div>
+        </div>
+        <div class="decision-card">
+          <div class="decision-q">What metrics are most important for AI services?</div>
+          <div class="decision-a">Priority order: (1) error rate — is the LLM API returning errors? (2) p99 latency — are requests slow? (3) token rate — are we approaching rate limits? (4) cost_per_hour — is spend accelerating? Add eval_score as a long-term quality gauge.</div>
+        </div>
+        <div class="decision-card">
+          <div class="decision-q">How much sampling for traces?</div>
+          <div class="decision-a">100% sampling in development. In production, start at 10–20% for high-traffic endpoints to control cost. Always sample 100% of error traces (tail sampling) — you need the full trace for every failure, not just a random 10%.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. Pitfalls -->
+    <section class="section" id="pitfalls">
+      <h2>Pitfalls &amp; Interview Prep</h2>
+      <div class="pitfall">
+        <strong>Pitfall: Not including trace_id in logs.</strong> Without trace_id in your log entries, you can't correlate a log with its trace. When a Grafana alert fires, you're stuck searching logs by time range, which gives you thousands of candidate log lines. Always inject the active trace_id into every log entry.
+      </div>
+      <div class="pitfall">
+        <strong>Pitfall: Building only metrics OR only logs.</strong> Metrics tell you latency is high but not why. Logs tell you what happened to a specific request but can't show you trends. You need both, plus traces for complex multi-step AI pipelines (RAG, agents).
+      </div>
+      <div class="interview">
+        <strong>Interview question:</strong> "How would you implement observability for an AI service?"
+        <br><em>Answer:</em> Three pillars: Prometheus metrics on a /metrics endpoint (request rate, error rate, p99 latency, token rate, cost_per_hour). Structured JSON logs to CloudWatch with trace_id, prompt_hash, model, tokens, cost. OpenTelemetry traces exported to Jaeger with spans for retrieval, LLM call, and postprocessing. All visualised in Grafana with CloudWatch, Prometheus, and Jaeger as data sources. For LLM-specific observability, also integrate LangSmith/Langfuse for prompt-level tracing.
+      </div>
+    </section>
+
+    <!-- 11. Practice -->
+    <section class="section" id="drill">
+      <h2>Practice</h2>
+      <div class="drill">
+        <strong>Drill:</strong> Add all three observability pillars to a FastAPI AI service.
+      </div>
+      <details>
+        <summary>Step-by-step guide</summary>
+        <ol>
+          <li>Add <code>prometheus-client</code> to requirements. Create Counter/Histogram/Gauge metrics. Add <code>/metrics</code> endpoint.</li>
+          <li>Wrap every LLM call in a try/except that increments success/error counters and records latency in the Histogram.</li>
+          <li>Add <code>opentelemetry-sdk</code> + OTLP exporter. Configure TracerProvider at app startup.</li>
+          <li>Wrap the request handler and LLM call in traced spans. Add <code>trace_id = trace.get_current_span().get_span_context().trace_id</code> and include it in every log entry.</li>
+          <li>Start a local Jaeger instance (<code>docker run -p 16686:16686 -p 4317:4317 jaegertracing/all-in-one</code>).</li>
+          <li>Run a test request. Open Jaeger at localhost:16686 and verify the spans appear. Open Prometheus at localhost:9090 and verify the metrics appear.</li>
+        </ol>
+      </details>
+    </section>
+
+    <!-- 12. Quiz -->
+    <section class="section" id="quiz">
+      <h2>Quiz &amp; Takeaways</h2>
+      <div class="quiz">
+        <p><strong>Q1: What question does each observability pillar primarily answer?</strong></p>
+        <div class="option">Metrics = what happened; Logs = where did time go; Traces = is it healthy</div>
+        <div class="option correct">Metrics = is it healthy; Logs = what happened; Traces = where did time go</div>
+        <div class="option">Metrics = where did time go; Logs = is it healthy; Traces = what happened</div>
+      </div>
+      <div class="quiz">
+        <p><strong>Q2: Why should you include trace_id in every structured log entry?</strong></p>
+        <div class="option">To make log entries longer for better searchability</div>
+        <div class="option correct">To cross-reference a log entry with its trace in Jaeger, enabling root-cause analysis when a metric alert fires</div>
+        <div class="option">Because CloudWatch requires trace_id for log indexing</div>
+      </div>
+      <div class="quiz">
+        <p><strong>Q3: Why use LangSmith or Langfuse in addition to generic OTel traces?</strong></p>
+        <div class="option">They replace OpenTelemetry entirely for AI services</div>
+        <div class="option">They provide cheaper storage for trace data</div>
+        <div class="option correct">They add AI-specific features: side-by-side prompt/completion view, token cost rollups, and eval score integration that generic OTel UI doesn't support</div>
+      </div>
+      <div class="memory-box">
+        <strong>Remember:</strong> Three pillars: Prometheus metrics (is it healthy?), structured JSON logs (what happened?), OTel traces (where did time go?). Inject trace_id into every log. Use LangSmith/Langfuse for LLM-specific prompt tracing.
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a href="20-cold-starts.html">← Byte 20: Cold Starts</a>
+      <a href="22-security-review-for-ai.html">Byte 22: Security Review →</a>
+    </nav>
+
+    <footer>
+      <p>AI Genius · Pillar 5: Deploy AI · Byte 21 of 25</p>
+    </footer>
+  </div>
+</body>
+</html>

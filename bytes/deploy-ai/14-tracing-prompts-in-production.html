@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tracing Prompts in Production — AI Genius Byte 14</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#code">Code</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 14 · Pillar 5 · Deploy AI</div>
+          <h1>Tracing Prompts <span class="gradient">in Production</span></h1>
+          <p>When an AI response goes wrong in production, you need to know: what exact prompt was sent, which model was called, how long each stage took, and what the response was. End-to-end tracing with OpenTelemetry gives you this visibility across every component in your AI pipeline — from HTTP request to LLM response.</p>
+          <div class="formula">trace_id → span(prompt) + span(llm_call) + span(postprocess) → export</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the trace</a>
+            <a class="btn" href="#code">View the code</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="OpenTelemetry trace showing spans for HTTP request, prompt prep, LLM call, and response">
+            <defs>
+              <linearGradient id="traceGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="rgba(139,92,246,0.24)"/>
+                <stop offset="100%" stop-color="rgba(139,92,246,0.06)"/>
+              </linearGradient>
+            </defs>
+            <rect x="18" y="22" width="344" height="256" rx="18" fill="url(#traceGrad)" stroke="#8b5cf6" stroke-width="2"/>
+            <text x="190" y="50" text-anchor="middle" fill="#c4b5fd" font-size="13" font-weight="900">Trace: POST /chat (450ms total)</text>
+            <rect x="34" y="66" width="312" height="22" rx="6" fill="rgba(59,130,246,0.3)" stroke="#3b82f6"/>
+            <text x="190" y="82" text-anchor="middle" fill="#bfdbfe" font-size="10">HTTP request span · 450ms</text>
+            <rect x="50" y="98" width="230" height="22" rx="6" fill="rgba(16,185,129,0.3)" stroke="#10b981"/>
+            <text x="165" y="114" text-anchor="middle" fill="#bbf7d0" font-size="10">prompt_prep span · 12ms</text>
+            <rect x="50" y="130" width="280" height="22" rx="6" fill="rgba(245,158,11,0.3)" stroke="#f59e0b"/>
+            <text x="190" y="146" text-anchor="middle" fill="#fde68a" font-size="10">llm_call span · 380ms · claude-3-sonnet</text>
+            <rect x="50" y="162" width="120" height="22" rx="6" fill="rgba(236,72,153,0.3)" stroke="#ec4899"/>
+            <text x="110" y="178" text-anchor="middle" fill="#fbcfe8" font-size="10">postprocess · 58ms</text>
+            <rect x="34" y="200" width="312" height="56" rx="10" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.1)"/>
+            <text x="190" y="220" text-anchor="middle" fill="#94a3b8" font-size="10">trace_id: 4bf92f3577b34da6</text>
+            <text x="190" y="236" text-anchor="middle" fill="#64748b" font-size="10">input_tokens: 342 · output_tokens: 87</text>
+            <text x="190" y="250" text-anchor="middle" fill="#64748b" font-size="10">model: claude-3-5-sonnet-20241022</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Debugging AI issues without traces</div>
+          <p>User reports: "The AI gave me a wrong answer 2 hours ago." Without tracing, you have: nothing. With tracing, you have: the exact prompt (via hash), the model version, the retrieved context from RAG, every tool call and result, the full response, latency breakdown per stage, token counts, and the user ID. This is the difference between an hour of guessing and a 2-minute diagnosis.</p>
+        </div>
+        <table>
+          <thead>
+            <tr><th>What went wrong</th><th>Without traces</th><th>With traces</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Wrong AI response</td><td>Unknown — can't reproduce</td><td>See exact prompt + context + response</td></tr>
+            <tr><td>Slow response</td><td>Unknown — "the AI is slow"</td><td>Pinpoint: RAG 200ms, LLM 800ms</td></tr>
+            <tr><td>Tool calling failure</td><td>Hard to know which tool failed</td><td>Each tool call is a traced span with result</td></tr>
+            <tr><td>Cost spike</td><td>No idea which feature or user</td><td>Token counts per trace → attribute to user/feature</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">Core idea</div>
+          <p>A <strong>trace</strong> is a complete record of one user request flowing through your system. It contains <strong>spans</strong> — timed segments for each stage. The root span is the HTTP request. Child spans are: prompt preparation, vector DB lookup, LLM call, tool execution, post-processing. Every span shares the same <code>trace_id</code> so you can reconstruct the full timeline.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">Logs without trace IDs</div>
+            <p>Separate log lines for HTTP, LLM call, and tool results with no correlation. Can't connect "the LLM call at 14:32:05" to "the HTTP request at 14:32:04" across multiple log lines.</p>
+            <div class="chips">
+              <span class="chip">uncorrelated</span>
+              <span class="chip">hard to debug</span>
+              <span class="chip">no timing</span>
+            </div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">OpenTelemetry traces</div>
+            <p>Every span carries trace_id and span_id. Root HTTP span → child prompt span → child LLM span → child tool spans. Search by trace_id to see the entire request timeline in one view.</p>
+            <div class="chips">
+              <span class="chip">correlated</span>
+              <span class="chip">full timeline</span>
+              <span class="chip">latency breakdown</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>The Formal Definition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p><strong>Trace:</strong> A complete end-to-end record of a single transaction through a distributed system. Identified by a globally unique <code>trace_id</code>.</p>
+        <p><strong>Span:</strong> A single operation within a trace with a start time, end time, name, attributes, and status. Spans have parent-child relationships forming a tree. The root span typically represents the incoming HTTP request.</p>
+        <p><strong>Attributes:</strong> Key-value pairs attached to a span describing the operation — e.g., <code>llm.model</code>, <code>llm.input_tokens</code>, <code>llm.prompt_hash</code>, <code>user.id</code>.</p>
+        <p><strong>Exporter:</strong> The component that sends trace data to a backend (Jaeger, Tempo, Datadog, AWS X-Ray). OpenTelemetry supports multiple exporters simultaneously.</p>
+        <table>
+          <thead>
+            <tr><th>Span type</th><th>Attributes to capture</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>HTTP request span</td><td>method, url, status_code, user_id, request_id</td></tr>
+            <tr><td>Prompt preparation span</td><td>prompt_template, context_length, retrieved_docs_count</td></tr>
+            <tr><td>LLM call span</td><td>model, input_tokens, output_tokens, latency_ms, cost_usd</td></tr>
+            <tr><td>Tool call span</td><td>tool_name, tool_input, tool_result_preview, success</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>The Visual</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" role="img" aria-label="OpenTelemetry trace waterfall for an AI chat request with RAG and tool calling">
+            <defs>
+              <marker id="flowArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <text x="380" y="28" text-anchor="middle" fill="#c4b5fd" font-size="15" font-weight="900">OTel Trace Waterfall — AI Chat with RAG + Tool Calling</text>
+            <text x="130" y="52" text-anchor="middle" fill="#94a3b8" font-size="10">0ms</text>
+            <text x="760" y="52" text-anchor="middle" fill="#94a3b8" font-size="10">600ms</text>
+            <rect x="30" y="60" width="700" height="24" rx="6" fill="rgba(59,130,246,0.3)" stroke="#3b82f6"/>
+            <text x="380" y="77" text-anchor="middle" fill="#bfdbfe" font-size="10" font-weight="700">POST /chat (600ms total) — trace root</text>
+            <rect x="30" y="92" width="120" height="20" rx="5" fill="rgba(16,185,129,0.3)" stroke="#10b981"/>
+            <text x="90" y="107" text-anchor="middle" fill="#bbf7d0" font-size="9">auth (20ms)</text>
+            <rect x="160" y="92" width="200" height="20" rx="5" fill="rgba(245,158,11,0.3)" stroke="#f59e0b"/>
+            <text x="260" y="107" text-anchor="middle" fill="#fde68a" font-size="9">vector_search (120ms)</text>
+            <rect x="370" y="92" width="340" height="20" rx="5" fill="rgba(236,72,153,0.3)" stroke="#ec4899"/>
+            <text x="540" y="107" text-anchor="middle" fill="#fbcfe8" font-size="9">llm_call — claude-3-5-sonnet (380ms)</text>
+            <rect x="390" y="120" width="100" height="18" rx="5" fill="rgba(236,72,153,0.2)" stroke="#ec4899"/>
+            <text x="440" y="133" text-anchor="middle" fill="#fbcfe8" font-size="8">tool: search (80ms)</text>
+            <rect x="500" y="120" width="180" height="18" rx="5" fill="rgba(236,72,153,0.2)" stroke="#ec4899"/>
+            <text x="590" y="133" text-anchor="middle" fill="#fbcfe8" font-size="8">tool: calculator (150ms)</text>
+            <rect x="710" y="92" width="60" height="20" rx="5" fill="rgba(139,92,246,0.3)" stroke="#8b5cf6"/>
+            <text x="740" y="107" text-anchor="middle" fill="#c4b5fd" font-size="9">post (40ms)</text>
+            <rect x="30" y="158" width="700" height="80" rx="12" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.08)"/>
+            <text x="380" y="180" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="700">Span Attributes (llm_call span)</text>
+            <text x="200" y="200" text-anchor="middle" fill="#64748b" font-size="10">llm.model: claude-3-5-sonnet</text>
+            <text x="200" y="216" text-anchor="middle" fill="#64748b" font-size="10">llm.input_tokens: 1842</text>
+            <text x="560" y="200" text-anchor="middle" fill="#64748b" font-size="10">llm.output_tokens: 234</text>
+            <text x="560" y="216" text-anchor="middle" fill="#64748b" font-size="10">llm.cost_usd: 0.0063</text>
+            <text x="380" y="232" text-anchor="middle" fill="#64748b" font-size="10">user.id: usr_abc123 · request.id: req_xyz789 · trace.id: 4bf92f3577b34da6</text>
+            <rect x="30" y="256" width="700" height="44" rx="10" fill="rgba(139,92,246,0.06)" stroke="rgba(139,92,246,0.15)"/>
+            <text x="380" y="278" text-anchor="middle" fill="#c4b5fd" font-size="11">Export: OTLP → Jaeger/Tempo (OSS) or AWS X-Ray or Datadog APM</text>
+            <text x="380" y="294" text-anchor="middle" fill="#64748b" font-size="10">LangSmith / Langfuse for LLM-specific trace UI with prompt viewer</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="code">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>The Code</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-blue">OpenTelemetry setup (Python)</div>
+            <div class="code"><span class="kw">from</span> opentelemetry <span class="kw">import</span> trace
+<span class="kw">from</span> opentelemetry.sdk.trace <span class="kw">import</span> TracerProvider
+<span class="kw">from</span> opentelemetry.sdk.trace.export <span class="kw">import</span> BatchSpanProcessor
+<span class="kw">from</span> opentelemetry.exporter.otlp.proto.http.trace_exporter <span class="kw">import</span> OTLPSpanExporter
+
+provider = <span class="fn">TracerProvider</span>()
+provider.<span class="fn">add_span_processor</span>(
+    <span class="fn">BatchSpanProcessor</span>(<span class="fn">OTLPSpanExporter</span>(
+        endpoint=<span class="str">"http://jaeger:4318/v1/traces"</span>
+    ))
+)
+trace.<span class="fn">set_tracer_provider</span>(provider)
+tracer = trace.<span class="fn">get_tracer</span>(<span class="str">"ai-chat-service"</span>)</div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Instrument an LLM call with spans</div>
+            <div class="code"><span class="kw">async def</span> <span class="fn">call_llm</span>(messages, user_id: <span class="type">str</span>):
+    <span class="kw">with</span> tracer.<span class="fn">start_as_current_span</span>(<span class="str">"llm_call"</span>) <span class="kw">as</span> span:
+        span.<span class="fn">set_attribute</span>(<span class="str">"llm.model"</span>, <span class="str">"claude-3-5-sonnet-20241022"</span>)
+        span.<span class="fn">set_attribute</span>(<span class="str">"user.id"</span>, user_id)
+        span.<span class="fn">set_attribute</span>(<span class="str">"llm.input_tokens"</span>,
+            <span class="fn">sum</span>(<span class="fn">len</span>(m[<span class="str">"content"</span>]) <span class="kw">for</span> m <span class="kw">in</span> messages) // <span class="num">4</span>)
+
+        response = <span class="kw">await</span> client.messages.<span class="fn">create</span>(
+            model=<span class="str">"claude-3-5-sonnet-20241022"</span>,
+            max_tokens=<span class="num">1024</span>,
+            messages=messages
+        )
+        span.<span class="fn">set_attribute</span>(<span class="str">"llm.output_tokens"</span>, response.usage.output_tokens)
+        span.<span class="fn">set_attribute</span>(<span class="str">"llm.input_tokens"</span>, response.usage.input_tokens)
+        <span class="kw">return</span> response.content[<span class="num">0</span>].text</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Under the Hood</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">LLM-specific observability with LangSmith / Langfuse</div>
+          <p>General-purpose APM tools (Datadog, Jaeger) show you latency and errors, but AI apps benefit from LLM-specific observability: seeing the actual prompt with variable substitutions, the retrieved context chunks, intermediate reasoning steps, and evaluation scores. LangSmith (by LangChain) and Langfuse are purpose-built for this — they extend OpenTelemetry with LLM-specific attributes and a prompt viewer UI.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 130" role="img" aria-label="LLM observability stack showing OTel base plus LLM-specific layers">
+            <rect x="30" y="20" width="680" height="40" rx="10" fill="rgba(59,130,246,0.1)" stroke="#3b82f6"/>
+            <text x="370" y="45" text-anchor="middle" fill="#93c5fd" font-size="12" font-weight="700">OpenTelemetry (metrics + logs + traces) → Jaeger / Tempo / AWS X-Ray</text>
+            <rect x="30" y="70" width="680" height="40" rx="10" fill="rgba(245,158,11,0.1)" stroke="#f59e0b"/>
+            <text x="370" y="95" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">LLM Observability: LangSmith / Langfuse / Helicone — prompt viewer + eval scores</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Mental Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Traces as time-travel for debugging</h3>
+        <p>A trace is a time-machine: when something goes wrong at 3 AM, you can replay exactly what happened — which prompt was sent, which context was retrieved, what the model said, how long each step took. Without traces, debugging an AI issue relies on memory, logs without context, or "it was working before." With traces, you have a complete, queryable record of every AI interaction.</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>Every AI request = one trace. Every stage = one span. Each span gets: model name, token counts, latency, user_id, cost. Export to Jaeger for self-hosted or Datadog/X-Ray for managed. Use LangSmith/Langfuse for prompt-level debugging.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>AWS Lens</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>AWS X-Ray integrates with Lambda, ECS, and API Gateway. Instrument your AI app with the AWS X-Ray SDK or OpenTelemetry with the OTLP exporter pointed at the X-Ray OTLP endpoint.</p>
+        <table>
+          <thead>
+            <tr><th>AWS service</th><th>Tracing integration</th><th>Notes</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Lambda</td><td>X-Ray active tracing (one checkbox)</td><td>Auto-instruments HTTP calls including Bedrock</td></tr>
+            <tr><td>ECS</td><td>X-Ray daemon sidecar container</td><td>App sends UDP to sidecar on port 2000</td></tr>
+            <tr><td>API Gateway</td><td>X-Ray tracing enabled in console</td><td>Adds X-Amzn-Trace-Id header to downstream calls</td></tr>
+            <tr><td>Bedrock</td><td>X-Ray via boto3 instrumentation</td><td>Use aws-xray-sdk botocore patcher</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Decision Framework</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Always capture in LLM spans</div>
+            <ul>
+              <li>Model name and version.</li>
+              <li>Input and output token counts.</li>
+              <li>Latency (span duration).</li>
+              <li>User ID and request ID.</li>
+              <li>Computed cost (input_tokens × price + output_tokens × price).</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Never store in spans</div>
+            <ul>
+              <li>Full prompt text — store hash, not content (PII risk).</li>
+              <li>API keys or user credentials.</li>
+              <li>PII: names, emails, SSNs — scrub before trace export.</li>
+              <li>Full response body if it may contain PII.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — Storing full prompt text in traces</div>
+          <p>Traces often end up in logging systems with broad access. Full prompts may contain user-provided PII, private documents, or sensitive business data. Store a SHA-256 hash of the prompt for correlation without storing the content. Log full prompts only in a separate, highly-restricted store if absolutely needed.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — Not propagating trace context across service boundaries</div>
+          <p>If your FastAPI service calls a vector DB service and an LLM service, trace context must be propagated via HTTP headers (<code>traceparent</code>). Without propagation, each service has its own orphaned trace with no parent-child relationship — you can't correlate the entire request flow.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — Synchronous span exporting in hot paths</div>
+          <p>Exporting spans synchronously on each request adds latency. Always use <code>BatchSpanProcessor</code> (not <code>SimpleSpanProcessor</code>) which buffers spans and exports in the background. For Lambda, ensure the batch is flushed before the handler returns (call <code>provider.force_flush()</code>).</p>
+        </div>
+        <div class="interview">
+          <div class="label">Interview question</div>
+          <p>"How would you debug a slow AI response in production?" — Find the trace ID from the request. Open the trace waterfall in Jaeger/Datadog. Identify which span has the longest duration: vector search latency, LLM cold start, or post-processing. Drill into span attributes for model, tokens, and timing.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Build drill</div>
+          <p>Add OpenTelemetry tracing to an AI chat service:</p>
+          <ul>
+            <li>Set up TracerProvider with OTLP exporter pointed at a local Jaeger instance.</li>
+            <li>Create a root HTTP span with user_id and request_id attributes.</li>
+            <li>Create a child llm_call span with model, input_tokens, output_tokens, and cost attributes.</li>
+            <li>Verify the trace appears in the Jaeger UI at localhost:16686.</li>
+          </ul>
+        </div>
+        <details>
+          <summary>Key implementation hints</summary>
+          <ul>
+            <li>Run Jaeger: <code>docker run -p 16686:16686 -p 4318:4318 jaegertracing/all-in-one:latest</code>.</li>
+            <li>Install: <code>opentelemetry-sdk opentelemetry-exporter-otlp-proto-http opentelemetry-instrumentation-fastapi</code>.</li>
+            <li>Use FastAPIInstrumentor to auto-instrument HTTP spans.</li>
+            <li>Calculate cost: <code>cost = (input_tokens / 1_000_000) * 3.0 + (output_tokens / 1_000_000) * 15.0</code> for Claude Sonnet.</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>What is the relationship between a trace and a span?</strong>
+              <p>A trace is the complete record of one request across all services. It contains one or more spans, each representing a timed operation. Spans form a parent-child tree — the root span is the incoming HTTP request, with child spans for each processing stage.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>Why should you store a prompt hash rather than the full prompt in a span?</strong>
+              <p>Traces are often exported to logging systems with broad team access. Full prompts may contain user PII, private documents, or confidential data. A SHA-256 hash allows prompt correlation for debugging without storing the actual content, protecting user privacy.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>What is the difference between BatchSpanProcessor and SimpleSpanProcessor?</strong>
+              <p>SimpleSpanProcessor exports each span synchronously, adding latency to every request. BatchSpanProcessor buffers spans in memory and exports them in the background, with no impact on request latency. Always use BatchSpanProcessor in production.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaways</div>
+          <p>Tracing = visibility into AI pipelines. Every request = one trace with child spans per stage. Capture: model, tokens, latency, cost, user_id. Never store PII in spans. Use BatchSpanProcessor. LangSmith/Langfuse for prompt-level debugging.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="13-websocket-vs-sse.html">
+        <div>
+          <div class="dir">Previous</div>
+          <div class="title">← WebSocket vs SSE</div>
+        </div>
+      </a>
+      <a class="next" href="15-logging-completions.html">
+        <div>
+          <div class="dir">Next</div>
+          <div class="title">Logging Completions →</div>
+        </div>
+      </a>
+    </nav>
+
+    <footer class="footer">
+      AI Genius · Pillar 5 / Byte 14 · Deploy AI · Open locally in a browser.
+    </footer>
+  </div>
+</body>
+</html>

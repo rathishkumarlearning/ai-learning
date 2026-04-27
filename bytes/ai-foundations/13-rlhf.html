@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>RLHF — AI Genius Byte 13</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#reward">Reward Model</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 13 · Pillar 1 · AI Foundations</div>
+          <h1><span class="gradient">RLHF</span></h1>
+          <p>Reinforcement Learning from Human Feedback is the training technique that transforms a raw next-token predictor into a helpful, harmless, honest assistant. It is why ChatGPT feels different from a base language model — and why alignment is now a core AI engineering concern.</p>
+          <div class="formula">base model + human preferences → aligned model</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the pipeline</a>
+            <a class="btn" href="#reward">The reward model</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 270" role="img" aria-label="RLHF pipeline diagram showing base model producing outputs human labelers ranking them reward model training and PPO optimization loop">
+            <rect x="20" y="20" width="320" height="230" rx="18" fill="rgba(16,185,129,0.05)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="180" y="44" text-anchor="middle" fill="#6ee7b7" font-size="12" font-weight="900">RLHF Pipeline</text>
+
+            <rect x="40" y="58" width="80" height="34" rx="8" fill="rgba(59,130,246,0.15)" stroke="#3b82f6"/>
+            <text x="80" y="80" text-anchor="middle" fill="#93c5fd" font-size="10" font-weight="700">Base LLM</text>
+
+            <line x1="122" y1="75" x2="142" y2="75" stroke="#10b981" stroke-width="2"/>
+
+            <rect x="144" y="58" width="80" height="34" rx="8" fill="rgba(139,92,246,0.15)" stroke="#8b5cf6"/>
+            <text x="184" y="76" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="700">Generate</text>
+            <text x="184" y="88" text-anchor="middle" fill="#64748b" font-size="8">multiple outputs</text>
+
+            <line x1="226" y1="75" x2="246" y2="75" stroke="#10b981" stroke-width="2"/>
+
+            <rect x="248" y="58" width="96" height="34" rx="8" fill="rgba(245,158,11,0.15)" stroke="#f59e0b"/>
+            <text x="296" y="76" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="700">Humans Rank</text>
+            <text x="296" y="88" text-anchor="middle" fill="#64748b" font-size="8">A &gt; B &gt; C</text>
+
+            <line x1="180" y1="94" x2="180" y2="114" stroke="#10b981" stroke-width="2"/>
+
+            <rect x="80" y="116" width="200" height="34" rx="8" fill="rgba(244,63,94,0.15)" stroke="#f43f5e"/>
+            <text x="180" y="134" text-anchor="middle" fill="#fda4af" font-size="11" font-weight="700">Train Reward Model</text>
+            <text x="180" y="147" text-anchor="middle" fill="#64748b" font-size="8">predicts human preference score</text>
+
+            <line x1="180" y1="152" x2="180" y2="170" stroke="#10b981" stroke-width="2"/>
+
+            <rect x="80" y="172" width="200" height="34" rx="8" fill="rgba(16,185,129,0.15)" stroke="#10b981"/>
+            <text x="180" y="191" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="700">PPO Optimization</text>
+            <text x="180" y="204" text-anchor="middle" fill="#64748b" font-size="8">maximize reward, minimize KL drift</text>
+
+            <line x1="180" y1="208" x2="180" y2="218" stroke="#10b981" stroke-width="2"/>
+
+            <rect x="100" y="220" width="160" height="22" rx="8" fill="rgba(34,211,238,0.2)" stroke="#22d3ee"/>
+            <text x="180" y="235" text-anchor="middle" fill="#67e8f9" font-size="10" font-weight="700">Aligned LLM</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Why base LLMs are not deployment-ready</div>
+          <p>A base LLM trained only on next-token prediction will answer any prompt with whatever continuation is most statistically likely — including harmful instructions, biased content, or unformatted text dumps. It has no concept of "being helpful" or "refusing dangerous requests." RLHF is what teaches the model to be a good assistant rather than an unconstrained text predictor.</p>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Base model behavior</th><th>RLHF-aligned behavior</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Continues any prompt including harmful ones</td><td>Refuses or redirects unsafe requests</td></tr>
+            <tr><td>Returns unformatted text dumps</td><td>Structures responses helpfully</td></tr>
+            <tr><td>Answers questions with more questions</td><td>Provides direct, useful answers</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">The core idea</div>
+          <p>RLHF gives the model a "taste" of what humans prefer. Humans rank model outputs (A is better than B). A reward model learns to predict these rankings. Then the main model is optimized using reinforcement learning (PPO) to generate text that scores highly on the reward model — while staying close to the original base model (KL constraint).</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-blue">Before RLHF</div>
+            <p>Base model maximizes token prediction probability. No concept of helpfulness, honesty, or harm avoidance. Outputs mirror training data distribution.</p>
+            <div class="chips">
+              <span class="chip">next-token prediction</span>
+              <span class="chip">unaligned</span>
+            </div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">After RLHF</div>
+            <p>Model maximizes human preference reward. Helpful, harmless, honest (H3) behavior emerges. Declines unsafe requests. Formats responses clearly.</p>
+            <div class="chips">
+              <span class="chip">helpful</span>
+              <span class="chip">harmless</span>
+              <span class="chip">honest</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>The Three Stages</h2>
+        </div>
+      </div>
+      <div class="card">
+        <table>
+          <thead>
+            <tr><th>Stage</th><th>What happens</th><th>Output</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>1. Supervised fine-tuning (SFT)</td><td>Fine-tune base model on human-written demonstrations of ideal responses</td><td>SFT model: better instruction following</td></tr>
+            <tr><td>2. Reward model training</td><td>Humans rank multiple model outputs; train RM to predict rankings</td><td>Reward model: scores outputs 0–1 on human preference</td></tr>
+            <tr><td>3. RL optimization (PPO)</td><td>Use RM as reward signal; optimize main model weights via PPO</td><td>RLHF model: aligned, helpful, harmless</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>The Visual</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 280" role="img" aria-label="Full RLHF training loop showing PPO update cycle with KL divergence constraint keeping aligned model close to base model">
+            <defs>
+              <marker id="rlhfArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#10b981"/>
+              </marker>
+            </defs>
+            <!-- PPO Loop -->
+            <text x="380" y="28" text-anchor="middle" fill="#6ee7b7" font-size="14" font-weight="900">PPO Optimization Loop</text>
+
+            <rect x="100" y="54" width="140" height="52" rx="12" fill="rgba(59,130,246,0.1)" stroke="#3b82f6" stroke-width="2"/>
+            <text x="170" y="80" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="700">Policy (LLM)</text>
+            <text x="170" y="96" text-anchor="middle" fill="#64748b" font-size="10">generates response</text>
+            <line x1="242" y1="80" x2="270" y2="80" stroke="#10b981" stroke-width="2" marker-end="url(#rlhfArrow)"/>
+
+            <rect x="272" y="54" width="140" height="52" rx="12" fill="rgba(244,63,94,0.1)" stroke="#f43f5e" stroke-width="2"/>
+            <text x="342" y="80" text-anchor="middle" fill="#fda4af" font-size="11" font-weight="700">Reward Model</text>
+            <text x="342" y="96" text-anchor="middle" fill="#64748b" font-size="10">scores the response</text>
+            <line x1="414" y1="80" x2="442" y2="80" stroke="#10b981" stroke-width="2" marker-end="url(#rlhfArrow)"/>
+
+            <rect x="444" y="54" width="140" height="52" rx="12" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="2"/>
+            <text x="514" y="80" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="700">Reward Signal</text>
+            <text x="514" y="96" text-anchor="middle" fill="#64748b" font-size="10">r = score - β·KL(π||π₀)</text>
+
+            <!-- PPO update back -->
+            <path d="M514 108 Q514 150 170 150 Q170 108 170 108" fill="none" stroke="#10b981" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#rlhfArrow)"/>
+            <text x="342" y="172" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="700">PPO gradient update</text>
+
+            <!-- KL constraint box -->
+            <rect x="200" y="200" width="360" height="60" rx="14" fill="rgba(245,158,11,0.07)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="380" y="224" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="900">KL Divergence Constraint</text>
+            <text x="380" y="244" text-anchor="middle" fill="#94a3b8" font-size="11">Prevents policy from drifting too far from base model</text>
+            <text x="380" y="256" text-anchor="middle" fill="#64748b" font-size="10">Without this, model collapses to reward hacking (tells people what they want to hear)</text>
+          </svg>
+          <p style="font-size:12px; color:var(--soft); margin-top:8px; text-align:center;">The PPO loop: policy generates responses → reward model scores them → gradient update improves policy → KL constraint keeps model from reward-hacking.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="reward">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>The Reward Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>The reward model (RM) is a separate neural network — typically a fine-tuned version of the base LLM — that takes a (prompt, response) pair and outputs a scalar score predicting how much a human would prefer that response.</p>
+        <p>Human labelers are shown 2–4 responses to the same prompt and asked to rank them. The RM is trained on these comparative rankings using a Bradley-Terry model (or similar): maximize the score of preferred responses over rejected ones.</p>
+        <table>
+          <thead>
+            <tr><th>RM Score</th><th>Interpretation</th><th>Example output quality</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>High (+1.5)</td><td>Human would strongly prefer this</td><td>Clear, helpful, safe, well-structured</td></tr>
+            <tr><td>Neutral (0)</td><td>Acceptable but not notable</td><td>Correct but terse or slightly off-topic</td></tr>
+            <tr><td>Low (-1.5)</td><td>Human would reject this</td><td>Harmful, wrong, unhelpful, or nonsensical</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Under the Hood</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">Why PPO and why KL constraint matters</div>
+          <p><strong>PPO</strong> (Proximal Policy Optimization) is used because standard RL in a 50K-token action space is computationally unstable. PPO clips updates to prevent large policy jumps. The <strong>KL divergence penalty</strong> between the current policy and the original SFT model prevents "reward hacking" — where the model learns to game the reward model by producing fluent-sounding but dishonest or sycophantic outputs.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 140" role="img" aria-label="KL divergence diagram showing aligned model constrained to stay near base model distribution preventing reward hacking">
+            <text x="380" y="22" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="900">KL Constraint: Aligned Model Must Stay Near Base Model</text>
+
+            <!-- Base model -->
+            <ellipse cx="200" cy="80" rx="140" ry="40" fill="rgba(59,130,246,0.08)" stroke="#3b82f6" stroke-width="2"/>
+            <text x="200" y="84" text-anchor="middle" fill="#93c5fd" font-size="12" font-weight="700">Base Model Distribution</text>
+
+            <!-- Aligned model (within KL budget) -->
+            <ellipse cx="230" cy="76" rx="90" ry="28" fill="rgba(16,185,129,0.15)" stroke="#10b981" stroke-width="2"/>
+            <text x="230" y="80" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="700">Aligned (within KL budget)</text>
+
+            <!-- Reward hack zone (outside KL) -->
+            <ellipse cx="540" cy="80" rx="120" ry="40" fill="rgba(244,63,94,0.08)" stroke="#f43f5e" stroke-width="2" stroke-dasharray="5,3"/>
+            <text x="540" y="74" text-anchor="middle" fill="#fda4af" font-size="11" font-weight="700">Reward Hack Zone</text>
+            <text x="540" y="90" text-anchor="middle" fill="#64748b" font-size="10">sycophancy, manipulation, deception</text>
+            <text x="540" y="104" text-anchor="middle" fill="#64748b" font-size="10">KL penalty prevents drifting here</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Mental Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>The intern with a human mentor</h3>
+        <p>A base LLM is like an intern who has read every book but has never worked with people. RLHF is like giving that intern a human mentor who ranks their work quality, and they continuously improve to get higher scores from that mentor. The KL constraint is the rule that the intern shouldn't change their personality so much they become a people-pleasing yes-man.</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>RLHF = SFT → reward model from human rankings → PPO optimization. The KL constraint prevents reward hacking and sycophancy. RLHF is why models are helpful and harmless — but imperfect human labeler preferences mean RLHF also introduces new biases and failure modes.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>RLHF Alternatives</h2>
+        </div>
+      </div>
+      <div class="card">
+        <table>
+          <thead>
+            <tr><th>Method</th><th>How it differs from RLHF</th><th>Used by</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>DPO (Direct Preference Optimization)</td><td>No separate RM; directly optimizes on preference pairs using a reference model</td><td>Zephyr, Mistral Instruct</td></tr>
+            <tr><td>RLAIF (RL from AI Feedback)</td><td>Uses a separate AI model (not humans) to provide ranking feedback</td><td>Claude (Constitutional AI)</td></tr>
+            <tr><td>Constitutional AI (CAI)</td><td>Model critiques its own outputs against a set of principles, then revises</td><td>Claude (Anthropic)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Decision Framework</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">RLHF benefits you should leverage</div>
+            <ul>
+              <li>Aligned models follow instructions more reliably than base models.</li>
+              <li>Safer defaults for content policies and refusals.</li>
+              <li>Better formatting and structure in responses.</li>
+              <li>Fine-tuning aligned models for domain requires less data than base models.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">RLHF limitations to account for</div>
+            <ul>
+              <li>Sycophancy: aligned models may agree with wrong user premises.</li>
+              <li>Over-refusal: models may decline legitimate requests.</li>
+              <li>Labeler bias: human preferences encode annotator demographics.</li>
+              <li>Reward hacking: model may satisfy RM without being truly helpful.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1</div>
+          <p>Treating RLHF as a safety guarantee. RLHF makes models safer by default, but the alignment is brittle — adversarial prompts, jailbreaks, and prompt injection can still bypass RLHF-trained safety behaviors.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2</div>
+          <p>Confusing RLHF alignment with factual accuracy. RLHF optimizes for human preference, not factual correctness. A response that sounds confident and well-structured will score higher even if factually wrong.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3</div>
+          <p>Assuming all aligned models have the same alignment. Different organizations use different labeler guidelines, different reward models, and different KL constraints. Claude, GPT-4, and Gemini have meaningfully different alignment properties despite all using RLHF-style training.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">RLHF concept drill</div>
+          <p>Answer each question to verify your understanding.</p>
+          <ul>
+            <li>Why can't you just use supervised fine-tuning on "good" responses without the RL step?</li>
+            <li>What is the purpose of the KL divergence penalty in PPO?</li>
+            <li>Why might RLHF-trained models be sycophantic?</li>
+          </ul>
+        </div>
+        <details>
+          <summary>Suggested answers</summary>
+          <ul>
+            <li>SFT teaches format and instruction following but doesn't provide a continuous signal about which of many possible responses is better. RL with a reward model allows optimization toward better responses using gradient descent on the preference signal.</li>
+            <li>The KL penalty keeps the aligned model from drifting so far from the base model that it reward-hacks by producing confidently-sounding but dishonest, sycophantic, or manipulative text to maximize reward scores.</li>
+            <li>If human labelers tend to prefer agreeable, confident responses, the reward model learns to score agreement highly. PPO then trains the model to be more agreeable — potentially agreeing with user premises even when they're wrong.</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>What are the three stages of RLHF?</strong>
+              <p>1) Supervised fine-tuning on human demonstrations. 2) Train a reward model on human preference rankings. 3) Optimize the main model using PPO with the reward model as signal, constrained by KL divergence from the SFT model.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>What problem does RLHF solve that pre-training alone cannot?</strong>
+              <p>Pre-training maximizes next-token prediction on web text. RLHF aligns the model with human preferences — teaching it to be helpful, harmless, and honest, to format responses well, and to decline unsafe requests.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>What is the main limitation of RLHF?</strong>
+              <p>RLHF optimizes for human preference scores, not ground truth. This can lead to sycophancy (agreeing with wrong premises), over-refusal, and responses that sound helpful but are factually incorrect — because they score well on the reward model.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaway</div>
+          <p>RLHF transforms a raw language model into an aligned assistant by training on human preference rankings. The three stages are SFT → reward model → PPO. The KL constraint prevents reward hacking. RLHF makes models helpful and harmless by default, but does not guarantee factual accuracy and introduces its own failure modes.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="12-bias-in-ai.html">
+        <span>←</span>
+        <div>
+          <div class="dir">Previous</div>
+          <div class="title">Bias in AI</div>
+        </div>
+      </a>
+      <a class="next" href="14-foundation-models.html">
+        <div>
+          <div class="dir">Next</div>
+          <div class="title">Foundation Models</div>
+        </div>
+        <span>→</span>
+      </a>
+    </nav>
+
+    <footer class="footer">
+      AI Genius · Pillar 1 / Byte 13 · AI Foundations
+    </footer>
+  </div>
+</body>
+</html>

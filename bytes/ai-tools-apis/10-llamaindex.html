@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>LlamaIndex — AI Genius Byte 10</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#code">Code</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 10 · Pillar 3 · AI Tools &amp; APIs</div>
+          <h1>Llama<span class="gradient">Index</span></h1>
+          <p>LlamaIndex is a data framework for RAG — it handles document loading, node parsing, embedding, indexing, and query synthesis in a unified pipeline. It provides higher-level abstractions than raw embeddings APIs, making it the fastest path from raw documents to a working Q&amp;A system.</p>
+          <div class="formula">documents → parse → embed → index → query → synthesize</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the pipeline</a>
+            <a class="btn" href="#code">Jump to code</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="LlamaIndex RAG pipeline showing 6 stages from documents to synthesized answer">
+            <defs>
+              <marker id="liArr" markerWidth="6" markerHeight="5" refX="6" refY="2.5" orient="auto">
+                <polygon points="0,0 6,2.5 0,5" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <rect x="14" y="18" width="352" height="268" rx="18" fill="rgba(16,185,129,0.07)" stroke="rgba(16,185,129,0.25)" stroke-width="1.5"/>
+            <text x="190" y="40" text-anchor="middle" fill="#86efac" font-size="12" font-weight="900">LlamaIndex RAG Pipeline</text>
+            <rect x="30" y="52" width="310" height="30" rx="9" fill="rgba(59,130,246,0.14)" stroke="rgba(59,130,246,0.35)"/>
+            <text x="185" y="72" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="700">1. Load Documents (PDFs, URLs, DBs)</text>
+            <line x1="185" y1="84" x2="185" y2="98" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#liArr)"/>
+            <rect x="30" y="100" width="310" height="30" rx="9" fill="rgba(245,158,11,0.14)" stroke="rgba(245,158,11,0.35)"/>
+            <text x="185" y="120" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">2. Parse into Nodes (chunks)</text>
+            <line x1="185" y1="132" x2="185" y2="146" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#liArr)"/>
+            <rect x="30" y="148" width="310" height="30" rx="9" fill="rgba(139,92,246,0.14)" stroke="rgba(139,92,246,0.35)"/>
+            <text x="185" y="168" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="700">3. Embed &amp; Build Index</text>
+            <line x1="185" y1="180" x2="185" y2="194" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#liArr)"/>
+            <rect x="30" y="196" width="310" height="30" rx="9" fill="rgba(236,72,153,0.14)" stroke="rgba(236,72,153,0.35)"/>
+            <text x="185" y="216" text-anchor="middle" fill="#f9a8d4" font-size="11" font-weight="700">4. Query Engine / Chat Engine</text>
+            <line x1="185" y1="228" x2="185" y2="242" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#liArr)"/>
+            <rect x="30" y="244" width="310" height="30" rx="9" fill="rgba(16,185,129,0.18)" stroke="rgba(16,185,129,0.4)"/>
+            <text x="185" y="264" text-anchor="middle" fill="#86efac" font-size="11" font-weight="700">5. Retrieve + Synthesize Answer</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 1</div><h2>The Pain</h2></div></div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">The RAG boilerplate problem</div>
+          <p>Building a RAG pipeline from scratch requires loading documents, choosing chunk sizes, calling embedding APIs, storing vectors, writing retrieval queries, and synthesizing answers with an LLM. This is easily 200 lines of boilerplate. LlamaIndex wraps all of this into a 10-line pipeline that you can customize incrementally.</p>
+        </div>
+        <table>
+          <thead><tr><th>Step</th><th>From scratch</th><th>With LlamaIndex</th></tr></thead>
+          <tbody>
+            <tr><td>Load PDFs/URLs</td><td>PyMuPDF + custom parsing</td><td><code>SimpleDirectoryReader</code></td></tr>
+            <tr><td>Chunking</td><td>Manual text splitting</td><td>Built-in node parsers with overlap</td></tr>
+            <tr><td>Embedding + storing</td><td>Manual API calls + vector DB</td><td><code>VectorStoreIndex.from_documents()</code></td></tr>
+            <tr><td>Retrieve + answer</td><td>Custom retrieval + prompt</td><td><code>index.as_query_engine().query()</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 2</div><h2>The Intuition</h2></div></div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">The core idea</div>
+          <p>LlamaIndex's central abstraction is the <strong>Index</strong> — a data structure over your documents that supports semantic queries. You build the index from documents (offline), then create a Query Engine or Chat Engine on top. The query engine handles retrieval and synthesis automatically when you call <code>.query()</code>.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">Without LlamaIndex</div>
+            <p>Write custom chunking, embedding calls, vector storage, similarity search, prompt construction, and LLM synthesis — each step manually wired together.</p>
+            <div class="chips"><span class="chip">~200 lines boilerplate</span></div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">With LlamaIndex</div>
+            <p>VectorStoreIndex.from_documents(docs) → index.as_query_engine() → query("your question"). The whole pipeline in 3 lines.</p>
+            <div class="chips"><span class="chip">3 lines for basic RAG</span><span class="chip">fully customizable</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 3</div><h2>The Formal Definition</h2></div></div>
+      <div class="card">
+        <p>LlamaIndex operates on three data structures: <strong>Documents</strong> (raw text + metadata), <strong>Nodes</strong> (parsed chunks with relationships), and <strong>Indexes</strong> (queryable data structures over nodes). The <code>QueryEngine</code> combines retrieval and synthesis; the <code>ChatEngine</code> adds conversation history.</p>
+        <table>
+          <thead><tr><th>Component</th><th>Class</th><th>Role</th></tr></thead>
+          <tbody>
+            <tr><td>Document</td><td><code>Document</code></td><td>Raw text + metadata from a source</td></tr>
+            <tr><td>Node (chunk)</td><td><code>TextNode</code></td><td>Parsed segment of a document</td></tr>
+            <tr><td>Index</td><td><code>VectorStoreIndex</code></td><td>Embedded nodes in a searchable structure</td></tr>
+            <tr><td>Query Engine</td><td><code>RetrieverQueryEngine</code></td><td>Retrieve + synthesize answer in one call</td></tr>
+            <tr><td>Chat Engine</td><td><code>CondenseQuestionChatEngine</code></td><td>Query engine with conversation history</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head"><div><div class="section-kicker">Section 4</div><h2>The Visual</h2></div></div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" role="img" aria-label="LlamaIndex offline indexing vs online querying pipeline">
+            <defs>
+              <marker id="livArr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- Offline path -->
+            <text x="30" y="30" fill="#64748b" font-size="11" font-weight="700">Offline — Build Index</text>
+            <rect x="20" y="44" width="100" height="50" rx="12" fill="rgba(59,130,246,0.12)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="70" y="73" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="700">Documents</text>
+            <line x1="122" y1="69" x2="158" y2="69" stroke="#22d3ee" stroke-width="2" marker-end="url(#livArr)"/>
+            <rect x="160" y="44" width="100" height="50" rx="12" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="210" y="63" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">Node</text>
+            <text x="210" y="81" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">Parser</text>
+            <line x1="262" y1="69" x2="298" y2="69" stroke="#22d3ee" stroke-width="2" marker-end="url(#livArr)"/>
+            <rect x="300" y="44" width="120" height="50" rx="12" fill="rgba(139,92,246,0.12)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="360" y="63" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="700">Embed</text>
+            <text x="360" y="81" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="700">(OpenAI/Cohere)</text>
+            <line x1="422" y1="69" x2="458" y2="69" stroke="#22d3ee" stroke-width="2" marker-end="url(#livArr)"/>
+            <rect x="460" y="44" width="120" height="50" rx="12" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="520" y="63" text-anchor="middle" fill="#86efac" font-size="11" font-weight="700">Vector</text>
+            <text x="520" y="81" text-anchor="middle" fill="#86efac" font-size="11" font-weight="700">Index</text>
+            <line x1="582" y1="69" x2="618" y2="69" stroke="#22d3ee" stroke-width="2" marker-end="url(#livArr)"/>
+            <rect x="620" y="44" width="120" height="50" rx="12" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="680" y="63" text-anchor="middle" fill="#86efac" font-size="11" font-weight="700">Persist</text>
+            <text x="680" y="81" text-anchor="middle" fill="#86efac" font-size="11" font-weight="700">to disk/DB</text>
+            <!-- Online path -->
+            <text x="30" y="160" fill="#64748b" font-size="11" font-weight="700">Online — Query</text>
+            <rect x="20" y="174" width="100" height="50" rx="12" fill="rgba(236,72,153,0.12)" stroke="#ec4899" stroke-width="1.5"/>
+            <text x="70" y="203" text-anchor="middle" fill="#f9a8d4" font-size="11" font-weight="700">User Query</text>
+            <line x1="122" y1="199" x2="158" y2="199" stroke="#22d3ee" stroke-width="2" marker-end="url(#livArr)"/>
+            <rect x="160" y="174" width="120" height="50" rx="12" fill="rgba(139,92,246,0.12)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="220" y="193" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="700">Embed Query</text>
+            <text x="220" y="211" text-anchor="middle" fill="#64748b" font-size="10">same model</text>
+            <line x1="282" y1="199" x2="318" y2="199" stroke="#22d3ee" stroke-width="2" marker-end="url(#livArr)"/>
+            <rect x="320" y="174" width="130" height="50" rx="12" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="385" y="193" text-anchor="middle" fill="#86efac" font-size="11" font-weight="700">Retrieve top-k</text>
+            <text x="385" y="211" text-anchor="middle" fill="#64748b" font-size="10">cosine similarity</text>
+            <line x1="452" y1="199" x2="488" y2="199" stroke="#22d3ee" stroke-width="2" marker-end="url(#livArr)"/>
+            <rect x="490" y="174" width="120" height="50" rx="12" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="550" y="193" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">Synthesize</text>
+            <text x="550" y="211" text-anchor="middle" fill="#64748b" font-size="10">LLM + context</text>
+            <line x1="612" y1="199" x2="648" y2="199" stroke="#22d3ee" stroke-width="2" marker-end="url(#livArr)"/>
+            <rect x="650" y="174" width="90" height="50" rx="12" fill="rgba(59,130,246,0.12)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="695" y="203" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="700">Answer</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="code">
+      <div class="section-head"><div><div class="section-kicker">Section 5</div><h2>The Code</h2></div></div>
+      <div class="card">
+        <p>Install with <code>pip install llama-index llama-index-embeddings-openai llama-index-llms-openai</code>.</p>
+        <div class="code"><span class="kw">from</span> llama_index.core <span class="kw">import</span> VectorStoreIndex, SimpleDirectoryReader, Settings
+<span class="kw">from</span> llama_index.embeddings.openai <span class="kw">import</span> OpenAIEmbedding
+<span class="kw">from</span> llama_index.llms.openai <span class="kw">import</span> OpenAI
+
+<span class="cm"># 1. Configure global settings</span>
+Settings.llm = OpenAI(model=<span class="str">"gpt-4o-mini"</span>)
+Settings.embed_model = OpenAIEmbedding(model=<span class="str">"text-embedding-3-small"</span>)
+
+<span class="cm"># 2. Load documents from a directory</span>
+docs = SimpleDirectoryReader(<span class="str">"./data"</span>).load_data()
+
+<span class="cm"># 3. Build vector index (auto-chunks, embeds, stores)</span>
+index = VectorStoreIndex.from_documents(docs)
+
+<span class="cm"># 4. Query</span>
+engine = index.as_query_engine()
+response = engine.query(<span class="str">"What is the main topic of the documents?"</span>)
+<span class="kw">print</span>(response)
+
+<span class="cm"># 5. Chat engine for multi-turn</span>
+chat_engine = index.as_chat_engine()
+reply = chat_engine.chat(<span class="str">"Tell me more about RAG."</span>)
+<span class="kw">print</span>(reply)</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 6</div><h2>Under the Hood</h2></div></div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">Node parsing and chunk overlap</div>
+          <p>By default, LlamaIndex splits documents into nodes using <code>SentenceSplitter</code> with 1024-token chunks and 20-token overlap. Overlap prevents losing context at chunk boundaries. You can customize both via <code>Settings.chunk_size</code> and <code>Settings.chunk_overlap</code>, or use a custom <code>NodeParser</code> for structured docs.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 140" role="img" aria-label="Document chunking with overlap showing how consecutive chunks share tokens at boundaries">
+            <rect x="20" y="40" width="720" height="60" rx="12" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+            <text x="380" y="75" text-anchor="middle" fill="#64748b" font-size="11">Document text (very long...)</text>
+            <rect x="20" y="50" width="260" height="40" rx="10" fill="rgba(59,130,246,0.15)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="150" y="74" text-anchor="middle" fill="#93c5fd" font-size="11">Chunk 1 (1024 tokens)</text>
+            <rect x="248" y="50" width="260" height="40" rx="10" fill="rgba(139,92,246,0.15)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="378" y="74" text-anchor="middle" fill="#c4b5fd" font-size="11">Chunk 2 (1024 tokens)</text>
+            <rect x="476" y="50" width="264" height="40" rx="10" fill="rgba(16,185,129,0.15)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="608" y="74" text-anchor="middle" fill="#86efac" font-size="11">Chunk 3 (1024 tokens)</text>
+            <!-- Overlap arrows -->
+            <text x="258" y="108" text-anchor="middle" fill="#f59e0b" font-size="10" font-weight="700">← 20 token overlap →</text>
+            <text x="486" y="108" text-anchor="middle" fill="#f59e0b" font-size="10" font-weight="700">← 20 token overlap →</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 7</div><h2>Mental Model</h2></div></div>
+      <div class="card">
+        <h3>LlamaIndex is a managed pipeline with escape hatches</h3>
+        <p>The default pipeline works out of the box. Every component is swappable: change the LLM, the embedding model, the vector store, the retriever strategy, or the synthesizer. Think of it as a factory line where each station can be upgraded independently without rebuilding the whole line.</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>documents → VectorStoreIndex.from_documents() → as_query_engine() → .query(). For chat: as_chat_engine(). Customize via Settings.llm, Settings.embed_model, Settings.chunk_size. Persist index to avoid re-embedding on every restart.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 8</div><h2>Supported Data Sources</h2></div></div>
+      <div class="card">
+        <table>
+          <thead><tr><th>Loader</th><th>Source</th></tr></thead>
+          <tbody>
+            <tr><td><code>SimpleDirectoryReader</code></td><td>PDF, DOCX, TXT, HTML in a directory</td></tr>
+            <tr><td><code>WebPageReader</code></td><td>Scrape web URLs</td></tr>
+            <tr><td><code>NotionPageReader</code></td><td>Notion database pages</td></tr>
+            <tr><td><code>DatabaseReader</code></td><td>SQL database tables via SQLAlchemy</td></tr>
+            <tr><td><code>GithubRepositoryReader</code></td><td>GitHub repo files</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 9</div><h2>Decision Framework</h2></div></div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Use LlamaIndex when</div>
+            <ul>
+              <li>Building RAG over documents quickly.</li>
+              <li>You need a chat engine with built-in conversation history over your data.</li>
+              <li>Loading from multiple data sources (PDFs, URLs, Notion).</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Consider alternatives when</div>
+            <ul>
+              <li>You need fine-grained control over every retrieval step.</li>
+              <li>You are building a complex agent — LangGraph may be better.</li>
+              <li>Your document corpus is trivially small — raw embeddings API suffices.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head"><div><div class="section-kicker">Section 10</div><h2>Pitfalls</h2></div></div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — Re-embedding on every restart</div>
+          <p>By default, VectorStoreIndex.from_documents() re-embeds everything on each run. Persist the index to disk or a vector DB to avoid redundant embedding cost.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — Default chunk size may not fit your documents</div>
+          <p>The default 1024-token chunk size is generic. For dense technical documents, smaller chunks (256–512 tokens) improve retrieval precision. For narrative documents, larger chunks preserve more context.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — Not setting a service context</div>
+          <p>Without configuring <code>Settings</code>, LlamaIndex uses OpenAI's API with default models. Always explicitly set LLM and embedding model to control costs and behavior.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Interview insight</div>
+          <p>Know the difference between query_engine (one-shot Q&amp;A) and chat_engine (multi-turn conversation over your data). Also explain chunking strategy choices — this shows RAG depth beyond just "it works."</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 11</div><h2>Practice</h2></div></div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Coding drill</div>
+          <p>Build a LlamaIndex pipeline that indexes all PDF files in a <code>./docs</code> directory and creates a query engine. Then save the index to disk so you don't re-embed on the next run.</p>
+        </div>
+        <details>
+          <summary>Suggested answer</summary>
+          <div class="code"><span class="kw">from</span> llama_index.core <span class="kw">import</span> VectorStoreIndex, SimpleDirectoryReader, StorageContext, load_index_from_storage
+<span class="kw">import</span> os
+
+PERSIST_DIR = <span class="str">"./index_storage"</span>
+
+<span class="kw">if</span> os.path.exists(PERSIST_DIR):
+    storage = StorageContext.from_defaults(persist_dir=PERSIST_DIR)
+    index = load_index_from_storage(storage)
+<span class="kw">else</span>:
+    docs = SimpleDirectoryReader(<span class="str">"./docs"</span>, required_exts=[<span class="str">".pdf"</span>]).load_data()
+    index = VectorStoreIndex.from_documents(docs)
+    index.storage_context.persist(persist_dir=PERSIST_DIR)
+
+engine = index.as_query_engine()
+<span class="kw">print</span>(engine.query(<span class="str">"What are the key findings?"</span>))</div>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head"><div><div class="section-kicker">Section 12</div><h2>Quiz &amp; Takeaways</h2></div></div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>What is the difference between a QueryEngine and a ChatEngine in LlamaIndex?</strong>
+              <p>QueryEngine is stateless — one question, one answer. ChatEngine adds conversation history for multi-turn dialogue over your indexed documents.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>Why should you persist the index to disk?</strong>
+              <p>To avoid re-embedding all documents on every application restart, which wastes time and API cost.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>What does chunk overlap do in node parsing?</strong>
+              <p>It includes a small number of tokens from the previous chunk at the start of each new chunk, preserving context that would otherwise be lost at chunk boundaries.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaways</div>
+          <p>LlamaIndex: documents → VectorStoreIndex → query_engine → .query(). ChatEngine adds multi-turn memory. Persist index to avoid re-embedding. Tune chunk_size (256–1024) for your document type. Always set Settings.llm and Settings.embed_model explicitly.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="09-langgraph.html">
+        <div><div class="dir">Previous</div><div class="title">← LangGraph</div></div>
+      </a>
+      <a class="next" href="11-pinecone.html">
+        <div><div class="dir">Next</div><div class="title">Pinecone →</div></div>
+      </a>
+    </nav>
+    <footer class="footer">AI Genius · Pillar 3 / Byte 10 · AI Tools &amp; APIs</footer>
+  </div>
+</body>
+</html>

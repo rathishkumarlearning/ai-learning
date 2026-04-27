@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Self-Consistency — AI Genius Byte 7</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 7 · Pillar 2 · Prompt Engineering</div>
+          <h1>Self-<span class="gradient">Consistency</span></h1>
+          <p>Instead of trusting a single reasoning chain, sample multiple independent chains and take the majority vote on the final answer. Self-consistency improves reliability on complex reasoning by treating the model's stochastic sampling as an ensemble — and majority vote cancels out random errors.</p>
+          <div class="formula">N completions → aggregate → most consistent answer</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the ensemble</a>
+            <a class="btn" href="#quiz">Test yourself</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Multiple reasoning paths converging to majority vote answer">
+            <defs>
+              <marker id="scArrow" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto">
+                <polygon points="0,0 7,2.5 0,5" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- Problem -->
+            <rect x="130" y="10" width="120" height="34" rx="10" fill="rgba(139,92,246,0.2)" stroke="#8b5cf6" stroke-width="2"/>
+            <text x="190" y="32" text-anchor="middle" fill="#e9d5ff" font-size="11" font-weight="700">Problem</text>
+            <!-- 4 paths -->
+            <line x1="165" y1="44" x2="60" y2="92" stroke="#8b5cf6" stroke-width="1" marker-end="url(#scArrow)"/>
+            <line x1="175" y1="44" x2="140" y2="92" stroke="#8b5cf6" stroke-width="1" marker-end="url(#scArrow)"/>
+            <line x1="205" y1="44" x2="240" y2="92" stroke="#8b5cf6" stroke-width="1" marker-end="url(#scArrow)"/>
+            <line x1="215" y1="44" x2="310" y2="92" stroke="#8b5cf6" stroke-width="1" marker-end="url(#scArrow)"/>
+
+            <!-- Path boxes -->
+            <rect x="20" y="94" width="88" height="68" rx="12" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="1"/>
+            <text x="64" y="118" text-anchor="middle" fill="#d1fae5" font-size="9">Chain 1</text>
+            <text x="64" y="134" text-anchor="middle" fill="#86efac" font-size="11" font-weight="700">Ans: 42</text>
+            <text x="64" y="150" text-anchor="middle" fill="#6ee7b7" font-size="8">path A→B→C</text>
+
+            <rect x="116" y="94" width="88" height="68" rx="12" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="1"/>
+            <text x="160" y="118" text-anchor="middle" fill="#d1fae5" font-size="9">Chain 2</text>
+            <text x="160" y="134" text-anchor="middle" fill="#86efac" font-size="11" font-weight="700">Ans: 42</text>
+            <text x="160" y="150" text-anchor="middle" fill="#6ee7b7" font-size="8">path A→D→C</text>
+
+            <rect x="212" y="94" width="88" height="68" rx="12" fill="rgba(244,63,94,0.12)" stroke="#f43f5e" stroke-width="1"/>
+            <text x="256" y="118" text-anchor="middle" fill="#fecdd3" font-size="9">Chain 3</text>
+            <text x="256" y="134" text-anchor="middle" fill="#fca5a5" font-size="11" font-weight="700">Ans: 40</text>
+            <text x="256" y="150" text-anchor="middle" fill="#f87171" font-size="8">path A→E→F</text>
+
+            <rect x="308" y="94" width="52" height="68" rx="12" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="1"/>
+            <text x="334" y="118" text-anchor="middle" fill="#d1fae5" font-size="9">Chain 4</text>
+            <text x="334" y="134" text-anchor="middle" fill="#86efac" font-size="11" font-weight="700">42</text>
+
+            <!-- Aggregation -->
+            <text x="190" y="186" text-anchor="middle" fill="#f59e0b" font-size="11" font-weight="700">Majority vote: 42 appears 3/4 times</text>
+            <line x1="64" y1="162" x2="164" y2="210" stroke="#22d3ee" stroke-width="1" marker-end="url(#scArrow)"/>
+            <line x1="160" y1="162" x2="180" y2="210" stroke="#22d3ee" stroke-width="1" marker-end="url(#scArrow)"/>
+            <line x1="256" y1="162" x2="210" y2="210" stroke="#f43f5e" stroke-width="1"/>
+            <line x1="334" y1="162" x2="220" y2="210" stroke="#22d3ee" stroke-width="1" marker-end="url(#scArrow)"/>
+            <rect x="100" y="212" width="180" height="44" rx="14" fill="rgba(16,185,129,0.25)" stroke="#10b981" stroke-width="2"/>
+            <text x="190" y="238" text-anchor="middle" fill="#86efac" font-size="14" font-weight="900">Final: 42</text>
+            <text x="190" y="274" text-anchor="middle" fill="#64748b" font-size="9">3 agreements cancel out 1 random error</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Single CoT chains are unreliable</div>
+          <p>A single CoT chain is a single sample from the model's distribution. At temperature &gt; 0, different runs produce different reasoning paths. Some are correct, some wrong. Without self-consistency, you're trusting a single random draw. For high-stakes decisions, one roll of the dice isn't enough.</p>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Method</th><th>Accuracy (GSM8K)</th><th>API calls</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Direct answer (zero-shot)</td><td>~48%</td><td>1</td></tr>
+            <tr><td>Zero-shot CoT (single)</td><td>~78%</td><td>1</td></tr>
+            <tr><td>Self-consistency (N=40)</td><td>~93%</td><td>40</td></tr>
+            <tr><td>Self-consistency (N=10)</td><td>~88%</td><td>10</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">LLM ensemble via sampling</div>
+          <p>In traditional ML, ensembles combine multiple models. Self-consistency creates an ensemble from a <strong>single model sampled multiple times</strong>. Each sample explores a different reasoning path due to temperature-based stochastic decoding. Correct paths tend to converge on the same answer; random errors tend to diverge. Majority vote selects the convergent answer.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">Single CoT (fragile)</div>
+            <p>One reasoning path. If temperature introduces a wrong step, the answer is wrong with no recourse.</p>
+            <div class="chips">
+              <span class="chip">1 API call</span>
+              <span class="chip">single path</span>
+              <span class="chip">low reliability</span>
+            </div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Self-consistency (robust)</div>
+            <p>N reasoning paths. Wrong paths produce scattered answers; correct path produces consistent answers. Majority vote wins.</p>
+            <div class="chips">
+              <span class="chip">N API calls</span>
+              <span class="chip">ensemble effect</span>
+              <span class="chip">high reliability</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>The Formal Definition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p><strong>Self-consistency</strong> (Wang et al. 2022) replaces the greedy decoding strategy of CoT with a sample-and-marginalize approach. Generate N diverse reasoning paths at high temperature, then aggregate the final answers by majority vote (for discrete answers) or averaging (for numeric answers).</p>
+        <table>
+          <thead>
+            <tr><th>Parameter</th><th>Typical value</th><th>Effect of increasing</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>N (samples)</td><td>10–40</td><td>Higher accuracy, higher cost</td></tr>
+            <tr><td>Temperature</td><td>0.5–0.8</td><td>More diverse paths (higher = more diverse)</td></tr>
+            <tr><td>Aggregation method</td><td>Majority vote</td><td>Modal answer for classification; mean for numeric</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>The Visual</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" role="img" aria-label="Accuracy vs N samples curve and answer distribution for majority vote">
+            <!-- Left: accuracy curve -->
+            <text x="190" y="22" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="700">Accuracy vs N samples</text>
+            <line x1="60" y1="260" x2="360" y2="260" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
+            <line x1="60" y1="40" x2="60" y2="260" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
+            <text x="210" y="278" text-anchor="middle" fill="#64748b" font-size="11">N samples</text>
+            <text x="18" y="150" fill="#64748b" font-size="11" transform="rotate(-90 18 150)">Accuracy</text>
+            <!-- Curve -->
+            <polyline points="60,240 100,195 140,168 180,150 220,140 260,133 300,130 340,128" fill="none" stroke="#10b981" stroke-width="2.5"/>
+            <!-- Data points -->
+            <circle cx="60" cy="240" r="5" fill="#f43f5e"/>
+            <text x="60" y="255" text-anchor="middle" fill="#fca5a5" font-size="9">N=1</text>
+            <circle cx="140" cy="168" r="5" fill="#f59e0b"/>
+            <text x="140" y="255" text-anchor="middle" fill="#fde68a" font-size="9">N=5</text>
+            <circle cx="220" cy="140" r="5" fill="#10b981"/>
+            <text x="220" y="255" text-anchor="middle" fill="#86efac" font-size="9">N=10</text>
+            <circle cx="340" cy="128" r="5" fill="#8b5cf6"/>
+            <text x="340" y="255" text-anchor="middle" fill="#c4b5fd" font-size="9">N=40</text>
+            <!-- Diminishing returns annotation -->
+            <text x="280" y="118" fill="#f59e0b" font-size="9">diminishing returns</text>
+            <line x1="280" y1="122" x2="275" y2="132" stroke="#f59e0b" stroke-width="1"/>
+
+            <!-- Right: answer distribution -->
+            <text x="570" y="22" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="700">Answer distribution (N=10)</text>
+            <!-- Bar chart -->
+            <rect x="430" y="120" width="50" height="130" rx="6" fill="rgba(16,185,129,0.6)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="455" y="115" text-anchor="middle" fill="#86efac" font-size="12" font-weight="700">7x</text>
+            <text x="455" y="265" text-anchor="middle" fill="#86efac" font-size="10">42</text>
+            <rect x="510" y="200" width="50" height="50" rx="6" fill="rgba(244,63,94,0.4)" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="535" y="195" text-anchor="middle" fill="#fca5a5" font-size="12" font-weight="700">2x</text>
+            <text x="535" y="265" text-anchor="middle" fill="#fca5a5" font-size="10">40</text>
+            <rect x="590" y="225" width="50" height="25" rx="6" fill="rgba(245,158,11,0.4)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="615" y="220" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">1x</text>
+            <text x="615" y="265" text-anchor="middle" fill="#fde68a" font-size="10">44</text>
+            <text x="680" y="120" fill="#86efac" font-size="11" font-weight="900">Winner: 42</text>
+            <text x="680" y="138" fill="#64748b" font-size="9">(majority vote)</text>
+            <line x1="420" y1="260" x2="710" y2="260" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
+          </svg>
+          <p style="font-size:12px;color:var(--soft);margin-top:8px;text-align:center;">Accuracy grows steeply from N=1 to N=10, then flattens. N=10 is often the cost-effective sweet spot. The correct answer clusters in the mode; errors scatter.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>The Code</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>Use async calls to sample N completions in parallel, then count answer frequencies for majority vote.</p>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-blue">Sequential sampling (slow)</div>
+            <div class="code"><span class="kw">def</span> <span class="fn">self_consistency</span>(problem, n=<span class="num">10</span>):
+  answers = []
+  <span class="kw">for</span> _ <span class="kw">in</span> range(n):
+    resp = client.messages.create(
+      model=<span class="str">"claude-opus-4-5"</span>,
+      system=<span class="str">"Think step by step."</span>,
+      messages=[{<span class="str">"role"</span>: <span class="str">"user"</span>,
+                 <span class="str">"content"</span>: problem}],
+      temperature=<span class="num">0.7</span>,
+      max_tokens=<span class="num">512</span>
+    )
+    answers.append(extract_answer(resp))
+  <span class="kw">return</span> Counter(answers).most_common(<span class="num">1</span>)[<span class="num">0</span>][<span class="num">0</span>]</div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Parallel sampling (fast)</div>
+            <div class="code"><span class="kw">import</span> asyncio
+<span class="kw">from</span> collections <span class="kw">import</span> Counter
+
+<span class="kw">async def</span> <span class="fn">sample_once</span>(problem):
+  resp = <span class="kw">await</span> async_client.messages.create(
+    model=<span class="str">"claude-opus-4-5"</span>,
+    system=<span class="str">"Think step by step."</span>,
+    messages=[{<span class="str">"role"</span>: <span class="str">"user"</span>,
+               <span class="str">"content"</span>: problem}],
+    temperature=<span class="num">0.7</span>, max_tokens=<span class="num">512</span>
+  )
+  <span class="kw">return</span> extract_answer(resp)
+
+<span class="kw">async def</span> <span class="fn">self_consistency</span>(problem, n=<span class="num">10</span>):
+  answers = <span class="kw">await</span> asyncio.gather(
+    *[sample_once(problem) <span class="kw">for</span> _ <span class="kw">in</span> range(n)]
+  )
+  <span class="kw">return</span> Counter(answers).most_common(<span class="num">1</span>)[<span class="num">0</span>][<span class="num">0</span>]</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Under the Hood</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">Why majority vote works</div>
+          <p>At temperature &gt; 0, each sample is a draw from the model's probability distribution over next tokens. For a correct answer, many reasoning paths lead to it — it's a high-probability attractor. For a wrong answer caused by a random error, different errors tend to be different values — they scatter across the space. Majority vote selects the attractor.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 160" role="img" aria-label="Probability landscape showing correct answer as attractor and errors scattered">
+            <text x="380" y="22" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="700">Answer probability landscape (stylized)</text>
+            <!-- Correct answer peak -->
+            <ellipse cx="280" cy="100" rx="80" ry="50" fill="rgba(16,185,129,0.15)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="280" y="96" text-anchor="middle" fill="#86efac" font-size="13" font-weight="900">42</text>
+            <text x="280" y="112" text-anchor="middle" fill="#6ee7b7" font-size="10">correct attractor</text>
+            <text x="280" y="126" text-anchor="middle" fill="#64748b" font-size="9">many paths converge here</text>
+            <!-- Error dots scattered -->
+            <circle cx="520" cy="90" r="20" fill="rgba(244,63,94,0.15)" stroke="#f43f5e" stroke-width="1"/>
+            <text x="520" y="95" text-anchor="middle" fill="#fca5a5" font-size="11">40</text>
+            <circle cx="600" cy="110" r="15" fill="rgba(244,63,94,0.1)" stroke="#f43f5e" stroke-width="1"/>
+            <text x="600" y="115" text-anchor="middle" fill="#fca5a5" font-size="11">44</text>
+            <circle cx="650" cy="80" r="12" fill="rgba(244,63,94,0.1)" stroke="#f43f5e" stroke-width="1"/>
+            <text x="650" y="85" text-anchor="middle" fill="#fca5a5" font-size="10">38</text>
+            <text x="590" y="140" text-anchor="middle" fill="#f43f5e" font-size="9">random errors scatter</text>
+            <text x="100" y="100" text-anchor="middle" fill="#64748b" font-size="11">Answer space →</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Mental Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Wisdom of crowds (LLM edition)</h3>
+        <p>Like the "wisdom of crowds" effect, self-consistency exploits the fact that independent errors are random and cancel out, while the correct answer is systematic and adds up. Ask 10 independent people a factual question — their random guesses diverge, but whoever gets it right tends to agree with each other.</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>N completions → aggregate → most consistent answer. Sample at temperature 0.5–0.8 for diversity. Use majority vote for discrete answers, mean for numeric. N=10 is often the cost-sweet-spot.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>Aggregation Strategies</h2>
+        </div>
+      </div>
+      <div class="card">
+        <table>
+          <thead>
+            <tr><th>Answer type</th><th>Aggregation method</th><th>Example</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Discrete class labels</td><td>Majority vote (mode)</td><td>POSITIVE/NEGATIVE/NEUTRAL</td></tr>
+            <tr><td>Numeric values</td><td>Median (robust to outliers)</td><td>Dollar amounts, counts</td></tr>
+            <tr><td>Free-form text</td><td>LLM summary of all responses</td><td>"Synthesize these N answers"</td></tr>
+            <tr><td>Rankings</td><td>Borda count or rank aggregation</td><td>Top-k recommendations</td></tr>
+            <tr><td>Binary (yes/no)</td><td>Threshold (e.g., &gt;50% say yes)</td><td>Eligibility decisions</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Decision Framework</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Use self-consistency when</div>
+            <ul>
+              <li>Task is high-stakes (medical, legal, financial decisions).</li>
+              <li>Single CoT accuracy is insufficient.</li>
+              <li>Discrete answers exist to vote over.</li>
+              <li>Parallel API calls are feasible in your latency budget.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Skip self-consistency when</div>
+            <ul>
+              <li>Single CoT already achieves acceptable accuracy.</li>
+              <li>Latency budget is under 2 seconds (N calls multiply latency).</li>
+              <li>Cost is prohibitive (N × single call cost).</li>
+              <li>Task produces open-ended text with no clear answer to vote on.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — Temperature = 0 kills diversity</div>
+          <p>At temperature 0 (greedy decoding), all N samples produce identical output — you're paying N × cost for zero benefit. Always use temperature &gt; 0 for self-consistency.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — Consistent but wrong</div>
+          <p>If the model has a systematic bias on a problem type, all N samples will consistently converge on the wrong answer. Self-consistency improves random errors but not systematic biases.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — Hard to aggregate free-form answers</div>
+          <p>For open-ended generation (essays, summaries), there's no clear vote. Use self-consistency for extraction and classification tasks; use reflection for open-ended generation.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Interview question</div>
+          <p>Your medical Q&amp;A system uses self-consistency with N=20. You notice all 20 samples agree on the wrong answer for rare conditions. Why? What's the fix?</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Self-consistency audit</div>
+          <p>You sample N=5 on a refund eligibility question. Results: APPROVED, APPROVED, DENIED, APPROVED, DENIED. What is your final answer? What confidence level is this? How would you present this to a user?</p>
+        </div>
+        <details>
+          <summary>Suggested approach</summary>
+          <ul>
+            <li><strong>Final answer:</strong> APPROVED (3/5 = 60% majority)</li>
+            <li><strong>Confidence:</strong> Moderate — 60% isn't high. For a high-stakes decision, increase N or escalate to human review.</li>
+            <li><strong>User presentation:</strong> "Based on our assessment, your refund has been approved. Note: our system flagged this as borderline — a team member will review within 24 hours."</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>Why does majority vote over multiple CoT samples improve accuracy?</strong>
+              <p>Correct answers tend to converge on the same value via many reasoning paths. Random errors scatter to different values. Majority vote selects the convergent attractor over scattered errors.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>What temperature should you use and why?</strong>
+              <p>0.5–0.8. Low enough to maintain coherent reasoning, high enough to produce diverse paths. Temperature 0 makes all samples identical — no ensemble benefit.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>When does self-consistency fail to help?</strong>
+              <p>When the model has a systematic bias — all samples converge on the same wrong answer. Self-consistency helps random errors, not systematic biases introduced by training data or prompt framing.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaway</div>
+          <p>N completions → aggregate → most consistent answer. Use temperature 0.5–0.8. N=10 is the cost-effective sweet spot. Works for discrete answers; not for open-ended text without a clear vote.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="06-tree-of-thought-prompting.html">
+        <div>
+          <div class="dir">Previous</div>
+          <div class="title">Tree-of-Thought Prompting</div>
+        </div>
+      </a>
+      <a class="next" href="08-reflection-in-prompts.html">
+        <div>
+          <div class="dir">Next</div>
+          <div class="title">Reflection in Prompts</div>
+        </div>
+      </a>
+    </nav>
+
+    <footer class="footer">AI Genius · Pillar 2 / Byte 7 · Self-Consistency</footer>
+  </div>
+</body>
+</html>

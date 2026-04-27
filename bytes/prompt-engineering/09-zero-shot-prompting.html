@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Zero-Shot Prompting — AI Genius Byte 9</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 9 · Pillar 2 · Prompt Engineering</div>
+          <h1>Zero-Shot <span class="gradient">Prompting</span></h1>
+          <p>Zero-shot prompting asks a model to complete a task with no worked examples in the prompt — just a clear instruction. Modern large language models handle a surprising breadth of tasks this way, making zero-shot the fastest and cheapest starting point for any prompting strategy.</p>
+          <div class="formula">task description alone → model → answer (no examples needed)</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the structure</a>
+            <a class="btn" href="#quiz">Quiz yourself</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Zero-shot prompt structure: task instruction goes directly to model, producing output with no examples">
+            <defs>
+              <linearGradient id="taskGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="rgba(59,130,246,0.45)"/>
+                <stop offset="100%" stop-color="rgba(59,130,246,0.1)"/>
+              </linearGradient>
+              <linearGradient id="modelGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="rgba(139,92,246,0.45)"/>
+                <stop offset="100%" stop-color="rgba(139,92,246,0.1)"/>
+              </linearGradient>
+              <linearGradient id="outGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="rgba(16,185,129,0.45)"/>
+                <stop offset="100%" stop-color="rgba(16,185,129,0.1)"/>
+              </linearGradient>
+              <marker id="zsArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- Task block -->
+            <rect x="20" y="24" width="340" height="64" rx="16" fill="url(#taskGrad)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="38" y="48" fill="#93c5fd" font-size="11" font-weight="900">TASK INSTRUCTION</text>
+            <text x="38" y="66" fill="#dbeafe" font-size="12" class="mono">Classify this sentiment: "Great product!"</text>
+            <text x="38" y="82" fill="#7dd3fc" font-size="10">no examples · no demonstrations · just intent</text>
+            <!-- No-examples indicator -->
+            <rect x="20" y="104" width="340" height="38" rx="12" fill="rgba(244,63,94,0.07)" stroke="rgba(244,63,94,0.3)" stroke-width="1" stroke-dasharray="5,4"/>
+            <text x="190" y="127" text-anchor="middle" fill="#fca5a5" font-size="11" font-weight="700">[ no examples block — zero-shot means this is empty ]</text>
+            <!-- Arrow down -->
+            <line x1="190" y1="148" x2="190" y2="166" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#zsArrow)"/>
+            <!-- Model block -->
+            <rect x="20" y="170" width="340" height="54" rx="16" fill="url(#modelGrad)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="38" y="192" fill="#c4b5fd" font-size="11" font-weight="900">LLM (pretrained knowledge)</text>
+            <text x="38" y="210" fill="#e9d5ff" font-size="11">Applies learned patterns from pretraining</text>
+            <!-- Arrow down -->
+            <line x1="190" y1="230" x2="190" y2="248" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#zsArrow)"/>
+            <!-- Output block -->
+            <rect x="20" y="252" width="340" height="38" rx="16" fill="url(#outGrad)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="38" y="270" fill="#86efac" font-size="11" font-weight="900">OUTPUT</text>
+            <text x="120" y="270" fill="#d1fae5" font-size="11" class="mono">Positive</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Why zero-shot breaks down</div>
+          <p>Before large pretrained models, every classification or extraction task required labeled training data. Even with modern LLMs, zero-shot fails on <strong>ambiguous tasks</strong>, <strong>niche domains</strong>, and any situation where the model hasn't seen enough similar patterns during pretraining to generalize reliably.</p>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Symptom</th><th>Root cause</th><th>Fix</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Model answers a different question</td><td>Task framing is ambiguous</td><td>Add explicit output format or constraint</td></tr>
+            <tr><td>Inconsistent format across calls</td><td>No structural anchor in the prompt</td><td>Specify exact output structure or switch to few-shot</td></tr>
+            <tr><td>Wrong answers on rare domains</td><td>Sparse pretraining data for that topic</td><td>Provide examples (few-shot) or relevant context</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">Mental model</div>
+          <p>Think of zero-shot as asking a <strong>highly-read expert</strong> who has studied millions of documents but hasn't seen your specific problem before. They can often figure it out from context — but only if you ask clearly. Ambiguous instructions produce ambiguous answers.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">Weak zero-shot</div>
+            <p>Vague task, no output constraint, no role context. Model guesses format and depth.</p>
+            <div class="chips">
+              <span class="chip">inconsistent</span>
+              <span class="chip">verbose</span>
+              <span class="chip">unpredictable</span>
+            </div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Strong zero-shot</div>
+            <p>Clear task verb, explicit output format, role framing. Model knows exactly what to produce.</p>
+            <div class="chips">
+              <span class="chip">precise</span>
+              <span class="chip">reproducible</span>
+              <span class="chip">fast</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>Formal Definition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>A <strong>zero-shot prompt</strong> contains only the task description — no input/output demonstration pairs. The model must generalize from its pretraining distribution to complete the task. This contrasts with <strong>few-shot prompting</strong> (1–10 examples) and <strong>fine-tuning</strong> (gradient updates on examples).</p>
+        <table>
+          <thead>
+            <tr><th>Approach</th><th>Examples in prompt</th><th>Cost</th><th>Best for</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Zero-shot</td><td>0</td><td>Lowest token count</td><td>Common tasks, clear instructions</td></tr>
+            <tr><td>One-shot</td><td>1</td><td>Low</td><td>Format anchoring with single demo</td></tr>
+            <tr><td>Few-shot</td><td>2–10</td><td>Moderate</td><td>Niche tasks, ambiguous formats</td></tr>
+            <tr><td>Fine-tuning</td><td>Hundreds–thousands (training)</td><td>Highest</td><td>Consistent edge-case behavior at scale</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>The Visual</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" role="img" aria-label="Zero-shot vs few-shot prompt structure comparison and task framing strategies">
+            <defs>
+              <marker id="vizArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- Zero-shot column -->
+            <text x="190" y="22" text-anchor="middle" fill="#93c5fd" font-size="13" font-weight="900">ZERO-SHOT</text>
+            <rect x="30" y="34" width="320" height="52" rx="14" fill="rgba(59,130,246,0.15)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="190" y="57" text-anchor="middle" fill="#93c5fd" font-size="12" font-weight="700">Task instruction only</text>
+            <text x="190" y="74" text-anchor="middle" fill="#7dd3fc" font-size="10">"Classify the sentiment of this review."</text>
+            <rect x="30" y="102" width="320" height="40" rx="14" fill="rgba(244,63,94,0.08)" stroke="rgba(244,63,94,0.3)" stroke-width="1" stroke-dasharray="5,3"/>
+            <text x="190" y="126" text-anchor="middle" fill="#fca5a5" font-size="11">[ examples block — absent ]</text>
+            <line x1="190" y1="148" x2="190" y2="162" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#vizArrow)"/>
+            <rect x="30" y="166" width="320" height="40" rx="14" fill="rgba(16,185,129,0.15)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="190" y="190" text-anchor="middle" fill="#86efac" font-size="12">Output: Positive / Negative / Neutral</text>
+
+            <!-- Divider -->
+            <line x1="380" y1="20" x2="380" y2="320" stroke="rgba(255,255,255,0.1)" stroke-width="1" stroke-dasharray="6,4"/>
+
+            <!-- Few-shot column -->
+            <text x="570" y="22" text-anchor="middle" fill="#c4b5fd" font-size="13" font-weight="900">FEW-SHOT (for comparison)</text>
+            <rect x="400" y="34" width="330" height="52" rx="14" fill="rgba(139,92,246,0.15)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="565" y="57" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="700">Task instruction</text>
+            <text x="565" y="74" text-anchor="middle" fill="#a78bfa" font-size="10">"Classify the sentiment of this review."</text>
+            <rect x="400" y="102" width="330" height="60" rx="14" fill="rgba(139,92,246,0.1)" stroke="#8b5cf6" stroke-width="1"/>
+            <text x="420" y="122" fill="#c4b5fd" font-size="10" font-weight="700">Example 1:</text>
+            <text x="420" y="137" fill="#e9d5ff" font-size="10" class="mono">"Loved it!" → Positive</text>
+            <text x="420" y="152" fill="#e9d5ff" font-size="10" class="mono">"Terrible." → Negative</text>
+            <line x1="565" y1="168" x2="565" y2="182" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#vizArrow)"/>
+            <rect x="400" y="186" width="330" height="40" rx="14" fill="rgba(16,185,129,0.15)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="565" y="210" text-anchor="middle" fill="#86efac" font-size="12">Output: more consistent, format-anchored</text>
+
+            <!-- Task framing strategies box -->
+            <rect x="30" y="240" width="700" height="86" rx="16" fill="rgba(0,0,0,0.28)" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+            <text x="380" y="262" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="700">ZERO-SHOT TASK FRAMING STRATEGIES</text>
+            <text x="80" y="284" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">Role framing</text>
+            <text x="80" y="300" text-anchor="middle" fill="#94a3b8" font-size="10">"You are a classifier..."</text>
+            <text x="240" y="284" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">Output constraint</text>
+            <text x="240" y="300" text-anchor="middle" fill="#94a3b8" font-size="10">Reply with one word only</text>
+            <text x="420" y="284" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">Task verb clarity</text>
+            <text x="420" y="300" text-anchor="middle" fill="#94a3b8" font-size="10">Classify / Summarize / Extract</text>
+            <text x="610" y="284" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">Format anchor</text>
+            <text x="610" y="300" text-anchor="middle" fill="#94a3b8" font-size="10">JSON / bullet / single sentence</text>
+          </svg>
+          <p style="font-size:12px;color:var(--soft);margin-top:8px;text-align:center;">Zero-shot skips the examples block entirely. Strong framing compensates for the lack of demonstrations.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>The Code</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>A well-structured zero-shot prompt combines a role-framing system message with a clear task instruction and an explicit output constraint. No examples needed.</p>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">Weak zero-shot</div>
+            <div class="code"><span class="kw">import</span> anthropic
+
+client = anthropic.Anthropic()
+response = client.messages.create(
+  model=<span class="str">"claude-opus-4-5"</span>,
+  max_tokens=<span class="num">256</span>,
+  messages=[{
+    <span class="str">"role"</span>: <span class="str">"user"</span>,
+    <span class="str">"content"</span>: <span class="str">"What do you think about this review: "
+               "'The battery dies in 2 hours.'"</span>
+  }]
+)
+<span class="cm"># Vague — model may give an essay instead of a label</span></div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Strong zero-shot</div>
+            <div class="code"><span class="kw">import</span> anthropic
+
+client = anthropic.Anthropic()
+response = client.messages.create(
+  model=<span class="str">"claude-opus-4-5"</span>,
+  max_tokens=<span class="num">16</span>,
+  system=<span class="str">"You are a sentiment classifier. "
+         "Reply with exactly one word: "
+         "Positive, Negative, or Neutral."</span>,
+  messages=[{
+    <span class="str">"role"</span>: <span class="str">"user"</span>,
+    <span class="str">"content"</span>: <span class="str">"Review: 'The battery dies in 2 hours.'"</span>
+  }]
+)
+<span class="cm"># Output: "Negative" — precise, no examples needed</span>
+print(response.content[<span class="num">0</span>].text)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Under the Hood</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">Why zero-shot works at scale</div>
+          <p>Large language models are pretrained on vast corpora containing countless examples of tasks being performed — classification, summarization, translation, extraction — described in natural language. Zero-shot prompting <strong>activates these implicit demonstrations</strong> from pretraining. The model has, in effect, already seen millions of shot examples; your prompt just needs to point at the right task pattern.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 160" role="img" aria-label="Pretraining implicit knowledge enabling zero-shot generalization">
+            <rect x="30" y="30" width="200" height="100" rx="18" fill="rgba(59,130,246,0.1)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="130" y="58" text-anchor="middle" fill="#93c5fd" font-size="13" font-weight="900">Pretraining Corpus</text>
+            <text x="130" y="78" text-anchor="middle" fill="#7dd3fc" font-size="10">billions of tokens including</text>
+            <text x="130" y="94" text-anchor="middle" fill="#7dd3fc" font-size="10">implicit task demonstrations</text>
+            <text x="130" y="110" text-anchor="middle" fill="#64748b" font-size="10">classification, Q&amp;A, translation...</text>
+            <line x1="232" y1="80" x2="280" y2="80" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#zsArrow)"/>
+            <rect x="282" y="30" width="196" height="100" rx="18" fill="rgba(139,92,246,0.1)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="380" y="58" text-anchor="middle" fill="#c4b5fd" font-size="13" font-weight="900">LLM Weights</text>
+            <text x="380" y="78" text-anchor="middle" fill="#a78bfa" font-size="10">implicit task knowledge</text>
+            <text x="380" y="94" text-anchor="middle" fill="#a78bfa" font-size="10">compressed into parameters</text>
+            <line x1="480" y1="80" x2="528" y2="80" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#zsArrow)"/>
+            <rect x="530" y="30" width="200" height="100" rx="18" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="630" y="58" text-anchor="middle" fill="#86efac" font-size="13" font-weight="900">Zero-Shot Prompt</text>
+            <text x="630" y="78" text-anchor="middle" fill="#6ee7b7" font-size="10">activates matching task</text>
+            <text x="630" y="94" text-anchor="middle" fill="#6ee7b7" font-size="10">pattern from pretraining</text>
+            <text x="630" y="110" text-anchor="middle" fill="#64748b" font-size="10">no runtime examples needed</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Mental Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>The expert who has read everything</h3>
+        <p>Zero-shot is asking a generalist who has read millions of books — no need to hand them a sample before asking a question. But you still need to ask clearly. <strong>Task verb + output constraint + role framing</strong> is the recipe for a strong zero-shot prompt.</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>Zero-shot = clear instruction + explicit output format. Skip examples when the task is common and instructions are unambiguous. Add examples only when zero-shot produces inconsistent or incorrect results.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>When Zero-Shot Works</h2>
+        </div>
+      </div>
+      <div class="card">
+        <table>
+          <thead>
+            <tr><th>Task type</th><th>Zero-shot reliability</th><th>Reason</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Sentiment classification</td><td>High</td><td>Universally represented in pretraining</td></tr>
+            <tr><td>Text summarization</td><td>High</td><td>Common writing task with clear patterns</td></tr>
+            <tr><td>Translation (major languages)</td><td>High</td><td>Abundant multilingual pretraining data</td></tr>
+            <tr><td>Niche domain extraction</td><td>Medium</td><td>Sparse pretraining; format anchoring helps</td></tr>
+            <tr><td>Custom label taxonomies</td><td>Low</td><td>Labels not in pretraining; few-shot required</td></tr>
+            <tr><td>Novel reasoning chains</td><td>Low</td><td>No implicit pattern to activate; CoT or few-shot needed</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Zero-Shot vs Few-Shot Tradeoffs</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Choose zero-shot when</div>
+            <ul>
+              <li>Task is common and well-represented in pretraining</li>
+              <li>Token budget is tight (examples are expensive)</li>
+              <li>Latency matters (shorter prompt = faster)</li>
+              <li>Output format is simple (single word, yes/no, short phrase)</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Switch to few-shot when</div>
+            <ul>
+              <li>Output format is novel or tightly specified</li>
+              <li>Domain is niche or uncommon in training data</li>
+              <li>Zero-shot gives inconsistent or wrong results</li>
+              <li>Exact label vocabulary matters (custom taxonomy)</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — Vague task verbs</div>
+          <p>"Tell me about this" is not a task. Use action verbs: classify, summarize, extract, translate, rewrite, rank. Vague instructions produce verbose, off-target responses.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — No output constraint</div>
+          <p>Without format guidance, models default to paragraph-form answers. If you need a single label or a JSON object, say so explicitly. Leaving format open invites inconsistency across calls.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — Assuming zero-shot always beats few-shot on cost</div>
+          <p>Zero-shot uses fewer tokens per call, but if it requires multiple retries due to bad outputs, the total cost can exceed a well-structured few-shot prompt that succeeds on the first try.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Interview question</div>
+          <p>A zero-shot classification prompt returns correct answers 80% of the time but in inconsistent formats. What are two strategies to improve format consistency without switching to few-shot?</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Zero-shot framing drill</div>
+          <p>Improve each weak prompt into a strong zero-shot prompt by adding role framing, a clear task verb, and an output constraint:</p>
+          <ul>
+            <li>"What about this email: 'Your account is suspended.'"</li>
+            <li>"This article is about climate change. Thoughts?"</li>
+            <li>"Is this Python code good? <em>[code snippet]</em>"</li>
+          </ul>
+        </div>
+        <details>
+          <summary>Suggested rewrites</summary>
+          <ul>
+            <li>"You are an email classifier. Classify the intent of this email in one word (Spam, Alert, Marketing, Transactional): 'Your account is suspended.'"</li>
+            <li>"You are a news editor. Summarize the following article in one sentence of 20 words or fewer: [article]"</li>
+            <li>"You are a senior Python engineer. Review this code and reply with only: Approved, Needs Minor Changes, or Needs Major Refactor. Provide a one-sentence reason. [code snippet]"</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>What distinguishes a zero-shot prompt from a few-shot prompt?</strong>
+              <p>A zero-shot prompt contains only the task description with no input/output demonstration pairs. A few-shot prompt includes one or more worked examples before the actual query.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>Why can large language models perform tasks zero-shot without runtime examples?</strong>
+              <p>Pretraining on vast corpora implicitly encodes patterns for many tasks. The model has internalized countless demonstrations during training; a clear prompt activates the matching pattern.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>Name two prompt elements that improve zero-shot reliability without adding examples.</strong>
+              <p>Role framing (e.g., "You are a classifier") and explicit output constraints (e.g., "Reply with exactly one word"). Together they reduce ambiguity and anchor the model's response format.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaway</div>
+          <p>Zero-shot = task description alone, no examples. It works when tasks are common and instructions are precise. Strengthen it with role framing + output constraints before adding examples.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="08-reflection-in-prompts.html">
+        <div>
+          <div class="dir">Previous</div>
+          <div class="title">Reflection in Prompts</div>
+        </div>
+      </a>
+      <a class="next" href="10-output-format-constraints.html">
+        <div>
+          <div class="dir">Next</div>
+          <div class="title">Output Format Constraints</div>
+        </div>
+      </a>
+    </nav>
+
+    <footer class="footer">AI Genius · Pillar 2 / Byte 9 · Zero-Shot Prompting</footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SDK Ergonomics — AI Genius Byte 25</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#code">Code</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 25 · Pillar 3 · AI Tools &amp; APIs</div>
+          <h1>SDK <span class="gradient">Ergonomics</span></h1>
+          <p>Raw SDK calls scattered across a codebase become unmanageable. Clean AI API code uses type hints, dataclasses for structured I/O, factory functions for clients, and mock-friendly abstractions for testing. These patterns turn fragile scripts into maintainable production services.</p>
+          <div class="formula">type hints + dataclasses + factory client + mock interface = maintainable AI code</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the patterns</a>
+            <a class="btn" href="#code">Jump to code</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="SDK ergonomics layers showing raw SDK at bottom wrapped by typed functions and testable service at top">
+            <defs>
+              <linearGradient id="ergGrad" x1="0%" y1="100%" x2="0%" y2="0%">
+                <stop offset="0%" style="stop-color:#f43f5e;stop-opacity:0.2"/>
+                <stop offset="50%" style="stop-color:#f59e0b;stop-opacity:0.2"/>
+                <stop offset="100%" style="stop-color:#10b981;stop-opacity:0.2"/>
+              </linearGradient>
+            </defs>
+            <text x="190" y="26" text-anchor="middle" fill="#64748b" font-size="11" font-weight="700">Ergonomic Layers</text>
+            <!-- Raw SDK -->
+            <rect x="40" y="240" width="300" height="40" rx="10" fill="rgba(244,63,94,0.15)" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="190" y="264" text-anchor="middle" fill="#fca5a5" font-size="12" font-weight="700">Raw SDK — client.chat.completions.create()</text>
+            <!-- Typed wrapper -->
+            <rect x="40" y="184" width="300" height="44" rx="10" fill="rgba(245,158,11,0.15)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="190" y="204" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">Typed wrapper — chat(prompt: str) → str</text>
+            <text x="190" y="222" text-anchor="middle" fill="#64748b" font-size="10">type hints + dataclasses + error handling</text>
+            <!-- Service layer -->
+            <rect x="40" y="122" width="300" height="50" rx="10" fill="rgba(59,130,246,0.15)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="190" y="144" text-anchor="middle" fill="#93c5fd" font-size="12" font-weight="700">Service layer — AIService(client)</text>
+            <text x="190" y="162" text-anchor="middle" fill="#64748b" font-size="10">injectable, retries, cost tracking</text>
+            <!-- Testable interface -->
+            <rect x="40" y="60" width="300" height="50" rx="10" fill="rgba(16,185,129,0.15)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="190" y="82" text-anchor="middle" fill="#86efac" font-size="12" font-weight="700">Protocol / ABC — AIClientProtocol</text>
+            <text x="190" y="100" text-anchor="middle" fill="#64748b" font-size="10">mock in tests, swap implementations</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 1</div><h2>The Pain</h2></div></div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">The spaghetti SDK mess</div>
+          <p>Six months into a project: <code>client.chat.completions.create(model="gpt-4o", messages=[...])</code> appears in 47 different files. The model name is hardcoded. No type hints tell you what <code>messages</code> should contain. Tests all make real API calls (slow, costly). When OpenAI releases gpt-5, you update 47 files. Good SDK ergonomics means this update is a one-line change in a central config.</p>
+        </div>
+        <table>
+          <thead><tr><th>Anti-pattern</th><th>Problem</th><th>Fix</th></tr></thead>
+          <tbody>
+            <tr><td>Inline <code>client.chat.completions.create()</code> everywhere</td><td>Duplicated boilerplate, hard to update</td><td>Wrap in typed function</td></tr>
+            <tr><td>No type hints on message dicts</td><td>Pass wrong keys silently</td><td>Use TypedDict or dataclass</td></tr>
+            <tr><td>Test calls hit real API</td><td>Slow, costs money, flaky</td><td>Inject mock via Protocol</td></tr>
+            <tr><td>Hardcoded model string everywhere</td><td>Update 47 files for model change</td><td>Single config constant</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 2</div><h2>The Intuition</h2></div></div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">Treat the SDK like a third-party library — abstract it</div>
+          <p>In any well-designed system, you don't call database driver methods directly throughout your business logic — you put them behind a repository layer. The same principle applies to AI SDKs. Your business logic should call <code>ai_service.answer(question)</code> not <code>client.chat.completions.create(model="gpt-4o", messages=[{"role": "user", "content": question}])</code>. The abstraction enables testing, model swapping, and consistent error handling.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">Scattered raw SDK calls</div>
+            <p>Every module creates its own client, hardcodes the model, handles errors differently. Tests hit real APIs. A config change requires grep-and-replace across the codebase.</p>
+            <div class="chips"><span class="chip">no testability</span><span class="chip">scattered config</span></div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Typed service abstraction</div>
+            <p>One client factory, one service class, typed inputs/outputs, injectable mock for tests. Model change = one constant. New provider = swap implementation.</p>
+            <div class="chips"><span class="chip">injectable mock</span><span class="chip">single config</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 3</div><h2>The Formal Definition</h2></div></div>
+      <div class="card">
+        <p>Python's <code>typing.Protocol</code> and <code>@dataclass</code> are the key tools for ergonomic AI code. A <strong>Protocol</strong> defines a structural interface — any class with the right methods satisfies it, without inheritance. This enables duck-typed mocking without heavyweight DI frameworks. <strong>Dataclasses</strong> replace ad-hoc dicts for structured message/response types, giving you IDE autocomplete and runtime validation.</p>
+        <table>
+          <thead><tr><th>Pattern</th><th>Purpose</th><th>Python tool</th></tr></thead>
+          <tbody>
+            <tr><td>Typed message structs</td><td>Catch wrong keys at type-check time</td><td><code>@dataclass</code> or TypedDict</td></tr>
+            <tr><td>Client factory</td><td>Single creation point, env-loaded key</td><td>Factory function / singleton</td></tr>
+            <tr><td>Service interface</td><td>Business logic decoupled from SDK</td><td><code>Protocol</code> / ABC</td></tr>
+            <tr><td>Mock implementation</td><td>Fast, free tests without real API</td><td>Class implementing Protocol</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head"><div><div class="section-kicker">Section 4</div><h2>The Visual</h2></div></div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" role="img" aria-label="Testing strategy showing mock AI client injected into service layer enabling unit tests without real API calls">
+            <defs>
+              <marker id="ergArr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- Protocol -->
+            <rect x="280" y="20" width="200" height="50" rx="12" fill="rgba(99,102,241,0.15)" stroke="#6366f1" stroke-width="2"/>
+            <text x="380" y="48" text-anchor="middle" fill="#a5b4fc" font-size="13" font-weight="700">AIClientProtocol</text>
+            <!-- Real impl -->
+            <rect x="40" y="100" width="200" height="50" rx="12" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="140" y="128" text-anchor="middle" fill="#86efac" font-size="12" font-weight="700">OpenAIClient (prod)</text>
+            <!-- Mock impl -->
+            <rect x="520" y="100" width="200" height="50" rx="12" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="620" y="128" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">MockAIClient (test)</text>
+            <!-- Lines from Protocol -->
+            <line x1="330" y1="72" x2="200" y2="100" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#ergArr)"/>
+            <line x1="430" y1="72" x2="560" y2="100" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#ergArr)"/>
+            <!-- Service uses protocol -->
+            <rect x="280" y="170" width="200" height="40" rx="10" fill="rgba(59,130,246,0.1)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="380" y="194" text-anchor="middle" fill="#93c5fd" font-size="12" font-weight="700">AIService(client: Protocol)</text>
+            <line x1="140" y1="152" x2="320" y2="170" stroke="#10b981" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#ergArr)"/>
+            <line x1="620" y1="152" x2="440" y2="170" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#ergArr)"/>
+          </svg>
+          <p style="font-size:12px;color:var(--soft);margin-top:8px;text-align:center;">The service depends on the Protocol, not the concrete implementation. Production uses the real client; tests inject the mock — same interface, no API calls.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="code">
+      <div class="section-head"><div><div class="section-kicker">Section 5</div><h2>The Code</h2></div></div>
+      <div class="card">
+        <p>Protocol + dataclass + factory = the ergonomic triad for clean AI code.</p>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">Anti-pattern — raw SDK everywhere</div>
+            <div class="code"><span class="cm"># Repeated in 47 files — untestable, unupdatable</span>
+<span class="kw">import</span> openai
+client = openai.OpenAI(api_key=<span class="str">"sk-..."</span>)  <span class="cm"># hardcoded!</span>
+resp = client.chat.completions.create(
+    model=<span class="str">"gpt-4o"</span>,  <span class="cm"># in every file</span>
+    messages=[{<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: q}]
+)
+answer = resp.choices[<span class="num">0</span>].message.content</div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Ergonomic — typed service</div>
+            <div class="code"><span class="kw">from</span> typing <span class="kw">import</span> Protocol
+<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass
+
+<span class="kw">class</span> <span class="fn">AIClientProtocol</span>(Protocol):
+    <span class="kw">def</span> <span class="fn">complete</span>(self, prompt: str) -&gt; str: ...
+
+@dataclass
+<span class="kw">class</span> <span class="fn">OpenAIService</span>:
+    client: OpenAI
+    model: str = <span class="str">"gpt-4o-mini"</span>
+
+    <span class="kw">def</span> <span class="fn">complete</span>(self, prompt: str) -&gt; str:
+        resp = self.client.chat.completions.create(
+            model=self.model,
+            messages=[{<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: prompt}]
+        )
+        <span class="kw">return</span> resp.choices[<span class="num">0</span>].message.content
+
+<span class="cm"># Factory — reads key from env once</span>
+<span class="kw">def</span> <span class="fn">make_ai_service</span>() -&gt; AIClientProtocol:
+    <span class="kw">return</span> OpenAIService(client=OpenAI())</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 6</div><h2>Under the Hood — Mock for Tests</h2></div></div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">Writing a mock AI client for unit tests</div>
+          <p>A mock AI client implements the same Protocol but returns deterministic responses without making API calls. Tests run in milliseconds, cost nothing, and work offline. Use <code>pytest</code> fixtures to inject the mock. The business logic under test never knows it's talking to a mock — that's the power of the Protocol interface.</p>
+        </div>
+        <div class="code"><span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass, field
+
+@dataclass
+<span class="kw">class</span> <span class="fn">MockAIService</span>:
+    <span class="str">"""In-memory stub — no API calls."""</span>
+    responses: list[str] = field(default_factory=<span class="kw">lambda</span>: [<span class="str">"mock answer"</span>])
+    call_count: int = <span class="num">0</span>
+    call_log: list[str] = field(default_factory=list)
+
+    <span class="kw">def</span> <span class="fn">complete</span>(self, prompt: str) -&gt; str:
+        self.call_count += <span class="num">1</span>
+        self.call_log.append(prompt)
+        idx = min(self.call_count - <span class="num">1</span>, len(self.responses) - <span class="num">1</span>)
+        <span class="kw">return</span> self.responses[idx]
+
+<span class="cm"># pytest test using the mock</span>
+<span class="kw">def</span> <span class="fn">test_summarizer_calls_ai_once</span>():
+    mock = MockAIService(responses=[<span class="str">"Summary: short version."</span>])
+    svc = Summarizer(ai_client=mock)  <span class="cm"># inject mock</span>
+    result = svc.summarize(<span class="str">"Long article text..."</span>)
+    <span class="kw">assert</span> mock.call_count == <span class="num">1</span>
+    <span class="kw">assert</span> result == <span class="str">"Summary: short version."</span></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 7</div><h2>Mental Model</h2></div></div>
+      <div class="card">
+        <h3>The SDK is a detail — wrap it like you'd wrap a database</h3>
+        <p>No one writes raw SQL directly in Django views — they use models and repositories. No one writes raw HTTP calls in Flask endpoints — they use service classes. AI SDKs deserve the same treatment. The <code>client.chat.completions.create()</code> call is an implementation detail. Your app's interface to AI should be <code>ai.answer(question)</code>, <code>ai.summarize(text)</code>, <code>ai.classify(content)</code>. The SDK is just a transport layer.</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>Use typing.Protocol to define the interface — enables mock injection in tests. Use @dataclass for typed AI service classes. Use factory functions to create clients from env vars. Mock returns deterministic responses — tests run in ms, cost nothing. Model string in one constant — one update to change everywhere. Never scatter raw client calls; wrap in a service layer.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 8</div><h2>Structured Output with Pydantic</h2></div></div>
+      <div class="card">
+        <p>When the LLM must return structured data, use OpenAI's <code>parse()</code> with a Pydantic model for guaranteed-valid JSON output with type-safe access.</p>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 160" role="img" aria-label="Pydantic structured output flow showing user prompt through parse call to typed Python dataclass">
+            <defs><marker id="pdArr" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><polygon points="0,0 7,2.5 0,5" fill="#22d3ee"/></marker></defs>
+            <rect x="20" y="50" width="140" height="60" rx="10" fill="rgba(99,102,241,0.1)" stroke="#6366f1" stroke-width="1.5"/>
+            <text x="90" y="75" text-anchor="middle" fill="#a5b4fc" font-size="11" font-weight="700">User prompt</text>
+            <text x="90" y="93" text-anchor="middle" fill="#64748b" font-size="10">"Extract: name, age"</text>
+            <line x1="162" y1="80" x2="192" y2="80" stroke="#22d3ee" stroke-width="2" marker-end="url(#pdArr)"/>
+            <rect x="194" y="50" width="220" height="60" rx="10" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="304" y="75" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">client.beta.chat</text>
+            <text x="304" y="93" text-anchor="middle" fill="#fde68a" font-size="11">.completions.parse()</text>
+            <line x1="416" y1="80" x2="446" y2="80" stroke="#22d3ee" stroke-width="2" marker-end="url(#pdArr)"/>
+            <rect x="448" y="50" width="280" height="60" rx="10" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="588" y="75" text-anchor="middle" fill="#86efac" font-size="11" font-weight="700">Person(name="Alice", age=30)</text>
+            <text x="588" y="93" text-anchor="middle" fill="#64748b" font-size="10">Pydantic model — typed, validated</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 9</div><h2>Decision Framework</h2></div></div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Always do</div>
+            <ul>
+              <li>Wrap all SDK calls in a typed service class with a Protocol interface.</li>
+              <li>Use a factory function to create the real client (reads env vars).</li>
+              <li>Write a mock implementation for all tests — no real API calls in unit tests.</li>
+              <li>Use Pydantic / dataclass for structured outputs instead of manual JSON parsing.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Avoid</div>
+            <ul>
+              <li>Never scatter raw <code>client.chat.completions.create()</code> across business logic.</li>
+              <li>Never hardcode model strings in more than one place.</li>
+              <li>Never test against the real API in unit tests — use integration tests for that.</li>
+              <li>Avoid <code>response.choices[0].message.content</code> in business logic — put it in the service.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head"><div><div class="section-kicker">Section 10</div><h2>Pitfalls</h2></div></div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — Testing implementation, not behavior</div>
+          <p>Tests should assert on what the service <em>returns</em>, not on how many times <code>create()</code> was called with exact parameters. Test behavior: given input X, output is Y. The mock enables this without brittle parameter matching. Over-specifying mock expectations makes tests fragile to refactoring.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — Protocol with too many methods</div>
+          <p>A Protocol with 15 methods requires a 15-method mock. Keep interfaces focused: one method per user intent (answer, summarize, classify). Use separate protocols for separate capabilities rather than one god-protocol.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — Forgetting async variants</div>
+          <p>If your production code uses <code>AsyncOpenAI</code>, your mock must also be async — all methods must be <code>async def</code>. A sync mock injected into async code will cause <code>RuntimeError: coroutine was never awaited</code>. Maintain separate sync and async mock implementations or use <code>AsyncMock</code> from <code>unittest.mock</code>.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Interview insight</div>
+          <p>On testable AI code: "The key pattern is dependency injection via Protocol. The production service takes any object satisfying the Protocol — real client in production, mock in tests. Tests run at millisecond speed with zero API cost and deterministic responses. This is standard software engineering applied to AI — the SDK is just another external dependency to abstract."</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 11</div><h2>Practice</h2></div></div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Coding drill</div>
+          <p>Build a complete typed <code>SentimentClassifier</code> using the ergonomic pattern: (1) define an <code>AIClientProtocol</code> with a <code>complete(prompt: str) → str</code> method, (2) implement <code>SentimentClassifier</code> as a dataclass that uses the protocol, (3) write a <code>MockAIClient</code>, (4) write a test using the mock that verifies the classifier returns "positive" for a positive sentence without making any API calls.</p>
+        </div>
+        <details>
+          <summary>Suggested answer</summary>
+          <div class="code"><span class="kw">from</span> typing <span class="kw">import</span> Protocol
+<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass
+
+<span class="kw">class</span> <span class="fn">AIClientProtocol</span>(Protocol):
+    <span class="kw">def</span> <span class="fn">complete</span>(self, prompt: str) -&gt; str: ...
+
+@dataclass
+<span class="kw">class</span> <span class="fn">SentimentClassifier</span>:
+    client: AIClientProtocol
+
+    <span class="kw">def</span> <span class="fn">classify</span>(self, text: str) -&gt; str:
+        prompt = <span class="str">f"Classify sentiment as positive/negative/neutral: </span>{text}<span class="str">"</span>
+        result = self.client.complete(prompt).strip().lower()
+        <span class="kw">return</span> result <span class="kw">if</span> result <span class="kw">in</span> (<span class="str">"positive"</span>, <span class="str">"negative"</span>, <span class="str">"neutral"</span>) <span class="kw">else</span> <span class="str">"neutral"</span>
+
+@dataclass
+<span class="kw">class</span> <span class="fn">MockAIClient</span>:
+    response: str = <span class="str">"positive"</span>
+
+    <span class="kw">def</span> <span class="fn">complete</span>(self, prompt: str) -&gt; str:
+        <span class="kw">return</span> self.response
+
+<span class="cm"># pytest test — no API call, runs in &lt;1ms</span>
+<span class="kw">def</span> <span class="fn">test_positive_sentiment</span>():
+    mock = MockAIClient(response=<span class="str">"positive"</span>)
+    clf = SentimentClassifier(client=mock)
+    <span class="kw">assert</span> clf.classify(<span class="str">"I love this product!"</span>) == <span class="str">"positive"</span></div>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head"><div><div class="section-kicker">Section 12</div><h2>Quiz &amp; Takeaways</h2></div></div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>What Python feature enables mock injection without modifying production code?</strong>
+              <p><code>typing.Protocol</code> — structural subtyping lets any class satisfy the interface if it has the required methods, without inheritance. Tests inject the mock; production uses the real client. The service code doesn't change between environments.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>Why should model strings be defined in a single constant rather than inline?</strong>
+              <p>When you upgrade models (gpt-4o → gpt-4o-2025, etc.), a single constant change updates all call sites automatically. Inline hardcoded strings require grep-and-replace across the entire codebase — error-prone and tedious.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>What breaks if you inject a sync MockAIClient into async code?</strong>
+              <p><code>RuntimeError: coroutine was never awaited</code> — the async code <code>await</code>s the method, but a sync function returns a value, not a coroutine. Use <code>unittest.mock.AsyncMock</code> or define mock methods as <code>async def</code> for async code paths.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaways</div>
+          <p>Wrap raw SDK calls in typed service classes. Use typing.Protocol to define the interface — enables mock injection. Use @dataclass for service classes (typed, IDE-friendly). Write MockAIClient for unit tests — no real API calls. Factory functions create real clients from env vars. Model string in one constant. Pydantic + client.beta.chat.completions.parse() for structured outputs. Async mock methods must be async def or use AsyncMock.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="24-model-routing.html">
+        <div><div class="dir">Previous</div><div class="title">← Model Routing</div></div>
+      </a>
+    </nav>
+    <footer class="footer">AI Genius · Pillar 3 / Byte 25 · AI Tools &amp; APIs</footer>
+  </div>
+</body>
+</html>

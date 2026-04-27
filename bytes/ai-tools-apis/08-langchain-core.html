@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>LangChain Core — AI Genius Byte 8</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#code">Code</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 8 · Pillar 3 · AI Tools &amp; APIs</div>
+          <h1>LangChain <span class="gradient">Core</span></h1>
+          <p>LangChain provides composable primitives — chat models, prompts, output parsers, and runnables — that you connect with the pipe (<code>|</code>) operator via LCEL. Use it when you need standardized abstractions across providers; skip it when raw SDK calls are simpler.</p>
+          <div class="formula">prompt | model | output_parser = chain</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the primitives</a>
+            <a class="btn" href="#code">Jump to code</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="LangChain LCEL pipe chain: prompt pipe model pipe parser">
+            <defs>
+              <marker id="lcArr" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto">
+                <polygon points="0,0 7,2.5 0,5" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <rect x="20" y="100" width="90" height="100" rx="16" fill="rgba(245,158,11,0.14)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="65" y="145" text-anchor="middle" fill="#fde68a" font-size="13" font-weight="700">Prompt</text>
+            <text x="65" y="163" text-anchor="middle" fill="#64748b" font-size="10">template</text>
+            <text x="113" y="153" text-anchor="middle" fill="#22d3ee" font-size="22" font-weight="900">|</text>
+            <rect x="130" y="100" width="90" height="100" rx="16" fill="rgba(139,92,246,0.14)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="175" y="145" text-anchor="middle" fill="#c4b5fd" font-size="13" font-weight="700">Model</text>
+            <text x="175" y="163" text-anchor="middle" fill="#64748b" font-size="10">ChatOpenAI</text>
+            <text x="223" y="153" text-anchor="middle" fill="#22d3ee" font-size="22" font-weight="900">|</text>
+            <rect x="240" y="100" width="120" height="100" rx="16" fill="rgba(16,185,129,0.14)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="300" y="140" text-anchor="middle" fill="#86efac" font-size="12" font-weight="700">Output</text>
+            <text x="300" y="158" text-anchor="middle" fill="#86efac" font-size="12" font-weight="700">Parser</text>
+            <text x="300" y="176" text-anchor="middle" fill="#64748b" font-size="10">StrOutputParser</text>
+            <text x="190" y="242" text-anchor="middle" fill="#64748b" font-size="11">chain = prompt | model | parser</text>
+            <text x="190" y="262" text-anchor="middle" fill="#22d3ee" font-size="11" font-weight="700">chain.invoke({"topic": "RAG"})</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 1</div><h2>The Pain</h2></div></div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">The multi-provider boilerplate problem</div>
+          <p>Without a framework, switching from OpenAI to Claude requires rewriting message formats, response parsing, and streaming logic. LangChain wraps all providers behind a common interface — swap <code>ChatOpenAI</code> for <code>ChatAnthropic</code> without touching your chain logic. It also provides prompt management, output parsing, and retrieval pipelines out of the box.</p>
+        </div>
+        <table>
+          <thead><tr><th>Without LangChain</th><th>With LangChain</th></tr></thead>
+          <tbody>
+            <tr><td>Provider-specific message formats</td><td>Unified ChatModel interface</td></tr>
+            <tr><td>Manual response parsing</td><td>Output parsers (JSON, Pydantic, str)</td></tr>
+            <tr><td>Ad-hoc prompt string building</td><td>Typed PromptTemplate with validation</td></tr>
+            <tr><td>Custom RAG pipeline code</td><td>Ready-made retriever + chain patterns</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 2</div><h2>The Intuition</h2></div></div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">The core idea</div>
+          <p>LCEL (LangChain Expression Language) uses Python's <code>|</code> operator to compose Runnable objects. Each component in a chain takes an input and produces an output compatible with the next component. You build pipelines by chaining components, then invoke the whole pipeline as one unit.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">Raw SDK approach</div>
+            <p>Manual: format prompt string, call API, check response format, parse content, handle errors. Works fine for simple cases but becomes boilerplate-heavy at scale.</p>
+            <div class="chips"><span class="chip">low abstraction</span><span class="chip">full control</span></div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">LangChain LCEL</div>
+            <p>Compose: <code>prompt | model | parser</code>. Chain is a Runnable itself — you can batch, stream, and trace it with one line. Swap models without touching chain logic.</p>
+            <div class="chips"><span class="chip">composable</span><span class="chip">traceable</span><span class="chip">provider-agnostic</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 3</div><h2>The Formal Definition</h2></div></div>
+      <div class="card">
+        <p>LangChain's core primitives are all <strong>Runnable</strong> objects — they implement <code>.invoke()</code>, <code>.stream()</code>, <code>.batch()</code>, and <code>.astream()</code>. LCEL chains are built by composing Runnables with <code>|</code>. The chain itself is a Runnable.</p>
+        <table>
+          <thead><tr><th>Primitive</th><th>Class</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td>Chat Model</td><td><code>ChatOpenAI</code>, <code>ChatAnthropic</code></td><td>Wraps provider API, unified interface</td></tr>
+            <tr><td>Prompt Template</td><td><code>ChatPromptTemplate</code></td><td>Typed template with variable interpolation</td></tr>
+            <tr><td>Output Parser</td><td><code>StrOutputParser</code>, <code>JsonOutputParser</code></td><td>Converts model output to typed Python object</td></tr>
+            <tr><td>Retriever</td><td><code>VectorStoreRetriever</code></td><td>Fetches relevant documents for RAG</td></tr>
+            <tr><td>Runnable</td><td><code>RunnableLambda</code>, <code>RunnablePassthrough</code></td><td>Wrap arbitrary functions as chain components</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head"><div><div class="section-kicker">Section 4</div><h2>The Visual</h2></div></div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 280" role="img" aria-label="LangChain LCEL chain flow showing prompt template to model to parser with data flowing through">
+            <defs>
+              <marker id="lArr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- Input -->
+            <rect x="20" y="100" width="110" height="80" rx="16" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>
+            <text x="75" y="132" text-anchor="middle" fill="#e0f2fe" font-size="12" font-weight="700">Input dict</text>
+            <text x="75" y="152" text-anchor="middle" fill="#64748b" font-size="10">{topic: "RAG"}</text>
+            <line x1="132" y1="140" x2="168" y2="140" stroke="#22d3ee" stroke-width="2" marker-end="url(#lArr)"/>
+            <!-- Prompt -->
+            <rect x="170" y="80" width="130" height="120" rx="16" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="235" y="114" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">PromptTemplate</text>
+            <text x="235" y="136" text-anchor="middle" fill="#64748b" font-size="10">format template</text>
+            <text x="235" y="154" text-anchor="middle" fill="#64748b" font-size="10">→ ChatMessages</text>
+            <text x="235" y="172" text-anchor="middle" fill="#64748b" font-size="10" class="mono">[HumanMessage...]</text>
+            <line x1="302" y1="140" x2="338" y2="140" stroke="#22d3ee" stroke-width="2" marker-end="url(#lArr)"/>
+            <!-- Model -->
+            <rect x="340" y="80" width="130" height="120" rx="16" fill="rgba(139,92,246,0.12)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="405" y="114" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="700">ChatModel</text>
+            <text x="405" y="136" text-anchor="middle" fill="#64748b" font-size="10">calls API</text>
+            <text x="405" y="154" text-anchor="middle" fill="#64748b" font-size="10">→ AIMessage</text>
+            <text x="405" y="172" text-anchor="middle" fill="#64748b" font-size="10" class="mono">content="..."</text>
+            <line x1="472" y1="140" x2="508" y2="140" stroke="#22d3ee" stroke-width="2" marker-end="url(#lArr)"/>
+            <!-- Parser -->
+            <rect x="510" y="80" width="130" height="120" rx="16" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="575" y="114" text-anchor="middle" fill="#86efac" font-size="12" font-weight="700">OutputParser</text>
+            <text x="575" y="136" text-anchor="middle" fill="#64748b" font-size="10">extract content</text>
+            <text x="575" y="154" text-anchor="middle" fill="#64748b" font-size="10">→ plain string</text>
+            <text x="575" y="172" text-anchor="middle" fill="#64748b" font-size="10">or Pydantic obj</text>
+            <line x1="642" y1="140" x2="678" y2="140" stroke="#22d3ee" stroke-width="2" marker-end="url(#lArr)"/>
+            <!-- Output -->
+            <rect x="680" y="100" width="60" height="80" rx="16" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>
+            <text x="710" y="132" text-anchor="middle" fill="#e0f2fe" font-size="11" font-weight="700">Result</text>
+            <text x="710" y="152" text-anchor="middle" fill="#64748b" font-size="10">str</text>
+            <!-- LCEL annotation -->
+            <text x="380" y="246" text-anchor="middle" fill="#22d3ee" font-size="13" font-weight="700" class="mono">chain = prompt | model | parser</text>
+            <text x="380" y="268" text-anchor="middle" fill="#64748b" font-size="11">chain.invoke({"topic": "RAG"}) → "string result"</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="code">
+      <div class="section-head"><div><div class="section-kicker">Section 5</div><h2>The Code</h2></div></div>
+      <div class="card">
+        <p>Install with <code>pip install langchain langchain-openai</code>. LCEL chains are built with the pipe operator.</p>
+        <div class="code"><span class="kw">from</span> langchain_openai <span class="kw">import</span> ChatOpenAI
+<span class="kw">from</span> langchain_core.prompts <span class="kw">import</span> ChatPromptTemplate
+<span class="kw">from</span> langchain_core.output_parsers <span class="kw">import</span> StrOutputParser
+
+<span class="cm"># 1. Define components</span>
+prompt = ChatPromptTemplate.from_template(
+    <span class="str">"Explain {topic} in one sentence."</span>
+)
+model = ChatOpenAI(model=<span class="str">"gpt-4o-mini"</span>)
+parser = StrOutputParser()
+
+<span class="cm"># 2. Compose chain with pipe operator</span>
+chain = prompt | model | parser
+
+<span class="cm"># 3. Invoke</span>
+result = chain.invoke({<span class="str">"topic"</span>: <span class="str">"RAG"</span>})
+<span class="kw">print</span>(result)  <span class="cm"># plain string</span>
+
+<span class="cm"># 4. Stream</span>
+<span class="kw">for</span> chunk <span class="kw">in</span> chain.stream({<span class="str">"topic"</span>: <span class="str">"embeddings"</span>}):
+    <span class="kw">print</span>(chunk, end=<span class="str">""</span>, flush=<span class="kw">True</span>)
+
+<span class="cm"># 5. Swap model — no other changes needed</span>
+<span class="kw">from</span> langchain_anthropic <span class="kw">import</span> ChatAnthropic
+chain2 = prompt | ChatAnthropic(model=<span class="str">"claude-3-5-sonnet-20241022"</span>) | parser</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 6</div><h2>Under the Hood</h2></div></div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">The Runnable protocol</div>
+          <p>Every LangChain component is a <code>Runnable</code>. The <code>|</code> operator creates a <code>RunnableSequence</code> that chains the output of each component as the input to the next. This is a composable functional pipeline — you can branch, parallelize, and add arbitrary Python via <code>RunnableLambda</code>.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 160" role="img" aria-label="Runnable protocol showing invoke stream batch and astream methods on every component">
+            <rect x="20" y="40" width="160" height="80" rx="14" fill="rgba(139,92,246,0.1)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="100" y="68" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="700">Runnable Protocol</text>
+            <text x="100" y="88" text-anchor="middle" fill="#64748b" font-size="10">.invoke() .stream()</text>
+            <text x="100" y="106" text-anchor="middle" fill="#64748b" font-size="10">.batch() .astream()</text>
+            <text x="210" y="85" text-anchor="middle" fill="#22d3ee" font-size="22" font-weight="900">→</text>
+            <rect x="230" y="40" width="160" height="80" rx="14" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="310" y="68" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">PromptTemplate</text>
+            <text x="310" y="88" text-anchor="middle" fill="#64748b" font-size="10">implements Runnable</text>
+            <text x="310" y="106" text-anchor="middle" fill="#64748b" font-size="10">pipe-composable</text>
+            <text x="420" y="85" text-anchor="middle" fill="#22d3ee" font-size="22" font-weight="900">→</text>
+            <rect x="440" y="40" width="140" height="80" rx="14" fill="rgba(59,130,246,0.1)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="510" y="68" text-anchor="middle" fill="#93c5fd" font-size="12" font-weight="700">ChatModel</text>
+            <text x="510" y="88" text-anchor="middle" fill="#64748b" font-size="10">implements Runnable</text>
+            <text x="510" y="106" text-anchor="middle" fill="#64748b" font-size="10">pipe-composable</text>
+            <text x="610" y="85" text-anchor="middle" fill="#22d3ee" font-size="22" font-weight="900">→</text>
+            <rect x="630" y="40" width="110" height="80" rx="14" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="685" y="68" text-anchor="middle" fill="#86efac" font-size="12" font-weight="700">Parser</text>
+            <text x="685" y="88" text-anchor="middle" fill="#64748b" font-size="10">implements</text>
+            <text x="685" y="106" text-anchor="middle" fill="#64748b" font-size="10">Runnable</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 7</div><h2>Mental Model</h2></div></div>
+      <div class="card">
+        <h3>LangChain is a pipe system for LLM data</h3>
+        <p>Think of it like Unix pipes. Each component takes input, transforms it, and passes it to the next. <code>cat file | grep pattern | sort</code> maps to <code>prompt | model | parser</code>. The chain doesn't run until you call <code>.invoke()</code> — composition is lazy.</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>LCEL = prompt | model | parser. All primitives are Runnables. Swap models by replacing the model component — chain logic stays the same. Use raw SDK when you only have one provider and don't need the abstraction overhead.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 8</div><h2>When to Use vs Skip LangChain</h2></div></div>
+      <div class="card">
+        <table>
+          <thead><tr><th>Scenario</th><th>LangChain?</th><th>Why</th></tr></thead>
+          <tbody>
+            <tr><td>Multi-provider app that may switch models</td><td>Yes</td><td>Swap model with one line change</td></tr>
+            <tr><td>RAG pipeline with retrieval + LLM</td><td>Yes</td><td>Built-in retriever chains and RAG patterns</td></tr>
+            <tr><td>Simple one-off API call</td><td>No</td><td>Raw SDK is simpler and more direct</td></tr>
+            <tr><td>Performance-critical hot path</td><td>Consider raw SDK</td><td>LCEL adds minimal but non-zero overhead</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 9</div><h2>Decision Framework</h2></div></div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Use LangChain when</div>
+            <ul>
+              <li>You need multi-provider portability.</li>
+              <li>Building complex RAG pipelines with retrieval.</li>
+              <li>You want LangSmith tracing without extra code.</li>
+              <li>Team benefits from standardized abstractions.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Use raw SDK when</div>
+            <ul>
+              <li>Simple single-provider use case.</li>
+              <li>You want maximum transparency over API calls.</li>
+              <li>LangChain version churn is causing maintenance pain.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head"><div><div class="section-kicker">Section 10</div><h2>Pitfalls</h2></div></div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — LangChain version churn</div>
+          <p>LangChain has undergone major API changes (v0.1 → v0.2 → v0.3). Pin your version in <code>requirements.txt</code>. The langchain-community, langchain-core, and langchain-openai packages are now separate — install only what you need.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — Over-abstracting simple tasks</div>
+          <p>If your whole application is a single API call with a prompt, wrapping it in LangChain adds dependency weight for no real benefit. Use raw SDK for simple cases.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — Ignoring LCEL vs legacy chains</div>
+          <p>Old LangChain tutorials use <code>LLMChain</code> and <code>SequentialChain</code> — these are deprecated. Use LCEL (<code>prompt | model | parser</code>) for all new code.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Interview insight</div>
+          <p>Be able to explain the LCEL pipe operator: "Each component is a Runnable that implements invoke/stream/batch. The pipe operator creates a RunnableSequence. The chain doesn't execute until invoked." This shows you understand the abstraction, not just the syntax.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 11</div><h2>Practice</h2></div></div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Coding drill</div>
+          <p>Build a LangChain LCEL chain that takes a Python function signature and returns a docstring for it.</p>
+        </div>
+        <details>
+          <summary>Suggested answer</summary>
+          <div class="code"><span class="kw">from</span> langchain_openai <span class="kw">import</span> ChatOpenAI
+<span class="kw">from</span> langchain_core.prompts <span class="kw">import</span> ChatPromptTemplate
+<span class="kw">from</span> langchain_core.output_parsers <span class="kw">import</span> StrOutputParser
+
+prompt = ChatPromptTemplate.from_template(
+    <span class="str">"Write a Python docstring for this function signature:\n\n{signature}\n\nReturn only the docstring."</span>
+)
+chain = prompt | ChatOpenAI(model=<span class="str">"gpt-4o-mini"</span>) | StrOutputParser()
+
+docstring = chain.invoke({
+    <span class="str">"signature"</span>: <span class="str">"def embed(text: str, model: str = 'text-embedding-3-small') -> list[float]:"</span>
+})
+<span class="kw">print</span>(docstring)</div>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head"><div><div class="section-kicker">Section 12</div><h2>Quiz &amp; Takeaways</h2></div></div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>What does the | operator do in LangChain LCEL?</strong>
+              <p>It creates a RunnableSequence — the output of the left component becomes the input to the right component. Composition is lazy until .invoke() is called.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>How do you swap models in an LCEL chain?</strong>
+              <p>Replace the model component with a different ChatModel class — e.g., swap ChatOpenAI for ChatAnthropic. No other chain logic changes.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>What are the four methods every Runnable must implement?</strong>
+              <p>invoke(), stream(), batch(), and astream() — sync and async variants for single and batch processing.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaways</div>
+          <p>LangChain LCEL: prompt | model | parser. Everything is a Runnable. Pipe operator composes lazily. Use for multi-provider apps and RAG pipelines. Skip for simple single-provider calls. Pin LangChain versions — they change frequently.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="07-vision-api.html">
+        <div><div class="dir">Previous</div><div class="title">← Vision API</div></div>
+      </a>
+      <a class="next" href="09-langgraph.html">
+        <div><div class="dir">Next</div><div class="title">LangGraph →</div></div>
+      </a>
+    </nav>
+    <footer class="footer">AI Genius · Pillar 3 / Byte 8 · AI Tools &amp; APIs</footer>
+  </div>
+</body>
+</html>

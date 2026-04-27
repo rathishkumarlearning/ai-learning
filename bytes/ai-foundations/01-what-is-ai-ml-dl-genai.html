@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>What is AI, ML, DL, GenAI — AI Genius Byte 1</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#hierarchy">Hierarchy</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 1 · Pillar 1 · AI Foundations</div>
+          <h1>AI, ML, DL, <span class="gradient">GenAI</span></h1>
+          <p>These four terms are not synonyms. They form a containment hierarchy — each inner ring is a specialized subset of the one surrounding it. Understanding the nesting is the first step to speaking precisely about any AI system.</p>
+          <div class="formula">AI ⊃ ML ⊃ DL ⊃ GenAI</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the nested circles</a>
+            <a class="btn" href="#hierarchy">Explore each layer</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 300" role="img" aria-label="Hero nested circles diagram showing AI containing ML containing DL containing GenAI">
+            <defs>
+              <radialGradient id="aiGrad" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="rgba(139,92,246,0.35)"/>
+                <stop offset="100%" stop-color="rgba(139,92,246,0.05)"/>
+              </radialGradient>
+              <radialGradient id="mlGrad" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="rgba(34,211,238,0.35)"/>
+                <stop offset="100%" stop-color="rgba(34,211,238,0.05)"/>
+              </radialGradient>
+              <radialGradient id="dlGrad" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="rgba(16,185,129,0.4)"/>
+                <stop offset="100%" stop-color="rgba(16,185,129,0.08)"/>
+              </radialGradient>
+              <radialGradient id="genGrad" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="rgba(245,158,11,0.5)"/>
+                <stop offset="100%" stop-color="rgba(245,158,11,0.1)"/>
+              </radialGradient>
+            </defs>
+            <circle cx="180" cy="150" r="138" fill="url(#aiGrad)" stroke="#8b5cf6" stroke-width="2"/>
+            <text x="62" y="54" fill="#c4b5fd" font-size="13" font-weight="900">AI</text>
+            <text x="50" y="70" fill="#94a3b8" font-size="10">Rules, Search, Planning</text>
+            <circle cx="180" cy="162" r="102" fill="url(#mlGrad)" stroke="#22d3ee" stroke-width="2"/>
+            <text x="95" y="82" fill="#67e8f9" font-size="12" font-weight="900">Machine Learning</text>
+            <text x="98" y="96" fill="#94a3b8" font-size="10">Learn from data</text>
+            <circle cx="180" cy="170" r="70" fill="url(#dlGrad)" stroke="#10b981" stroke-width="2"/>
+            <text x="124" y="120" fill="#6ee7b7" font-size="12" font-weight="900">Deep Learning</text>
+            <text x="120" y="136" fill="#94a3b8" font-size="10">Neural networks</text>
+            <circle cx="180" cy="178" r="40" fill="url(#genGrad)" stroke="#f59e0b" stroke-width="2"/>
+            <text x="148" y="172" fill="#fde68a" font-size="11" font-weight="900">GenAI</text>
+            <text x="145" y="186" fill="#fbbf24" font-size="9">Creates content</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Why the confusion costs you</div>
+          <p>When teams say "add AI" they might mean adding a fraud-scoring model (ML), a recommendation engine (DL), or a chatbot (GenAI). Conflating these leads to wrong tool choices, wrong vendors, wrong hires, and wrong success metrics. Clarity here is not pedantry — it is operational precision.</p>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Confusion</th><th>What it causes</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>"We need AI for this form validation"</td><td>Overengineering — rules + regex is the right tool</td></tr>
+            <tr><td>"ML can generate images for our app"</td><td>Wrong category — image generation is GenAI / diffusion models</td></tr>
+            <tr><td>"Deep learning is just another word for AI"</td><td>Mis-scoping — DL is one technique within ML within AI</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">The core idea</div>
+          <p>Think of AI as a country. ML is a city in that country. Deep Learning is a neighborhood inside that city. Generative AI is a specific block in that neighborhood. Every block is in the city, but not every city is that block.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-blue">Broader terms</div>
+            <p>AI includes anything a machine does that would require intelligence if a human did it: playing chess, routing logistics, understanding speech.</p>
+            <div class="chips">
+              <span class="chip">search</span>
+              <span class="chip">planning</span>
+              <span class="chip">rules engines</span>
+            </div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Narrower terms</div>
+            <p>GenAI is specifically about models that can produce novel content — text, images, audio, code — that was not directly in training data.</p>
+            <div class="chips">
+              <span class="chip">LLMs</span>
+              <span class="chip">diffusion</span>
+              <span class="chip">image synthesis</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>The Formal Definition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p><strong>Artificial Intelligence (AI)</strong> is any technique enabling machines to exhibit behavior that would normally require human intelligence: reasoning, perception, language, planning.</p>
+        <p><strong>Machine Learning (ML)</strong> is a subset of AI where the system learns from data rather than explicit hand-coded rules. Supervised, unsupervised, and reinforcement learning all fall here.</p>
+        <p><strong>Deep Learning (DL)</strong> is a subset of ML using multi-layer neural networks (deep architectures) capable of learning hierarchical representations automatically — enabling speech recognition, computer vision, and language modeling.</p>
+        <p><strong>Generative AI (GenAI)</strong> is a subset of DL focused on models that generate new content: LLMs generate text, diffusion models generate images, music models generate audio.</p>
+        <table>
+          <thead>
+            <tr><th>Layer</th><th>Technique</th><th>Real example</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>AI</td><td>Search, rules, planning</td><td>Chess engines, route optimization</td></tr>
+            <tr><td>ML</td><td>Decision trees, SVMs, ensembles</td><td>Fraud detection, churn prediction</td></tr>
+            <tr><td>DL</td><td>CNNs, RNNs, transformers</td><td>Face recognition, machine translation</td></tr>
+            <tr><td>GenAI</td><td>LLMs, diffusion, VAEs</td><td>ChatGPT, Stable Diffusion, Sora</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>The Visual</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" role="img" aria-label="Detailed nested circles diagram for AI ML DL GenAI with real-world examples at each layer">
+            <defs>
+              <marker id="exArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#64748b"/>
+              </marker>
+            </defs>
+            <circle cx="300" cy="185" r="160" fill="rgba(139,92,246,0.07)" stroke="#8b5cf6" stroke-width="2.5" stroke-dasharray="6,3"/>
+            <text x="300" y="46" text-anchor="middle" fill="#c4b5fd" font-size="15" font-weight="900">Artificial Intelligence</text>
+            <text x="300" y="64" text-anchor="middle" fill="#94a3b8" font-size="11">Search, Planning, Expert Systems, Robotics</text>
+
+            <circle cx="300" cy="198" r="118" fill="rgba(34,211,238,0.07)" stroke="#22d3ee" stroke-width="2.5"/>
+            <text x="300" y="100" text-anchor="middle" fill="#67e8f9" font-size="14" font-weight="900">Machine Learning</text>
+            <text x="300" y="116" text-anchor="middle" fill="#94a3b8" font-size="10">Linear Regression · Random Forest · SVM · XGBoost</text>
+
+            <circle cx="300" cy="210" r="76" fill="rgba(16,185,129,0.08)" stroke="#10b981" stroke-width="2.5"/>
+            <text x="300" y="152" text-anchor="middle" fill="#6ee7b7" font-size="13" font-weight="900">Deep Learning</text>
+            <text x="300" y="168" text-anchor="middle" fill="#94a3b8" font-size="10">CNNs · RNNs · Transformers</text>
+
+            <circle cx="300" cy="220" r="40" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="2.5"/>
+            <text x="300" y="214" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="900">GenAI</text>
+            <text x="300" y="229" text-anchor="middle" fill="#fbbf24" font-size="9">LLMs · Diffusion</text>
+
+            <!-- Right-side examples -->
+            <rect x="510" y="30" width="220" height="38" rx="10" fill="rgba(139,92,246,0.1)" stroke="rgba(139,92,246,0.3)"/>
+            <text x="520" y="54" fill="#c4b5fd" font-size="11" font-weight="700">Chess engine, Route planner, OCR</text>
+            <line x1="460" y1="48" x2="510" y2="48" stroke="#8b5cf6" stroke-width="1.5" marker-end="url(#exArrow)"/>
+
+            <rect x="510" y="110" width="220" height="38" rx="10" fill="rgba(34,211,238,0.08)" stroke="rgba(34,211,238,0.3)"/>
+            <text x="520" y="134" fill="#67e8f9" font-size="11" font-weight="700">Churn model, Fraud score, Spam filter</text>
+            <line x1="418" y1="128" x2="510" y2="128" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#exArrow)"/>
+
+            <rect x="510" y="190" width="220" height="38" rx="10" fill="rgba(16,185,129,0.08)" stroke="rgba(16,185,129,0.3)"/>
+            <text x="520" y="214" fill="#6ee7b7" font-size="11" font-weight="700">Face ID, AlphaFold, GPT-4 backbone</text>
+            <line x1="376" y1="208" x2="510" y2="208" stroke="#10b981" stroke-width="1.5" marker-end="url(#exArrow)"/>
+
+            <rect x="510" y="270" width="220" height="38" rx="10" fill="rgba(245,158,11,0.1)" stroke="rgba(245,158,11,0.3)"/>
+            <text x="520" y="294" fill="#fde68a" font-size="11" font-weight="700">ChatGPT, DALL-E, Sora, Claude</text>
+            <line x1="340" y1="256" x2="510" y2="288" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#exArrow)"/>
+          </svg>
+          <p style="font-size:12px; color:var(--soft); margin-top:8px; text-align:center;">Every GenAI model is also an AI model, but not every AI model generates content. The nesting is strict.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>Real Examples at Each Level</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>Seeing the hierarchy applied to products you already use cements the mental model.</p>
+        <table>
+          <thead>
+            <tr><th>Product</th><th>Layer</th><th>Why it fits there</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Google Maps ETA</td><td>AI / ML</td><td>Gradient-boosted models on traffic patterns, not generative</td></tr>
+            <tr><td>Gmail spam filter</td><td>ML</td><td>Classification from labeled email data</td></tr>
+            <tr><td>Apple Face ID</td><td>Deep Learning</td><td>CNN-based face embedding, not generating images</td></tr>
+            <tr><td>GitHub Copilot</td><td>GenAI (LLM)</td><td>Generates code completions from learned distributions</td></tr>
+            <tr><td>Midjourney</td><td>GenAI (Diffusion)</td><td>Generates novel images via latent diffusion</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="hierarchy">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Under the Hood</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">Why the subset relationship holds</div>
+          <p>Every DL model learns from data (so it is ML). Every ML model is designed to exhibit intelligent behavior (so it is AI). But an expert system from the 1980s is AI without being ML at all. The boundary matters because it predicts which tools, datasets, compute profiles, and failure modes apply.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 200" role="img" aria-label="Four boxes showing the key property of each layer in the AI hierarchy">
+            <rect x="20" y="30" width="160" height="130" rx="16" fill="rgba(139,92,246,0.08)" stroke="#8b5cf6" stroke-width="2"/>
+            <text x="100" y="60" text-anchor="middle" fill="#c4b5fd" font-size="13" font-weight="900">AI</text>
+            <text x="100" y="82" text-anchor="middle" fill="#94a3b8" font-size="10">Machine-exhibited</text>
+            <text x="100" y="96" text-anchor="middle" fill="#94a3b8" font-size="10">intelligence</text>
+            <text x="100" y="118" text-anchor="middle" fill="#64748b" font-size="9">Does not require</text>
+            <text x="100" y="131" text-anchor="middle" fill="#64748b" font-size="9">learned parameters</text>
+
+            <rect x="200" y="30" width="160" height="130" rx="16" fill="rgba(34,211,238,0.08)" stroke="#22d3ee" stroke-width="2"/>
+            <text x="280" y="60" text-anchor="middle" fill="#67e8f9" font-size="13" font-weight="900">ML</text>
+            <text x="280" y="82" text-anchor="middle" fill="#94a3b8" font-size="10">Learns from data,</text>
+            <text x="280" y="96" text-anchor="middle" fill="#94a3b8" font-size="10">improves with more</text>
+            <text x="280" y="118" text-anchor="middle" fill="#64748b" font-size="9">Requires labeled or</text>
+            <text x="280" y="131" text-anchor="middle" fill="#64748b" font-size="9">structured data</text>
+
+            <rect x="380" y="30" width="160" height="130" rx="16" fill="rgba(16,185,129,0.08)" stroke="#10b981" stroke-width="2"/>
+            <text x="460" y="60" text-anchor="middle" fill="#6ee7b7" font-size="13" font-weight="900">Deep Learning</text>
+            <text x="460" y="82" text-anchor="middle" fill="#94a3b8" font-size="10">Multi-layer neural</text>
+            <text x="460" y="96" text-anchor="middle" fill="#94a3b8" font-size="10">nets learn features</text>
+            <text x="460" y="118" text-anchor="middle" fill="#64748b" font-size="9">Needs large datasets</text>
+            <text x="460" y="131" text-anchor="middle" fill="#64748b" font-size="9">and GPU compute</text>
+
+            <rect x="560" y="30" width="180" height="130" rx="16" fill="rgba(245,158,11,0.08)" stroke="#f59e0b" stroke-width="2"/>
+            <text x="650" y="60" text-anchor="middle" fill="#fde68a" font-size="13" font-weight="900">GenAI</text>
+            <text x="650" y="82" text-anchor="middle" fill="#94a3b8" font-size="10">Generates novel</text>
+            <text x="650" y="96" text-anchor="middle" fill="#94a3b8" font-size="10">content on demand</text>
+            <text x="650" y="118" text-anchor="middle" fill="#64748b" font-size="9">Text, images, code,</text>
+            <text x="650" y="131" text-anchor="middle" fill="#64748b" font-size="9">audio, video</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Mental Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>The Russian dolls analogy</h3>
+        <p>Each layer wraps around the next smaller one. You can open GenAI and find DL inside. Open DL and find ML. Open ML and find AI. But the outermost doll (AI) contains things that have nothing to do with the inner ones — like classical expert systems or symbolic planners.</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>All GenAI is DL. All DL is ML. All ML is AI. But AI is not all ML, and ML is not all DL.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>Industry Context</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>In practice, "AI" is used loosely in marketing to mean any of the four layers. Your job is to decode what is actually being discussed and apply the right technical lens.</p>
+        <table>
+          <thead>
+            <tr><th>What people say</th><th>What they might mean</th><th>Correct layer</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>"Add AI to our search"</td><td>Semantic vector search</td><td>ML / DL (embeddings)</td></tr>
+            <tr><td>"Build an AI assistant"</td><td>LLM-powered chatbot</td><td>GenAI</td></tr>
+            <tr><td>"Use AI for our images"</td><td>Image classification or generation?</td><td>DL (classify) or GenAI (generate)</td></tr>
+            <tr><td>"AI-powered recommendations"</td><td>Collaborative filtering or transformer-based</td><td>ML or DL</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Decision Framework</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Use ML (not DL) when</div>
+            <ul>
+              <li>Tabular data with clear features.</li>
+              <li>You need interpretability (feature importance).</li>
+              <li>Dataset is small to medium.</li>
+              <li>Latency and cost constraints are strict.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Use GenAI when</div>
+            <ul>
+              <li>Task requires producing novel content.</li>
+              <li>Input is unstructured text, images, or audio.</li>
+              <li>You want flexible instruction-following behavior.</li>
+              <li>A foundation model can substitute fine-tuning.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1</div>
+          <p>Using "AI" and "ML" as synonyms in architecture documents. Different layers have different cost profiles, latency characteristics, and operational requirements.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2</div>
+          <p>Assuming all DL is generative. A CNN doing tumor detection is DL, not GenAI. Generative refers specifically to models that sample and produce new outputs from a learned distribution.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3</div>
+          <p>Ignoring traditional AI (non-ML) techniques. Search, planning, rules engines, and constraint solvers are still AI — and are often the right answer for structured problems.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Classification drill</div>
+          <p>Place each system in its correct layer: AI, ML, DL, or GenAI.</p>
+          <ul>
+            <li>A spam classifier trained on labeled emails with logistic regression</li>
+            <li>An image captioning model that generates descriptive text for photos</li>
+            <li>A Sudoku solver using constraint propagation</li>
+            <li>A ResNet-50 model classifying dog breeds</li>
+          </ul>
+        </div>
+        <details>
+          <summary>Suggested answers</summary>
+          <ul>
+            <li>Spam classifier: ML</li>
+            <li>Image captioning (generates text): GenAI</li>
+            <li>Sudoku solver: AI (symbolic, not ML)</li>
+            <li>ResNet-50 classification: DL (not generative)</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>Which containment relationship is correct?</strong>
+              <p>AI ⊃ ML ⊃ DL ⊃ GenAI. Each term is a strict subset of the term preceding it.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>Is every deep learning model also generative?</strong>
+              <p>No. A CNN classifying images is DL but not generative. Generative models specifically produce novel outputs from a learned distribution.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>Can you use AI without using ML?</strong>
+              <p>Yes. Rule-based expert systems, search algorithms, and constraint solvers are AI without any machine learning involved.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaway</div>
+          <p>AI is the broadest umbrella. ML adds learning from data. DL adds deep neural architectures. GenAI adds the ability to produce novel content. Know which layer you are operating in before choosing tools, compute, or metrics.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <div></div>
+      <a class="next" href="02-what-is-an-llm.html">
+        <div>
+          <div class="dir">Next</div>
+          <div class="title">What is an LLM?</div>
+        </div>
+        <span>→</span>
+      </a>
+    </nav>
+
+    <footer class="footer">
+      AI Genius · Pillar 1 / Byte 1 · AI Foundations
+    </footer>
+  </div>
+</body>
+</html>

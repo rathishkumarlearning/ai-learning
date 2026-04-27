@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Prompt Versioning — AI Genius Byte 19</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 19 · Pillar 2 · Prompt Engineering</div>
+          <h1>Prompt <span class="gradient">Versioning</span></h1>
+          <p>Prompts change constantly. Without versioning you can't roll back, compare, or safely run A/B tests. Track prompts like code: semantic versions, Git commits, eval scores per version, and a winner-picks-next convention so changes are always data-driven, never a guess.</p>
+          <div class="formula">prompt_v1 vs prompt_v2 → eval → winner</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See versioning flow</a>
+            <a class="btn" href="#quiz">Test yourself</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Prompt versioning timeline showing v1 through v3 with eval scores">
+            <text x="190" y="22" text-anchor="middle" fill="#a78bfa" font-size="11" font-weight="700">Prompt Version Timeline</text>
+            <!-- Timeline line -->
+            <line x1="30" y1="160" x2="350" y2="160" stroke="#334155" stroke-width="2"/>
+            <!-- v1 -->
+            <circle cx="70" cy="160" r="18" fill="rgba(59,130,246,0.15)" stroke="#3b82f6" stroke-width="2"/>
+            <text x="70" y="164" text-anchor="middle" fill="#93c5fd" font-size="10" font-weight="700">v1.0</text>
+            <rect x="36" y="185" width="68" height="50" rx="8" fill="rgba(59,130,246,0.1)" stroke="#3b82f6" stroke-width="1"/>
+            <text x="70" y="204" text-anchor="middle" fill="#7dd3fc" font-size="9" font-weight="700">score: 0.62</text>
+            <text x="70" y="220" text-anchor="middle" fill="#7dd3fc" font-size="8">baseline</text>
+            <text x="70" y="234" text-anchor="middle" fill="#7dd3fc" font-size="8">Jan 12</text>
+            <!-- commit label v1 -->
+            <rect x="36" y="108" width="68" height="36" rx="8" fill="rgba(30,41,59,0.9)" stroke="#334155" stroke-width="1"/>
+            <text x="70" y="126" text-anchor="middle" fill="#94a3b8" font-size="8">a3f9c12</text>
+            <text x="70" y="140" text-anchor="middle" fill="#64748b" font-size="7">initial draft</text>
+
+            <!-- v2 -->
+            <circle cx="180" cy="160" r="18" fill="rgba(245,158,11,0.15)" stroke="#f59e0b" stroke-width="2"/>
+            <text x="180" y="164" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="700">v1.1</text>
+            <rect x="146" y="185" width="68" height="50" rx="8" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="1"/>
+            <text x="180" y="204" text-anchor="middle" fill="#fcd34d" font-size="9" font-weight="700">score: 0.74</text>
+            <text x="180" y="220" text-anchor="middle" fill="#fcd34d" font-size="8">+12pp</text>
+            <text x="180" y="234" text-anchor="middle" fill="#fcd34d" font-size="8">Jan 19</text>
+            <rect x="146" y="108" width="68" height="36" rx="8" fill="rgba(30,41,59,0.9)" stroke="#334155" stroke-width="1"/>
+            <text x="180" y="126" text-anchor="middle" fill="#94a3b8" font-size="8">b7d2e45</text>
+            <text x="180" y="140" text-anchor="middle" fill="#64748b" font-size="7">add CoT step</text>
+
+            <!-- v3 winner -->
+            <circle cx="310" cy="160" r="22" fill="rgba(16,185,129,0.2)" stroke="#10b981" stroke-width="2.5"/>
+            <text x="310" y="164" text-anchor="middle" fill="#86efac" font-size="10" font-weight="700">v2.0</text>
+            <rect x="274" y="185" width="72" height="50" rx="8" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="310" y="204" text-anchor="middle" fill="#6ee7b7" font-size="9" font-weight="700">score: 0.88</text>
+            <text x="310" y="220" text-anchor="middle" fill="#10b981" font-size="8">+14pp WINNER</text>
+            <text x="310" y="234" text-anchor="middle" fill="#6ee7b7" font-size="8">Feb 3</text>
+            <rect x="274" y="108" width="72" height="36" rx="8" fill="rgba(30,41,59,0.9)" stroke="#10b981" stroke-width="1"/>
+            <text x="310" y="126" text-anchor="middle" fill="#94a3b8" font-size="8">e1a9f87</text>
+            <text x="310" y="140" text-anchor="middle" fill="#64748b" font-size="7">few-shot + persona</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Prompt drift causes invisible regressions</div>
+          <p>You tweak a system prompt inline, re-deploy, and forget. A month later quality drops and nobody knows what changed. Without versioning, you can't roll back, compare to the last good state, or even tell when the regression was introduced. Prompt versioning is the difference between "we broke something" and "commit b7d2e45 broke it; here's the rollback."</p>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Without versioning</th><th>With versioning</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Prompts edited in-place; no history</td><td>Every prompt change is a commit with a score diff</td></tr>
+            <tr><td>Can't roll back a bad change</td><td>git revert or promote previous version in registry</td></tr>
+            <tr><td>A/B tests compared by intuition</td><td>A/B tests compared by eval score on same dataset</td></tr>
+            <tr><td>Multiple teams running different prompt versions</td><td>Single source of truth: versioned prompt registry</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">Prompts are source code; version them the same way</div>
+          <p>If you wouldn't edit Python files in-place in production without a Git commit, don't edit prompts in-place either. Every prompt is a deployable artifact. It should have a version, a commit hash, an eval score, and a rollback path. Semantic versioning maps cleanly: patch for wording, minor for new instructions, major for structural overhauls.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">Unversioned (dangerous)</div>
+            <div class="code"><span class="cm"># system_prompt.txt — edited directly</span>
+<span class="cm"># last modified: unknown</span>
+<span class="cm"># eval score: never measured</span>
+<span class="cm"># rollback: manual copy-paste</span>
+
+system_prompt = <span class="str">"You are a helpful assistant..."</span>
+<span class="cm"># Someone tweaked this last Tuesday.</span>
+<span class="cm"># Quality dropped 15%. Nobody knows why.</span></div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Versioned (safe)</div>
+            <div class="code"><span class="cm"># prompts/summarizer/v2.0.0.yaml</span>
+version: <span class="str">"2.0.0"</span>
+commit: <span class="str">"e1a9f87"</span>
+eval_score: <span class="num">0.88</span>
+eval_set: <span class="str">"summarizer-eval-v3"</span>
+promoted_at: <span class="str">"2025-02-03"</span>
+promoted_by: <span class="str">"rathish"</span>
+template: <span class="str">|
+  You are a senior analyst...</span>
+<span class="cm"># Rollback: promote v1.1.0</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>The Formal Definition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p><strong>Prompt versioning</strong> is the practice of tracking every change to a prompt as a named, immutable artifact with metadata (version number, eval score, author, timestamp) so that changes are traceable, comparable, and reversible. A prompt registry is the central store of versioned prompts; promotion is the act of making a version the production default after it passes eval thresholds.</p>
+        <table>
+          <thead>
+            <tr><th>Concept</th><th>Definition</th><th>Analogy</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Prompt version</td><td>Immutable snapshot of a prompt at a point in time</td><td>Git commit</td></tr>
+            <tr><td>Semantic version</td><td>MAJOR.MINOR.PATCH numbering scheme</td><td>npm / semver</td></tr>
+            <tr><td>Prompt registry</td><td>Centralized store of all prompt versions with metadata</td><td>npm registry / container registry</td></tr>
+            <tr><td>Promotion</td><td>Marking a version as the production default after eval passes</td><td>Git tag + deploy</td></tr>
+            <tr><td>A/B test</td><td>Routing traffic to two versions simultaneously to compare real-world performance</td><td>Feature flag A/B test</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>The Visual</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 280" role="img" aria-label="Prompt A/B testing workflow: edit, eval, A/B, promote">
+            <defs>
+              <marker id="abArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- Edit -->
+            <rect x="20" y="60" width="130" height="70" rx="14" fill="rgba(139,92,246,0.12)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="85" y="88" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="700">Edit Prompt</text>
+            <text x="85" y="106" text-anchor="middle" fill="#a78bfa" font-size="9">Save as v2.0.0</text>
+            <text x="85" y="120" text-anchor="middle" fill="#a78bfa" font-size="9">git commit</text>
+            <line x1="150" y1="95" x2="198" y2="95" stroke="#22d3ee" stroke-width="2" marker-end="url(#abArrow)"/>
+
+            <!-- Eval -->
+            <rect x="200" y="60" width="130" height="70" rx="14" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="265" y="88" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">Run Eval</text>
+            <text x="265" y="106" text-anchor="middle" fill="#fcd34d" font-size="9">score v1 vs v2</text>
+            <text x="265" y="120" text-anchor="middle" fill="#fcd34d" font-size="9">on same eval set</text>
+            <line x1="330" y1="95" x2="378" y2="95" stroke="#22d3ee" stroke-width="2" marker-end="url(#abArrow)"/>
+
+            <!-- Decision diamond -->
+            <polygon points="430,60 490,95 430,130 370,95" fill="rgba(59,130,246,0.1)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="430" y="91" text-anchor="middle" fill="#93c5fd" font-size="10" font-weight="700">v2 &gt; v1</text>
+            <text x="430" y="107" text-anchor="middle" fill="#93c5fd" font-size="10" font-weight="700">+2pp?</text>
+
+            <!-- Yes path -->
+            <line x1="490" y1="95" x2="538" y2="95" stroke="#10b981" stroke-width="2" marker-end="url(#abArrow)"/>
+            <text x="514" y="88" fill="#10b981" font-size="9" text-anchor="middle">Yes</text>
+            <rect x="540" y="60" width="130" height="70" rx="14" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="605" y="88" text-anchor="middle" fill="#86efac" font-size="11" font-weight="700">A/B Test</text>
+            <text x="605" y="106" text-anchor="middle" fill="#6ee7b7" font-size="9">10% traffic to v2</text>
+            <text x="605" y="120" text-anchor="middle" fill="#6ee7b7" font-size="9">monitor latency + errors</text>
+
+            <!-- No path -->
+            <line x1="430" y1="130" x2="430" y2="200" stroke="#f43f5e" stroke-width="2" marker-end="url(#abArrow)"/>
+            <text x="442" y="170" fill="#f43f5e" font-size="9">No</text>
+            <rect x="365" y="202" width="130" height="50" rx="14" fill="rgba(244,63,94,0.08)" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="430" y="225" text-anchor="middle" fill="#fca5a5" font-size="11" font-weight="700">Iterate</text>
+            <text x="430" y="243" text-anchor="middle" fill="#fecdd3" font-size="9">back to edit with failure analysis</text>
+
+            <!-- Promote -->
+            <line x1="670" y1="95" x2="718" y2="95" stroke="#22d3ee" stroke-width="2" marker-end="url(#abArrow)"/>
+            <rect x="680" y="60" width="68" height="70" rx="14" fill="rgba(16,185,129,0.2)" stroke="#10b981" stroke-width="2"/>
+            <text x="714" y="88" text-anchor="middle" fill="#86efac" font-size="10" font-weight="700">Promote</text>
+            <text x="714" y="104" text-anchor="middle" fill="#6ee7b7" font-size="8">v2 = prod</text>
+            <text x="714" y="118" text-anchor="middle" fill="#6ee7b7" font-size="8">v1 archived</text>
+          </svg>
+          <p style="font-size:12px;color:var(--soft);margin-top:8px;text-align:center;">Never promote without eval. A/B test in production only after eval shows improvement. Archived versions are always rollback-ready.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>The Code</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>A minimal prompt registry in Python with YAML-backed versioned files and eval-score metadata.</p>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-blue">Prompt registry loader</div>
+            <div class="code"><span class="kw">import</span> yaml, pathlib
+
+<span class="kw">class</span> <span class="fn">PromptRegistry</span>:
+  <span class="kw">def</span> <span class="fn">__init__</span>(self, root=<span class="str">"prompts/"</span>):
+    self.root = pathlib.Path(root)
+
+  <span class="kw">def</span> <span class="fn">load</span>(self, name, version=<span class="str">"latest"</span>):
+    <span class="kw">if</span> version == <span class="str">"latest"</span>:
+      path = self.root / name / <span class="str">"latest.yaml"</span>
+    <span class="kw">else</span>:
+      path = self.root / name / <span class="str">f"v{version}.yaml"</span>
+    <span class="kw">return</span> yaml.safe_load(path.read_text())
+
+  <span class="kw">def</span> <span class="fn">promote</span>(self, name, version, score):
+    src = self.root / name / <span class="str">f"v{version}.yaml"</span>
+    data = yaml.safe_load(src.read_text())
+    data[<span class="str">"eval_score"</span>] = score
+    data[<span class="str">"is_production"</span>] = <span class="kw">True</span>
+    (self.root / name / <span class="str">"latest.yaml"</span>).write_text(
+      yaml.dump(data))</div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Version comparison + A/B routing</div>
+            <div class="code">registry = PromptRegistry()
+
+<span class="cm"># Compare two versions on same eval set</span>
+v1 = registry.load(<span class="str">"summarizer"</span>, <span class="str">"1.1.0"</span>)
+v2 = registry.load(<span class="str">"summarizer"</span>, <span class="str">"2.0.0"</span>)
+
+s1 = run_eval(v1[<span class="str">"template"</span>], eval_set)
+s2 = run_eval(v2[<span class="str">"template"</span>], eval_set)
+
+<span class="kw">if</span> s2[<span class="str">"mean"</span>] &gt;= s1[<span class="str">"mean"</span>] + <span class="num">0.02</span>:
+  registry.promote(<span class="str">"summarizer"</span>, <span class="str">"2.0.0"</span>, s2[<span class="str">"mean"</span>])
+  print(<span class="str">f"Promoted v2.0.0 (score={s2['mean']:.3f})"</span>)
+
+<span class="cm"># A/B routing: 10% to v2 candidate</span>
+<span class="kw">import</span> random
+<span class="kw">def</span> <span class="fn">get_prompt</span>(user_id):
+  <span class="kw">return</span> v2 <span class="kw">if</span> random.random() &lt; <span class="num">0.10</span> <span class="kw">else</span> v1</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Under the Hood</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">Semantic versioning for prompts</div>
+          <p>Semver maps naturally to prompt changes. PATCH (1.0.x): typo fix, reword one sentence, same intent. MINOR (1.x.0): add a new instruction, new output field, backwards-compatible. MAJOR (x.0.0): restructure entirely, change output schema, add CoT — eval is mandatory before promotion. Run your full eval suite on every MINOR and MAJOR bump; skip eval only for PATCH fixes with human review.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 160" role="img" aria-label="Semver for prompts: patch, minor, major">
+            <rect x="20" y="30" width="220" height="110" rx="14" fill="rgba(59,130,246,0.1)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="130" y="56" text-anchor="middle" fill="#93c5fd" font-size="12" font-weight="700">PATCH (1.0.x)</text>
+            <text x="130" y="76" text-anchor="middle" fill="#7dd3fc" font-size="9">Typo, reword, minor clarity</text>
+            <text x="130" y="94" text-anchor="middle" fill="#7dd3fc" font-size="9">Same intent + same schema</text>
+            <text x="130" y="114" text-anchor="middle" fill="#3b82f6" font-size="9" font-weight="700">Eval: optional (human review ok)</text>
+            <rect x="270" y="30" width="220" height="110" rx="14" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="380" y="56" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">MINOR (1.x.0)</text>
+            <text x="380" y="76" text-anchor="middle" fill="#fcd34d" font-size="9">New instruction, new field</text>
+            <text x="380" y="94" text-anchor="middle" fill="#fcd34d" font-size="9">Backwards-compatible change</text>
+            <text x="380" y="114" text-anchor="middle" fill="#f59e0b" font-size="9" font-weight="700">Eval: required before promote</text>
+            <rect x="520" y="30" width="220" height="110" rx="14" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="630" y="56" text-anchor="middle" fill="#86efac" font-size="12" font-weight="700">MAJOR (x.0.0)</text>
+            <text x="630" y="76" text-anchor="middle" fill="#6ee7b7" font-size="9">Restructure, new schema, CoT</text>
+            <text x="630" y="94" text-anchor="middle" fill="#6ee7b7" font-size="9">Breaking change to output format</text>
+            <text x="630" y="114" text-anchor="middle" fill="#10b981" font-size="9" font-weight="700">Eval: mandatory + A/B test</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Mental Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Prompts are deployable artifacts</h3>
+        <p>Think of a prompt version as a Docker image: it's immutable once built, tagged with a version, stored in a registry, and promoted through environments (dev → staging → prod). Rolling back is just promoting the previous image. Running A/B tests is just routing traffic between two tagged images. The discipline is identical to software deployment.</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>prompt_v1 vs prompt_v2 → eval → winner. Never promote without eval. Use semver: patch/minor/major maps to wording/instruction/schema changes. Store prompts as YAML/JSON files in Git, not inline in code. Run eval in CI — block deploy if score regresses.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>Prompt Registry Design</h2>
+        </div>
+      </div>
+      <div class="card">
+        <table>
+          <thead>
+            <tr><th>Field</th><th>Purpose</th><th>Example</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>version</td><td>Semver string for this snapshot</td><td>"2.0.0"</td></tr>
+            <tr><td>commit</td><td>Git SHA of the commit creating this version</td><td>"e1a9f87"</td></tr>
+            <tr><td>eval_set</td><td>Name + version of eval dataset used</td><td>"summarizer-eval-v3"</td></tr>
+            <tr><td>eval_score</td><td>Aggregate score on that eval set</td><td>0.88</td></tr>
+            <tr><td>template</td><td>The full prompt text (system + user template)</td><td>Multi-line string</td></tr>
+            <tr><td>promoted_at</td><td>When this version became production default</td><td>"2025-02-03T14:22Z"</td></tr>
+            <tr><td>promoted_by</td><td>Who approved promotion</td><td>"rathish"</td></tr>
+            <tr><td>is_production</td><td>Boolean flag for current production default</td><td>true</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Decision Framework</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Good versioning practices</div>
+            <ul>
+              <li>Store every prompt as a file in Git — change history is automatic.</li>
+              <li>Attach an eval score to every version before promotion.</li>
+              <li>Keep production "latest" symlink pointing to the current winner.</li>
+              <li>Run A/B test for at least 24 hours before full promotion.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Versioning anti-patterns</div>
+            <ul>
+              <li>Hardcoding prompts as Python string literals — zero traceability.</li>
+              <li>Promoting without eval: "looks better" is not a data-driven signal.</li>
+              <li>Using only one "current" file with no history — can't roll back.</li>
+              <li>Skipping A/B test for MAJOR version changes in production.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — Prompt drift</div>
+          <p>Editing the production prompt in a database admin panel without updating Git. Now the database has v2.1 but Git says v2.0 — no one knows what's actually running. Single source of truth: prompts must live in Git, loaded at runtime from files.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — Comparing versions on different eval sets</div>
+          <p>v1.0 was scored on eval-set-v1 and v2.0 on eval-set-v2. The +10pp improvement might be the eval set getting easier, not the prompt getting better. Always compare versions against the same frozen eval set.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — Model version coupling</div>
+          <p>A prompt optimized for GPT-4o may regress on GPT-4o-mini or the next model version. When the underlying model changes, re-evaluate all production prompts against the new model — model updates are effectively breaking changes to your prompt runtime.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Interview question</div>
+          <p>Your company uses three different LLM prompts in production. Describe a versioning and deployment pipeline that ensures no prompt degrades quality between releases.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Versioning design drill</div>
+          <p>You have a customer support classifier prompt that has been edited 12 times in the last month, all in-place with no history. Design: (1) a Git-based versioning scheme, (2) a YAML metadata format, (3) a CI check that blocks promotion if the new version doesn't score within 2pp of baseline, and (4) a rollback procedure if a regression reaches production.</p>
+        </div>
+        <details>
+          <summary>Suggested design</summary>
+          <ul>
+            <li><strong>Git scheme:</strong> <code>prompts/support-classifier/v1.0.0.yaml</code>, <code>v1.1.0.yaml</code>, latest symlink → current production. Each change is a PR with eval results in the description.</li>
+            <li><strong>YAML fields:</strong> version, commit, eval_set, eval_score, template, promoted_at, promoted_by, rollback_version.</li>
+            <li><strong>CI check:</strong> On merge to main: run eval harness, compare new version score to score field in latest.yaml. Fail CI if delta &lt; -0.02.</li>
+            <li><strong>Rollback:</strong> Update latest.yaml to point to previous version's template. One-command: <code>registry.promote("support-classifier", rollback_version, previous_score)</code>. Re-deploy takes &lt; 2 min.</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>What change warrants a MAJOR semver bump for a prompt?</strong>
+              <p>A structural overhaul that changes the output schema, adds chain-of-thought reasoning, or makes the output format backwards-incompatible with consumers. MINOR is for new instructions; PATCH is for wording fixes.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>Why must both versions be evaluated against the same frozen eval set?</strong>
+              <p>To isolate the prompt as the only variable. If the eval set changes between versions, you can't attribute score differences to the prompt — they might reflect an easier dataset.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>When does a model update require re-evaluating production prompts?</strong>
+              <p>Always. Model updates are effectively a breaking change to your prompt runtime. A prompt optimized for one model version may produce different outputs on the next, warranting a full eval run against all production prompts.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaway</div>
+          <p>prompt_v1 vs prompt_v2 → eval → winner. Store prompts as YAML in Git, never inline. Semver: patch/minor/major. Eval required before every MINOR+ promotion. A/B test before full rollout. Re-eval when the model version changes.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="18-prompt-evals.html">
+        <div>
+          <div class="dir">Previous</div>
+          <div class="title">Prompt Evals</div>
+        </div>
+      </a>
+      <a class="next" href="20-prompt-tuning-vs-fine-tuning.html">
+        <div>
+          <div class="dir">Next</div>
+          <div class="title">Prompt Tuning vs Fine-Tuning</div>
+        </div>
+      </a>
+    </nav>
+
+    <footer class="footer">AI Genius · Pillar 2 / Byte 19 · Prompt Versioning</footer>
+  </div>
+</body>
+</html>

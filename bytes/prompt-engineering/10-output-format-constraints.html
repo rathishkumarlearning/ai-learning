@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Output Format Constraints — AI Genius Byte 10</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 10 · Pillar 2 · Prompt Engineering</div>
+          <h1>Output Format <span class="gradient">Constraints</span></h1>
+          <p>Controlling output shape — JSON, markdown, XML, numbered lists, character limits — is the difference between an LLM response you can parse programmatically and one you have to manually clean up. Format constraints belong in the prompt, not in post-processing code.</p>
+          <div class="formula">task + format spec = shaped output</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See format strategies</a>
+            <a class="btn" href="#quiz">Test yourself</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Same task producing different output shapes based on format constraints">
+            <text x="190" y="24" text-anchor="middle" fill="#a78bfa" font-size="11" font-weight="700">Same task, different format specs</text>
+            <!-- Task box -->
+            <rect x="110" y="34" width="160" height="34" rx="10" fill="rgba(139,92,246,0.2)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="190" y="56" text-anchor="middle" fill="#e9d5ff" font-size="11">List 3 Python benefits</text>
+            <!-- Format outputs -->
+            <rect x="14" y="88" width="108" height="90" rx="12" fill="rgba(59,130,246,0.12)" stroke="#3b82f6" stroke-width="1"/>
+            <text x="68" y="108" text-anchor="middle" fill="#93c5fd" font-size="10" font-weight="700">JSON</text>
+            <text x="20" y="126" fill="#bfdbfe" font-size="8" class="mono">["readable",</text>
+            <text x="20" y="140" fill="#bfdbfe" font-size="8" class="mono"> "batteries",</text>
+            <text x="20" y="154" fill="#bfdbfe" font-size="8" class="mono"> "community"]</text>
+            <rect x="136" y="88" width="108" height="90" rx="12" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="1"/>
+            <text x="190" y="108" text-anchor="middle" fill="#86efac" font-size="10" font-weight="700">Markdown</text>
+            <text x="142" y="126" fill="#d1fae5" font-size="8">1. Readable syntax</text>
+            <text x="142" y="140" fill="#d1fae5" font-size="8">2. Batteries-incl.</text>
+            <text x="142" y="154" fill="#d1fae5" font-size="8">3. Large community</text>
+            <rect x="258" y="88" width="108" height="90" rx="12" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="1"/>
+            <text x="312" y="108" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="700">XML</text>
+            <text x="264" y="126" fill="#fde68a" font-size="8" class="mono">&lt;benefits&gt;</text>
+            <text x="264" y="140" fill="#fde68a" font-size="8" class="mono"> &lt;b&gt;readable&lt;/b&gt;</text>
+            <text x="264" y="154" fill="#fde68a" font-size="8" class="mono">&lt;/benefits&gt;</text>
+            <!-- Format constraint chips -->
+            <rect x="14" y="196" width="108" height="30" rx="8" fill="rgba(244,63,94,0.12)" stroke="#f43f5e"/>
+            <text x="68" y="215" text-anchor="middle" fill="#fecdd3" font-size="9">max 20 chars each</text>
+            <rect x="136" y="196" width="108" height="30" rx="8" fill="rgba(139,92,246,0.12)" stroke="#8b5cf6"/>
+            <text x="190" y="215" text-anchor="middle" fill="#c4b5fd" font-size="9">bold key terms</text>
+            <rect x="258" y="196" width="108" height="30" rx="8" fill="rgba(34,211,238,0.12)" stroke="#22d3ee"/>
+            <text x="312" y="215" text-anchor="middle" fill="#a5f3fc" font-size="9">attribute: priority</text>
+            <text x="190" y="262" text-anchor="middle" fill="#64748b" font-size="9">Format spec in prompt → parseable structured output</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Unparseable output is broken output</div>
+          <p>Without format constraints, the model produces whatever format it deems appropriate — prose when you need JSON, markdown when you need plain text, 500 words when you need 50. Every inconsistency becomes a post-processing problem, adding fragile regex and string manipulation that breaks on edge cases.</p>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Missing constraint</th><th>Downstream problem</th><th>Fix</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>No JSON spec</td><td>Model wraps JSON in markdown code blocks</td><td>Specify: "Return only raw JSON, no markdown"</td></tr>
+            <tr><td>No length limit</td><td>Output bloat — 300-word answer for a 20-word slot</td><td>Specify: "max 50 words"</td></tr>
+            <tr><td>No field spec</td><td>Different field names across calls</td><td>Specify exact schema: "fields: name, score, reason"</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">Prompts as output contracts</div>
+          <p>Think of your format spec as a <strong>contract for the output</strong>. Every field you want, every constraint on length, every structural requirement — it belongs in the prompt explicitly. The model cannot infer what your downstream parser expects unless you tell it.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">No format spec (unpredictable)</div>
+            <div class="code">Q: "Extract the name and email from this
+text: 'Contact John at j@co.com'"
+
+A: "The person's name is John and their
+email address is j@co.com."
+<span class="cm"># Prose — requires regex to parse</span></div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">With format spec (parseable)</div>
+            <div class="code">Q: "Extract name and email. Return JSON:
+{\"name\": string, \"email\": string}
+No other text. From: 'Contact John at j@co.com'"
+
+A: {"name": "John", "email": "j@co.com"}
+<span class="cm"># Direct JSON.parse() — no cleanup needed</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>The Formal Definition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p><strong>Output format constraints</strong> are explicit instructions in the prompt that specify the structural and stylistic properties of the model's response. They include: format type (JSON, markdown, XML, plain text), schema (fields, types, nesting), length limits (tokens or characters), and presentation rules (headers, lists, code blocks).</p>
+        <table>
+          <thead>
+            <tr><th>Constraint type</th><th>Example instruction</th><th>Use case</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Format type</td><td>"Return JSON only"</td><td>Programmatic parsing</td></tr>
+            <tr><td>Schema</td><td>"Fields: name (string), score (0-100), reason (string)"</td><td>Structured extraction</td></tr>
+            <tr><td>Length</td><td>"Max 3 bullet points, each under 15 words"</td><td>UI display constraints</td></tr>
+            <tr><td>Preamble suppression</td><td>"No introduction or closing. Answer directly."</td><td>Reduce token waste</td></tr>
+            <tr><td>Wrapper suppression</td><td>"No markdown code blocks. Raw JSON only."</td><td>Prevent double-parsing issues</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>The Visual</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" role="img" aria-label="Format constraint enforcement strategies with examples for each output type">
+            <!-- JSON strategy -->
+            <rect x="20" y="20" width="220" height="260" rx="18" fill="rgba(59,130,246,0.07)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="130" y="48" text-anchor="middle" fill="#93c5fd" font-size="13" font-weight="900">JSON</text>
+            <rect x="36" y="58" width="188" height="90" rx="10" fill="rgba(0,0,0,0.2)"/>
+            <text x="130" y="78" text-anchor="middle" fill="#7dd3fc" font-size="10" font-weight="700">Prompt pattern:</text>
+            <text x="44" y="96" fill="#bfdbfe" font-size="9" class="mono">Return only valid JSON.</text>
+            <text x="44" y="112" fill="#bfdbfe" font-size="9" class="mono">Schema:</text>
+            <text x="44" y="126" fill="#bfdbfe" font-size="9" class="mono">{"key": "value"}</text>
+            <text x="44" y="142" fill="#bfdbfe" font-size="9" class="mono">No extra text.</text>
+            <text x="130" y="168" text-anchor="middle" fill="#64748b" font-size="10">Enforcement:</text>
+            <text x="44" y="186" fill="#6ee7b7" font-size="9">• Prefill with "{"</text>
+            <text x="44" y="202" fill="#6ee7b7" font-size="9">• Use JSON mode API</text>
+            <text x="44" y="218" fill="#6ee7b7" font-size="9">• Validate with try/except</text>
+            <text x="44" y="234" fill="#6ee7b7" font-size="9">• Retry on parse failure</text>
+            <text x="130" y="264" text-anchor="middle" fill="#3b82f6" font-size="10" font-weight="700">Best for: extraction, APIs</text>
+
+            <!-- XML strategy -->
+            <rect x="270" y="20" width="220" height="260" rx="18" fill="rgba(245,158,11,0.07)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="380" y="48" text-anchor="middle" fill="#fde68a" font-size="13" font-weight="900">XML / Custom Tags</text>
+            <rect x="286" y="58" width="188" height="90" rx="10" fill="rgba(0,0,0,0.2)"/>
+            <text x="380" y="78" text-anchor="middle" fill="#fcd34d" font-size="10" font-weight="700">Prompt pattern:</text>
+            <text x="294" y="96" fill="#fde68a" font-size="9" class="mono">Wrap answer in tags:</text>
+            <text x="294" y="112" fill="#fde68a" font-size="9" class="mono">&lt;thinking&gt;...&lt;/thinking&gt;</text>
+            <text x="294" y="128" fill="#fde68a" font-size="9" class="mono">&lt;answer&gt;...&lt;/answer&gt;</text>
+            <text x="380" y="168" text-anchor="middle" fill="#64748b" font-size="10">Enforcement:</text>
+            <text x="294" y="186" fill="#fcd34d" font-size="9">• Parse with regex or lxml</text>
+            <text x="294" y="202" fill="#fcd34d" font-size="9">• Prefill opening tag</text>
+            <text x="294" y="218" fill="#fcd34d" font-size="9">• Works natively with Claude</text>
+            <text x="294" y="234" fill="#fcd34d" font-size="9">• Separates CoT from output</text>
+            <text x="380" y="264" text-anchor="middle" fill="#f59e0b" font-size="10" font-weight="700">Best for: CoT separation</text>
+
+            <!-- Length/Markdown strategy -->
+            <rect x="520" y="20" width="220" height="260" rx="18" fill="rgba(16,185,129,0.07)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="630" y="48" text-anchor="middle" fill="#86efac" font-size="13" font-weight="900">Length + Markdown</text>
+            <rect x="536" y="58" width="188" height="90" rx="10" fill="rgba(0,0,0,0.2)"/>
+            <text x="630" y="78" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="700">Prompt pattern:</text>
+            <text x="544" y="96" fill="#a7f3d0" font-size="9">Max 3 bullet points.</text>
+            <text x="544" y="112" fill="#a7f3d0" font-size="9">Each under 12 words.</text>
+            <text x="544" y="128" fill="#a7f3d0" font-size="9">Bold the key term.</text>
+            <text x="544" y="144" fill="#a7f3d0" font-size="9">No introduction.</text>
+            <text x="630" y="168" text-anchor="middle" fill="#64748b" font-size="10">Enforcement:</text>
+            <text x="544" y="186" fill="#86efac" font-size="9">• Post-process trim if needed</text>
+            <text x="544" y="202" fill="#86efac" font-size="9">• Specify in system prompt</text>
+            <text x="544" y="218" fill="#86efac" font-size="9">• Use few-shot examples</text>
+            <text x="544" y="234" fill="#86efac" font-size="9">• Validate word count</text>
+            <text x="630" y="264" text-anchor="middle" fill="#10b981" font-size="10" font-weight="700">Best for: UI copy, summaries</text>
+          </svg>
+          <p style="font-size:12px;color:var(--soft);margin-top:8px;text-align:center;">Each format type needs different enforcement strategies. JSON: validate and retry. XML: regex parse. Markdown: post-process as last resort.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>The Code</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>A robust format enforcement pattern combines a clear prompt spec with output validation and retry logic.</p>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">No validation (brittle)</div>
+            <div class="code"><span class="kw">def</span> <span class="fn">extract_entity</span>(text):
+  resp = client.messages.create(
+    model=<span class="str">"claude-opus-4-5"</span>,
+    messages=[{<span class="str">"role"</span>: <span class="str">"user"</span>,
+      <span class="str">"content"</span>: <span class="str">f"Extract name and email from: {text}"</span>}]
+  )
+  <span class="kw">return</span> json.loads(resp.content[<span class="num">0</span>].text)
+  <span class="cm"># Crashes if model returns prose!</span></div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">With validation + retry</div>
+            <div class="code"><span class="kw">def</span> <span class="fn">extract_entity</span>(text, max_retries=<span class="num">3</span>):
+  system = <span class="str">"""Return ONLY valid JSON.
+Schema: {"name": string, "email": string}
+No markdown, no explanation."""</span>
+  <span class="kw">for</span> _ <span class="kw">in</span> range(max_retries):
+    resp = client.messages.create(
+      model=<span class="str">"claude-opus-4-5"</span>,
+      system=system,
+      messages=[{<span class="str">"role"</span>: <span class="str">"user"</span>,
+        <span class="str">"content"</span>: <span class="str">f"Text: {text}"</span>}]
+    )
+    <span class="kw">try</span>:
+      data = json.loads(resp.content[<span class="num">0</span>].text)
+      assert <span class="str">"name"</span> <span class="kw">in</span> data <span class="kw">and</span> <span class="str">"email"</span> <span class="kw">in</span> data
+      <span class="kw">return</span> data
+    <span class="kw">except</span>: <span class="kw">continue</span>
+  <span class="kw">raise</span> ValueError(<span class="str">"Format enforcement failed"</span>)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Under the Hood</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">Why models sometimes ignore format constraints</div>
+          <p>Models are trained on vast text corpora where "helpful" often means providing context, warnings, and structure. A bare JSON output "feels" unhelpful to a RLHF-trained model. You must explicitly override this with strong negative constraints: "No preamble. No explanation. No markdown wrapper. Return only the JSON object."</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 160" role="img" aria-label="Format constraint enforcement strength hierarchy">
+            <text x="380" y="22" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="700">Enforcement Strength (weakest → strongest)</text>
+            <!-- Strength spectrum -->
+            <rect x="30" y="50" width="150" height="70" rx="14" fill="rgba(244,63,94,0.1)" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="105" y="76" text-anchor="middle" fill="#fca5a5" font-size="11" font-weight="700">Weak</text>
+            <text x="105" y="96" text-anchor="middle" fill="#64748b" font-size="9">"Return JSON"</text>
+            <text x="105" y="112" text-anchor="middle" fill="#64748b" font-size="9">Often wrapped</text>
+            <rect x="210" y="50" width="150" height="70" rx="14" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="285" y="76" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">Medium</text>
+            <text x="285" y="96" text-anchor="middle" fill="#64748b" font-size="9">"Raw JSON only"</text>
+            <text x="285" y="112" text-anchor="middle" fill="#64748b" font-size="9">Usually works</text>
+            <rect x="390" y="50" width="170" height="70" rx="14" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="475" y="76" text-anchor="middle" fill="#86efac" font-size="11" font-weight="700">Strong</text>
+            <text x="475" y="96" text-anchor="middle" fill="#64748b" font-size="9">Prefill + JSON mode</text>
+            <text x="475" y="112" text-anchor="middle" fill="#64748b" font-size="9">Reliable</text>
+            <rect x="590" y="50" width="150" height="70" rx="14" fill="rgba(139,92,246,0.1)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="665" y="76" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="700">Strongest</text>
+            <text x="665" y="96" text-anchor="middle" fill="#64748b" font-size="9">Structured outputs</text>
+            <text x="665" y="112" text-anchor="middle" fill="#64748b" font-size="9">+ schema validation</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Mental Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>API contract for output</h3>
+        <p>Treat your format spec like an API contract. A REST API that sometimes returns JSON and sometimes HTML based on mood would be unusable. Your LLM output format must be just as predictable. Every format deviation is a contract violation — and it's your job to specify the contract clearly enough that violations don't happen.</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>task + format spec = shaped output. Be explicit: name the format, provide a schema, suppress preamble, enforce with prefill or API mode. Validate and retry — never assume compliance.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>Format Constraint Cheat Sheet</h2>
+        </div>
+      </div>
+      <div class="card">
+        <table>
+          <thead>
+            <tr><th>Goal</th><th>Prompt instruction</th><th>Extra enforcement</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Raw JSON</td><td>"Return ONLY valid JSON. No markdown, no text."</td><td>Prefill {"</td></tr>
+            <tr><td>Numbered list</td><td>"Return exactly N numbered items. No other text."</td><td>Few-shot example</td></tr>
+            <tr><td>Character limit</td><td>"Max X characters total. Count before responding."</td><td>Post-process truncate</td></tr>
+            <tr><td>No preamble</td><td>"Start your response with the first item. No greeting."</td><td>Prefill first word</td></tr>
+            <tr><td>Specific fields</td><td>"Return: field_a, field_b, field_c. Exact names."</td><td>JSON Schema validation</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Decision Framework</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">When to use strict format constraints</div>
+            <ul>
+              <li>Output will be parsed programmatically.</li>
+              <li>UI has fixed display slots (e.g., max 50 chars).</li>
+              <li>API response needs to match a schema.</li>
+              <li>Consistency across many calls is required.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">When to relax constraints</div>
+            <ul>
+              <li>Free-form creative or analytical tasks where structure limits quality.</li>
+              <li>Conversational interfaces where natural language is the format.</li>
+              <li>Tasks where the optimal structure varies per response.</li>
+              <li>Exploratory work where you want the model to choose structure.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — Markdown code blocks around JSON</div>
+          <p>Without explicit instruction, models often wrap JSON in ```json ... ``` blocks. This breaks JSON.parse(). Always add: "No markdown. No code blocks. Raw JSON only."</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — Trailing commas and comments in JSON</div>
+          <p>Models sometimes add trailing commas or // comments in JSON (valid in JS/TypeScript but not JSON). Use strict JSON schema validation and tell the model "strict JSON, no comments."</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — Length limits ignored for complex tasks</div>
+          <p>For complex tasks, models prioritize completeness over length limits. Either accept longer output or split the task. Never rely solely on "max 100 words" for critical length constraints.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Interview question</div>
+          <p>Your JSON extraction endpoint has a 1% format failure rate despite good prompting. How would you build a production-grade format enforcement pipeline?</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Format spec drill</div>
+          <p>Write the system prompt for an endpoint that extracts product data from e-commerce descriptions. Required fields: name (string), price (number), currency (3-letter ISO code), in_stock (boolean), features (array of strings, max 3).</p>
+        </div>
+        <details>
+          <summary>Suggested system prompt</summary>
+          <div class="code"><span class="str">"""Extract product information and return
+ONLY valid JSON. No preamble, no explanation,
+no markdown code blocks.
+
+Required schema:
+{
+  "name": string,
+  "price": number,
+  "currency": string (3-letter ISO, e.g. "USD"),
+  "in_stock": boolean,
+  "features": array of strings (max 3 items)
+}
+
+If a field cannot be determined, use null.
+Start your response with {"""</span></div>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>Why do models often wrap JSON in markdown code blocks even when not asked to?</strong>
+              <p>RLHF training rewards "helpful" output. Code blocks make JSON visually clear to human readers. Models learned this pattern as "good" even though it breaks programmatic parsing.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>What is the strongest JSON format enforcement strategy?</strong>
+              <p>Structured outputs with JSON Schema (OpenAI) or prefill + JSON mode (Anthropic) — combined with server-side schema validation. Prompt instructions alone have failure rates; schema constraints are enforced at the token level.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>What should you do when a format constraint fails?</strong>
+              <p>Validate output against the schema, catch the parse error, and retry the request (max 2–3 retries). Log failures for prompt improvement. Never propagate malformed output to downstream systems.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaway</div>
+          <p>task + format spec = shaped output. Be explicit: name the format, provide schema, suppress preamble. Use prefill for format anchoring. Always validate and retry on parse failure.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="08-reflection-in-prompts.html">
+        <div>
+          <div class="dir">Previous</div>
+          <div class="title">Reflection in Prompts</div>
+        </div>
+      </a>
+      <a class="next" href="11-json-mode.html">
+        <div>
+          <div class="dir">Next</div>
+          <div class="title">JSON Mode</div>
+        </div>
+      </a>
+    </nav>
+
+    <footer class="footer">AI Genius · Pillar 2 / Byte 10 · Output Format Constraints</footer>
+  </div>
+</body>
+</html>

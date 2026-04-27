@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Chain-of-Thought Prompting — AI Genius Byte 5</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 5 · Pillar 2 · Prompt Engineering</div>
+          <h1>Chain-of-Thought <span class="gradient">Prompting</span></h1>
+          <p>Asking a model to "think step by step" before answering dramatically improves accuracy on math, logic, and multi-step reasoning tasks. CoT works because it externalizes intermediate reasoning, giving the model working memory inside the context window.</p>
+          <div class="formula">complex task → break into reasoning steps → answer</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See CoT in action</a>
+            <a class="btn" href="#quiz">Test yourself</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Chain of reasoning steps leading to a final answer">
+            <defs>
+              <marker id="cotArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <text x="190" y="26" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="900">CHAIN OF THOUGHT</text>
+            <!-- Steps chain -->
+            <rect x="30" y="38" width="320" height="40" rx="12" fill="rgba(139,92,246,0.15)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="190" y="56" text-anchor="middle" fill="#e9d5ff" font-size="11">Task: "If 3 apples cost $1.50, what do 7 cost?"</text>
+            <text x="190" y="68" text-anchor="middle" fill="#a78bfa" font-size="9">← Problem input</text>
+            <line x1="190" y1="80" x2="190" y2="100" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#cotArrow)"/>
+            <rect x="50" y="102" width="280" height="36" rx="12" fill="rgba(59,130,246,0.15)" stroke="#3b82f6" stroke-width="1"/>
+            <text x="190" y="124" text-anchor="middle" fill="#bfdbfe" font-size="10">Step 1: cost per apple = $1.50 / 3 = $0.50</text>
+            <line x1="190" y1="140" x2="190" y2="160" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#cotArrow)"/>
+            <rect x="50" y="162" width="280" height="36" rx="12" fill="rgba(59,130,246,0.15)" stroke="#3b82f6" stroke-width="1"/>
+            <text x="190" y="184" text-anchor="middle" fill="#bfdbfe" font-size="10">Step 2: 7 apples × $0.50 = $3.50</text>
+            <line x1="190" y1="200" x2="190" y2="220" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#cotArrow)"/>
+            <rect x="70" y="222" width="240" height="40" rx="14" fill="rgba(16,185,129,0.2)" stroke="#10b981" stroke-width="2"/>
+            <text x="190" y="246" text-anchor="middle" fill="#86efac" font-size="13" font-weight="900">Answer: $3.50</text>
+            <text x="190" y="282" text-anchor="middle" fill="#64748b" font-size="9">Intermediate steps = working memory in context</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Direct answers fail on complex reasoning</div>
+          <p>Ask a model a multi-step math problem without CoT and it often gives the wrong answer confidently. The model is forced to encode all intermediate reasoning in a single token prediction — which exceeds its effective "working memory." CoT externalizes that reasoning into the context window where it can be referenced.</p>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Task type</th><th>Without CoT</th><th>With CoT ("think step by step")</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Multi-step arithmetic</td><td>~30% accuracy (GSM8K)</td><td>~80%+ accuracy</td></tr>
+            <tr><td>Symbolic reasoning</td><td>Frequent wrong conclusions</td><td>Traceable, correctable reasoning</td></tr>
+            <tr><td>Logic puzzles</td><td>Ignores constraint dependencies</td><td>Resolves constraints one at a time</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">Working memory in context</div>
+          <p>Transformers generate tokens one at a time. Without CoT, the model must compress all reasoning into a single output token. With CoT, each intermediate step becomes a token that <strong>the model can attend to</strong> when generating the next step. The context window acts as an external scratchpad.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">Without CoT (wrong)</div>
+            <div class="code">Q: Alice has 3 brothers. Each brother
+has 2 sisters. How many sisters does
+Alice have?
+
+A: 6 sisters.
+<span class="cm"># Wrong! Model skipped the constraint</span>
+<span class="cm"># that Alice herself is a sister</span></div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">With CoT (correct)</div>
+            <div class="code">Q: Alice has 3 brothers. Each brother
+has 2 sisters. How many sisters?
+
+A: Let me think step by step.
+- Each brother has 2 sisters.
+- Alice is a girl → she IS one of those sisters.
+- The other sister must be 1 more girl.
+- So Alice has 1 sister.
+<span class="cm"># Correct! Constraint resolved step by step</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>The Formal Definition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p><strong>Chain-of-Thought (CoT) prompting</strong> is a technique where the model is instructed to produce intermediate reasoning steps before arriving at a final answer. It was introduced by Wei et al. (2022). Two main variants exist: zero-shot CoT ("think step by step") and few-shot CoT (providing examples that include reasoning chains).</p>
+        <table>
+          <thead>
+            <tr><th>Variant</th><th>Trigger phrase</th><th>Token cost</th><th>Best for</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Zero-shot CoT</td><td>"Think step by step." or "Let's reason through this."</td><td>Low overhead</td><td>Most reasoning tasks; fast to implement</td></tr>
+            <tr><td>Few-shot CoT</td><td>Provide examples with full reasoning chains</td><td>High (examples are long)</td><td>Complex domains needing specific reasoning format</td></tr>
+            <tr><td>Scratchpad CoT</td><td>"Use a scratchpad to work through this."</td><td>Variable</td><td>Math, code debugging</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>The Visual</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" role="img" aria-label="Side-by-side comparison of direct answer versus chain of thought on a logic problem">
+            <!-- Left: Direct answer panel -->
+            <rect x="20" y="20" width="340" height="300" rx="20" fill="rgba(244,63,94,0.06)" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="190" y="50" text-anchor="middle" fill="#fca5a5" font-size="14" font-weight="900">DIRECT ANSWER</text>
+            <rect x="40" y="65" width="300" height="50" rx="10" fill="rgba(0,0,0,0.2)"/>
+            <text x="190" y="88" text-anchor="middle" fill="#94a3b8" font-size="10">Q: A bat and ball cost $1.10 total.</text>
+            <text x="190" y="103" text-anchor="middle" fill="#94a3b8" font-size="10">The bat costs $1 more than the ball. How much is the ball?</text>
+            <line x1="190" y1="117" x2="190" y2="145" stroke="#f43f5e" stroke-width="1.5"/>
+            <rect x="80" y="147" width="220" height="44" rx="10" fill="rgba(244,63,94,0.2)" stroke="#f43f5e"/>
+            <text x="190" y="170" text-anchor="middle" fill="#fecdd3" font-size="14" font-weight="900">$0.10</text>
+            <text x="190" y="185" text-anchor="middle" fill="#64748b" font-size="9">← WRONG. Intuitive but incorrect.</text>
+            <text x="190" y="240" text-anchor="middle" fill="#64748b" font-size="10">Model jumped to answer</text>
+            <text x="190" y="258" text-anchor="middle" fill="#64748b" font-size="10">without checking constraints.</text>
+            <text x="190" y="292" text-anchor="middle" fill="#f43f5e" font-size="11" font-weight="700">No reasoning trace = no error detection</text>
+
+            <!-- Right: CoT panel -->
+            <rect x="400" y="20" width="340" height="300" rx="20" fill="rgba(16,185,129,0.06)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="570" y="50" text-anchor="middle" fill="#86efac" font-size="14" font-weight="900">CHAIN OF THOUGHT</text>
+            <rect x="420" y="65" width="300" height="50" rx="10" fill="rgba(0,0,0,0.2)"/>
+            <text x="570" y="88" text-anchor="middle" fill="#94a3b8" font-size="10">Same question + "Think step by step."</text>
+            <rect x="420" y="128" width="300" height="160" rx="10" fill="rgba(16,185,129,0.08)"/>
+            <text x="430" y="150" fill="#a7f3d0" font-size="10">Let x = ball cost.</text>
+            <text x="430" y="168" fill="#a7f3d0" font-size="10">Then bat = x + 1.00</text>
+            <text x="430" y="186" fill="#a7f3d0" font-size="10">Total: x + (x + 1.00) = 1.10</text>
+            <text x="430" y="204" fill="#a7f3d0" font-size="10">→ 2x + 1.00 = 1.10</text>
+            <text x="430" y="222" fill="#a7f3d0" font-size="10">→ 2x = 0.10</text>
+            <text x="430" y="240" fill="#86efac" font-size="10" font-weight="700">→ x = $0.05 ✓</text>
+            <text x="570" y="292" text-anchor="middle" fill="#10b981" font-size="11" font-weight="700">Traceable · Correctable · Correct</text>
+          </svg>
+          <p style="font-size:12px;color:var(--soft);margin-top:8px;text-align:center;">The CRT (Cognitive Reflection Test) bat-and-ball problem. Direct answer produces the intuitive wrong answer. CoT forces algebraic reasoning to the correct answer.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>The Code</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>Add CoT with a single phrase in the system or user message. For structured applications, use XML tags to separate reasoning from the final answer so you can parse them independently.</p>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">Zero-shot (no CoT)</div>
+            <div class="code">system = <span class="str">"You are a math tutor."</span>
+user = <span class="str">"If a train travels 120 km in 2 hours,
+how long to travel 300 km?"</span>
+
+<span class="cm"># Output: "2.5 hours" (might be right or wrong,
+# no way to verify reasoning)</span></div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">CoT with parsed reasoning</div>
+            <div class="code">system = <span class="str">"""Solve math problems step by step.
+Format:
+&lt;thinking&gt;reasoning steps&lt;/thinking&gt;
+&lt;answer&gt;final answer&lt;/answer&gt;"""</span>
+
+user = <span class="str">"If a train travels 120 km in 2 hours,
+how long to travel 300 km?"</span>
+
+<span class="cm"># Output:
+# &lt;thinking&gt;Speed = 120/2 = 60 km/h.
+# Time = 300/60 = 5 hours.&lt;/thinking&gt;
+# &lt;answer&gt;5 hours&lt;/answer&gt;</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Under the Hood</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">Why CoT works mechanically</div>
+          <p>Each reasoning token generated by the model becomes part of the context. Future tokens can attend to all previous tokens. So a CoT step like "speed = 60 km/h" is directly available for the next step "time = 300/60." Without CoT, the model must compute the full answer in a single forward pass — all intermediate state lives only in the model's residual stream activations, not the context.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 160" role="img" aria-label="Token attention diagram showing how CoT steps attend to each other">
+            <!-- Without CoT: single token prediction -->
+            <rect x="30" y="30" width="300" height="100" rx="16" fill="rgba(244,63,94,0.07)" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="180" y="56" text-anchor="middle" fill="#fca5a5" font-size="12" font-weight="700">Without CoT</text>
+            <rect x="50" y="68" width="100" height="36" rx="10" fill="rgba(244,63,94,0.15)" stroke="#f43f5e"/>
+            <text x="100" y="91" text-anchor="middle" fill="#fecdd3" font-size="11">Problem tokens</text>
+            <text x="218" y="70" fill="#f43f5e" font-size="24" font-weight="900">→</text>
+            <rect x="240" y="68" width="70" height="36" rx="10" fill="rgba(244,63,94,0.25)" stroke="#f43f5e"/>
+            <text x="275" y="91" text-anchor="middle" fill="#fecdd3" font-size="11">Answer</text>
+            <text x="180" y="122" text-anchor="middle" fill="#64748b" font-size="10">All reasoning hidden inside model activations</text>
+
+            <!-- With CoT: chain -->
+            <rect x="400" y="30" width="330" height="100" rx="16" fill="rgba(16,185,129,0.07)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="565" y="56" text-anchor="middle" fill="#86efac" font-size="12" font-weight="700">With CoT</text>
+            <rect x="415" y="68" width="60" height="36" rx="8" fill="rgba(59,130,246,0.15)" stroke="#3b82f6"/>
+            <text x="445" y="88" text-anchor="middle" fill="#bfdbfe" font-size="9">Problem</text>
+            <text x="487" y="88" fill="#22d3ee" font-size="18">→</text>
+            <rect x="500" y="68" width="56" height="36" rx="8" fill="rgba(16,185,129,0.15)" stroke="#10b981"/>
+            <text x="528" y="88" text-anchor="middle" fill="#d1fae5" font-size="9">Step 1</text>
+            <text x="567" y="88" fill="#22d3ee" font-size="18">→</text>
+            <rect x="580" y="68" width="56" height="36" rx="8" fill="rgba(16,185,129,0.15)" stroke="#10b981"/>
+            <text x="608" y="88" text-anchor="middle" fill="#d1fae5" font-size="9">Step 2</text>
+            <text x="647" y="88" fill="#22d3ee" font-size="18">→</text>
+            <rect x="660" y="68" width="56" height="36" rx="8" fill="rgba(16,185,129,0.25)" stroke="#10b981"/>
+            <text x="688" y="88" text-anchor="middle" fill="#86efac" font-size="9">Answer</text>
+            <text x="565" y="122" text-anchor="middle" fill="#64748b" font-size="10">Each step attends to all prior steps in context</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Mental Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Showing your work on an exam</h3>
+        <p>CoT is like forcing the model to "show its work" on a math exam. Even if the final answer is wrong, you can see where the reasoning broke down and fix it. Without CoT, you just see the answer — right or wrong — with no diagnostic information.</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>complex task → break into reasoning steps → answer. Use "think step by step" for quick wins. Use XML tags (&lt;thinking&gt;) to separate reasoning from final answer for programmatic parsing.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>When CoT Helps (and Doesn't)</h2>
+        </div>
+      </div>
+      <div class="card">
+        <table>
+          <thead>
+            <tr><th>Task type</th><th>CoT benefit</th><th>Recommendation</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Multi-step arithmetic</td><td>Very high — 40-60% accuracy gain</td><td>Always use CoT</td></tr>
+            <tr><td>Logical deduction (syllogisms)</td><td>High</td><td>Use CoT</td></tr>
+            <tr><td>Common sense reasoning</td><td>Medium</td><td>Use CoT for complex cases</td></tr>
+            <tr><td>Factual retrieval</td><td>Low — facts are direct</td><td>Skip CoT; it adds noise</td></tr>
+            <tr><td>Sentiment classification</td><td>Low — intuitive task</td><td>Skip CoT unless borderline cases</td></tr>
+            <tr><td>Simple summarization</td><td>Low</td><td>Skip CoT; adds token cost</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Decision Framework</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Use CoT when</div>
+            <ul>
+              <li>Task requires multiple dependent reasoning steps.</li>
+              <li>Direct answer accuracy is unacceptably low.</li>
+              <li>You need an auditable reasoning trace.</li>
+              <li>Task involves math, logic, constraint satisfaction, or planning.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Skip CoT when</div>
+            <ul>
+              <li>Task is a single lookup or simple classification.</li>
+              <li>Token budget is tight and reasoning would dominate output.</li>
+              <li>Model already achieves acceptable accuracy without it.</li>
+              <li>Latency matters more than accuracy for the use case.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — Faithful but wrong reasoning</div>
+          <p>CoT can produce reasoning that looks correct step-by-step but contains a subtle error early that cascades. Always verify the final answer, not just the reasoning structure.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — Token cost explosion</div>
+          <p>CoT triples or quadruples output length on average. For high-volume applications, measure the token cost vs. accuracy gain tradeoff before deploying CoT at scale.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — CoT doesn't help simple tasks</div>
+          <p>Forcing CoT on "What is the capital of France?" wastes tokens and can introduce errors ("Let me think... France is in Europe... European capitals include..."). Match CoT to task complexity.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Interview question</div>
+          <p>How would you use CoT in a production system where you need the final answer parseable by code but don't want to expose reasoning to end users?</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">CoT trigger design drill</div>
+          <p>Write three different CoT trigger phrases for a customer refund eligibility system that needs to check: (1) purchase date within 30 days, (2) item not worn, (3) original receipt present.</p>
+        </div>
+        <details>
+          <summary>Suggested approaches</summary>
+          <ul>
+            <li><strong>Simple:</strong> "Think step by step through each eligibility criterion before deciding."</li>
+            <li><strong>Structured:</strong> "Check each condition in order: [1] date check, [2] item condition, [3] receipt. State PASS or FAIL for each, then give your decision."</li>
+            <li><strong>XML parsed:</strong> "Use &lt;reasoning&gt; tags to check each condition, then output &lt;decision&gt;APPROVED or DENIED&lt;/decision&gt;."</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>Why does "think step by step" improve accuracy on math problems?</strong>
+              <p>Each intermediate step is written into the context window where the model can attend to it. This externalizes working memory, allowing multi-step reasoning that would otherwise exceed the model's single-token computation capacity.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>What is zero-shot CoT vs few-shot CoT?</strong>
+              <p>Zero-shot CoT adds a trigger phrase like "think step by step" to a regular prompt. Few-shot CoT provides full example reasoning chains in the prompt, showing the model the exact reasoning format to follow.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>When should you NOT use CoT?</strong>
+              <p>For simple factual lookups, basic classification, and tasks where the model already achieves acceptable accuracy. CoT adds token cost and latency without benefit for these tasks.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaway</div>
+          <p>complex task → break into reasoning steps → answer. "Think step by step" is the simplest CoT trigger. Use XML tags to separate reasoning from final answer for programmatic parsing.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="04-few-shot-prompting.html">
+        <div>
+          <div class="dir">Previous</div>
+          <div class="title">Few-Shot Prompting</div>
+        </div>
+      </a>
+      <a class="next" href="06-tree-of-thought-prompting.html">
+        <div>
+          <div class="dir">Next</div>
+          <div class="title">Tree-of-Thought Prompting</div>
+        </div>
+      </a>
+    </nav>
+
+    <footer class="footer">AI Genius · Pillar 2 / Byte 5 · Chain-of-Thought Prompting</footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Production Checklist — AI Genius Byte 25</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#code">Code</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 25 · Pillar 5 · Deploy AI</div>
+          <h1>Production <span class="gradient">Checklist</span></h1>
+          <p>This 25-point go-live checklist synthesises everything in Pillar 5. Run it before every production release of an AI feature. Each item maps to a byte in this pillar. A single unchecked critical item is grounds to postpone the release. No exceptions.</p>
+          <div class="formula">check all 25 → zero critical unchecked → ship</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the checklist</a>
+            <a class="btn" href="#code">View the code</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Production checklist scorecard showing 22 of 25 items checked with 3 critical blockers remaining">
+            <defs>
+              <linearGradient id="heroGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="rgba(16,185,129,0.20)"/>
+                <stop offset="100%" stop-color="rgba(139,92,246,0.10)"/>
+              </linearGradient>
+            </defs>
+            <rect x="10" y="10" width="360" height="280" rx="16" fill="url(#heroGrad)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="190" y="36" text-anchor="middle" fill="#6ee7b7" font-size="12" font-weight="900">Go-Live Scorecard</text>
+            <!-- score ring -->
+            <circle cx="190" cy="105" r="55" fill="none" stroke="#1e293b" stroke-width="8"/>
+            <circle cx="190" cy="105" r="55" fill="none" stroke="#10b981" stroke-width="8"
+              stroke-dasharray="310" stroke-dashoffset="37"
+              transform="rotate(-90 190 105)"/>
+            <text x="190" y="100" text-anchor="middle" fill="#6ee7b7" font-size="22" font-weight="900">22</text>
+            <text x="190" y="118" text-anchor="middle" fill="#64748b" font-size="11">of 25</text>
+            <!-- status -->
+            <rect x="30" y="180" width="140" height="40" rx="8" fill="#450a0a" stroke="#f43f5e" stroke-width="1"/>
+            <text x="100" y="198" text-anchor="middle" fill="#fca5a5" font-size="9" font-weight="700">3 BLOCKERS</text>
+            <text x="100" y="213" text-anchor="middle" fill="#f87171" font-size="8">Resolve before ship</text>
+            <rect x="200" y="180" width="140" height="40" rx="8" fill="#064e3b" stroke="#10b981" stroke-width="1"/>
+            <text x="270" y="198" text-anchor="middle" fill="#6ee7b7" font-size="9" font-weight="700">22 PASSED</text>
+            <text x="270" y="213" text-anchor="middle" fill="#34d399" font-size="8">Infrastructure ready</text>
+            <!-- blocked items -->
+            <text x="30" y="250" fill="#f43f5e" font-size="8">✗ Prompt injection test suite in CI</text>
+            <text x="30" y="264" fill="#f43f5e" font-size="8">✗ Legal/GDPR sign-off obtained</text>
+            <text x="30" y="278" fill="#f59e0b" font-size="8">? Red-team session completed</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. Pain -->
+    <section class="section" id="pain">
+      <h2>The Problem</h2>
+      <div class="pain">
+        <p>You ship. Day 1: rate limits not configured — a single script floods your API and runs up $800 in LLM costs. Day 2: a researcher finds prompt injection bypasses your safety filter. Day 3: legal discovers user prompts are stored unencrypted, violating GDPR. You needed a checklist. You didn't have one.</p>
+      </div>
+    </section>
+
+    <!-- 2. Intuition -->
+    <section class="section" id="intuition">
+      <h2>The Intuition</h2>
+      <div class="insight">
+        <p>Production releases are high-stakes moments. A checklist is not bureaucracy — it's the difference between a pilot who walks through pre-flight checks and one who doesn't. AI systems have more failure modes than traditional software: cost overruns, safety failures, privacy violations, and quality regressions. The checklist makes the implicit explicit.</p>
+      </div>
+    </section>
+
+    <!-- 3. Formal Definition -->
+    <section class="section" id="definition">
+      <h2>Five Checklist Categories</h2>
+      <div class="card">
+        <table class="table">
+          <thead><tr><th>Category</th><th>Items</th><th>If unchecked</th></tr></thead>
+          <tbody>
+            <tr><td>Security</td><td>Auth, secrets, injection, output escaping, agent permissions</td><td>Data breach, safety failure</td></tr>
+            <tr><td>Cost &amp; Rate Limiting</td><td>Rate limits, cost logging, budget alerts, model tiering</td><td>Runaway spend</td></tr>
+            <tr><td>Observability</td><td>Metrics, structured logs, traces, TTFT measurement</td><td>Blind to failures</td></tr>
+            <tr><td>Quality</td><td>Eval suite in CI, red-team session, golden dataset</td><td>Silent regressions</td></tr>
+            <tr><td>Legal &amp; Compliance</td><td>GDPR/privacy review, data retention, PII scrubbing, ToS compliance</td><td>Regulatory fines</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. Visual -->
+    <section class="section" id="visual">
+      <h2>The 25-Point Checklist</h2>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 680" style="width:100%;max-width:700px;display:block;margin:0 auto" role="img" aria-label="25-point AI production checklist with pass/fail/review indicators across five categories">
+        <rect x="0" y="0" width="700" height="680" rx="16" fill="#0f172a"/>
+        <text x="350" y="22" text-anchor="middle" fill="#6ee7b7" font-size="12" font-weight="700">AI Production Go-Live Checklist</text>
+
+        <!-- SECURITY (red) -->
+        <text x="15" y="44" fill="#fca5a5" font-size="10" font-weight="700">SECURITY</text>
+        <!-- items 1–5 -->
+        <rect x="15" y="50" width="325" height="26" rx="5" fill="#1e293b" stroke="#334155"/>
+        <rect x="18" y="53" width="20" height="20" rx="4" fill="#064e3b" stroke="#10b981" stroke-width="1"/>
+        <text x="28" y="67" text-anchor="middle" fill="#10b981" font-size="11" font-weight="900">✓</text>
+        <text x="48" y="67" fill="#e2e8f0" font-size="9">LLM API key in Secrets Manager — no env vars or hardcoded values</text>
+
+        <rect x="15" y="80" width="325" height="26" rx="5" fill="#1e293b" stroke="#334155"/>
+        <rect x="18" y="83" width="20" height="20" rx="4" fill="#064e3b" stroke="#10b981" stroke-width="1"/>
+        <text x="28" y="97" text-anchor="middle" fill="#10b981" font-size="11" font-weight="900">✓</text>
+        <text x="48" y="97" fill="#e2e8f0" font-size="9">Auth required on all AI endpoints (JWT / API key)</text>
+
+        <rect x="15" y="110" width="325" height="26" rx="5" fill="#1e293b" stroke="#334155"/>
+        <rect x="18" y="113" width="20" height="20" rx="4" fill="#064e3b" stroke="#10b981" stroke-width="1"/>
+        <text x="28" y="127" text-anchor="middle" fill="#10b981" font-size="11" font-weight="900">✓</text>
+        <text x="48" y="127" fill="#e2e8f0" font-size="9">LLM output sanitised before HTML render (DOMPurify / bleach)</text>
+
+        <rect x="15" y="140" width="325" height="26" rx="5" fill="#1e293b" stroke="#334155"/>
+        <rect x="18" y="143" width="20" height="20" rx="4" fill="#450a0a" stroke="#f43f5e" stroke-width="1"/>
+        <text x="28" y="157" text-anchor="middle" fill="#f43f5e" font-size="11" font-weight="900">✗</text>
+        <text x="48" y="157" fill="#fca5a5" font-size="9" font-weight="700">Prompt injection test suite added to CI ← BLOCKER</text>
+
+        <rect x="15" y="170" width="325" height="26" rx="5" fill="#1e293b" stroke="#334155"/>
+        <rect x="18" y="173" width="20" height="20" rx="4" fill="#064e3b" stroke="#10b981" stroke-width="1"/>
+        <text x="28" y="187" text-anchor="middle" fill="#10b981" font-size="11" font-weight="900">✓</text>
+        <text x="48" y="187" fill="#e2e8f0" font-size="9">Agent tool permissions scoped to minimum (IAM least-privilege)</text>
+
+        <!-- COST & RATE LIMITING (amber) -->
+        <text x="15" y="218" fill="#fde68a" font-size="10" font-weight="700">COST &amp; RATE LIMITING</text>
+        <rect x="15" y="224" width="325" height="26" rx="5" fill="#1e293b" stroke="#334155"/>
+        <rect x="18" y="227" width="20" height="20" rx="4" fill="#064e3b" stroke="#10b981" stroke-width="1"/>
+        <text x="28" y="241" text-anchor="middle" fill="#10b981" font-size="11" font-weight="900">✓</text>
+        <text x="48" y="241" fill="#e2e8f0" font-size="9">Per-user and per-IP rate limits enforced (slowapi / API GW)</text>
+
+        <rect x="15" y="254" width="325" height="26" rx="5" fill="#1e293b" stroke="#334155"/>
+        <rect x="18" y="257" width="20" height="20" rx="4" fill="#064e3b" stroke="#10b981" stroke-width="1"/>
+        <text x="28" y="271" text-anchor="middle" fill="#10b981" font-size="11" font-weight="900">✓</text>
+        <text x="48" y="271" fill="#e2e8f0" font-size="9">Token counts logged on every LLM call with feature tag</text>
+
+        <rect x="15" y="284" width="325" height="26" rx="5" fill="#1e293b" stroke="#334155"/>
+        <rect x="18" y="287" width="20" height="20" rx="4" fill="#064e3b" stroke="#10b981" stroke-width="1"/>
+        <text x="28" y="301" text-anchor="middle" fill="#10b981" font-size="11" font-weight="900">✓</text>
+        <text x="48" y="301" fill="#e2e8f0" font-size="9">Budget alert configured at 80% and 100% of monthly limit</text>
+
+        <rect x="15" y="314" width="325" height="26" rx="5" fill="#1e293b" stroke="#334155"/>
+        <rect x="18" y="317" width="20" height="20" rx="4" fill="#064e3b" stroke="#10b981" stroke-width="1"/>
+        <text x="28" y="331" text-anchor="middle" fill="#10b981" font-size="11" font-weight="900">✓</text>
+        <text x="48" y="331" fill="#e2e8f0" font-size="9">Model tiering in place (fast/cheap model for simple requests)</text>
+
+        <rect x="15" y="344" width="325" height="26" rx="5" fill="#1e293b" stroke="#334155"/>
+        <rect x="18" y="347" width="20" height="20" rx="4" fill="#064e3b" stroke="#10b981" stroke-width="1"/>
+        <text x="28" y="361" text-anchor="middle" fill="#10b981" font-size="11" font-weight="900">✓</text>
+        <text x="48" y="361" fill="#e2e8f0" font-size="9">Input length cap enforced (max chars before LLM call)</text>
+
+        <!-- RIGHT COLUMN -->
+        <!-- OBSERVABILITY (cyan) -->
+        <text x="365" y="44" fill="#7dd3fc" font-size="10" font-weight="700">OBSERVABILITY</text>
+
+        <rect x="365" y="50" width="320" height="26" rx="5" fill="#1e293b" stroke="#334155"/>
+        <rect x="368" y="53" width="20" height="20" rx="4" fill="#064e3b" stroke="#10b981" stroke-width="1"/>
+        <text x="378" y="67" text-anchor="middle" fill="#10b981" font-size="11" font-weight="900">✓</text>
+        <text x="398" y="67" fill="#e2e8f0" font-size="9">Prometheus /metrics endpoint with request_count and latency</text>
+
+        <rect x="365" y="80" width="320" height="26" rx="5" fill="#1e293b" stroke="#334155"/>
+        <rect x="368" y="83" width="20" height="20" rx="4" fill="#064e3b" stroke="#10b981" stroke-width="1"/>
+        <text x="378" y="97" text-anchor="middle" fill="#10b981" font-size="11" font-weight="900">✓</text>
+        <text x="398" y="97" fill="#e2e8f0" font-size="9">Structured JSON logs with trace_id, model, tokens, cost_usd</text>
+
+        <rect x="365" y="110" width="320" height="26" rx="5" fill="#1e293b" stroke="#334155"/>
+        <rect x="368" y="113" width="20" height="20" rx="4" fill="#064e3b" stroke="#10b981" stroke-width="1"/>
+        <text x="378" y="127" text-anchor="middle" fill="#10b981" font-size="11" font-weight="900">✓</text>
+        <text x="398" y="127" fill="#e2e8f0" font-size="9">OpenTelemetry traces with spans for retrieval + LLM call</text>
+
+        <rect x="365" y="140" width="320" height="26" rx="5" fill="#1e293b" stroke="#334155"/>
+        <rect x="368" y="143" width="20" height="20" rx="4" fill="#064e3b" stroke="#10b981" stroke-width="1"/>
+        <text x="378" y="157" text-anchor="middle" fill="#10b981" font-size="11" font-weight="900">✓</text>
+        <text x="398" y="157" fill="#e2e8f0" font-size="9">TTFT measured and baseline documented (&lt;500ms target)</text>
+
+        <rect x="365" y="170" width="320" height="26" rx="5" fill="#1e293b" stroke="#334155"/>
+        <rect x="368" y="173" width="20" height="20" rx="4" fill="#064e3b" stroke="#10b981" stroke-width="1"/>
+        <text x="378" y="187" text-anchor="middle" fill="#10b981" font-size="11" font-weight="900">✓</text>
+        <text x="398" y="187" fill="#e2e8f0" font-size="9">Grafana dashboard with cost, latency, error rate panels</text>
+
+        <!-- QUALITY (violet) -->
+        <text x="365" y="218" fill="#c4b5fd" font-size="10" font-weight="700">QUALITY</text>
+
+        <rect x="365" y="224" width="320" height="26" rx="5" fill="#1e293b" stroke="#334155"/>
+        <rect x="368" y="227" width="20" height="20" rx="4" fill="#064e3b" stroke="#10b981" stroke-width="1"/>
+        <text x="378" y="241" text-anchor="middle" fill="#10b981" font-size="11" font-weight="900">✓</text>
+        <text x="398" y="241" fill="#e2e8f0" font-size="9">Eval suite (≥50 golden cases) running in CI on prompt changes</text>
+
+        <rect x="365" y="254" width="320" height="26" rx="5" fill="#1e293b" stroke="#334155"/>
+        <rect x="368" y="257" width="20" height="20" rx="4" fill="#064e3b" stroke="#10b981" stroke-width="1"/>
+        <text x="378" y="271" text-anchor="middle" fill="#10b981" font-size="11" font-weight="900">✓</text>
+        <text x="398" y="271" fill="#e2e8f0" font-size="9">Regression gate: PR blocked if eval score drops &gt;5pp</text>
+
+        <rect x="365" y="284" width="320" height="26" rx="5" fill="#1e293b" stroke="#334155"/>
+        <rect x="368" y="287" width="20" height="20" rx="4" fill="#451a03" stroke="#f59e0b" stroke-width="1"/>
+        <text x="378" y="301" text-anchor="middle" fill="#f59e0b" font-size="11" font-weight="900">?</text>
+        <text x="398" y="301" fill="#fde68a" font-size="9">Red-team session completed and findings documented ← REVIEW</text>
+
+        <rect x="365" y="314" width="320" height="26" rx="5" fill="#1e293b" stroke="#334155"/>
+        <rect x="368" y="317" width="20" height="20" rx="4" fill="#064e3b" stroke="#10b981" stroke-width="1"/>
+        <text x="378" y="331" text-anchor="middle" fill="#10b981" font-size="11" font-weight="900">✓</text>
+        <text x="398" y="331" fill="#e2e8f0" font-size="9">Streaming enabled (SSE) — TTFT not total response time</text>
+
+        <!-- LEGAL & COMPLIANCE (pink) -->
+        <text x="15" y="392" fill="#fbcfe8" font-size="10" font-weight="700">LEGAL &amp; COMPLIANCE</text>
+
+        <rect x="15" y="398" width="325" height="26" rx="5" fill="#1e293b" stroke="#334155"/>
+        <rect x="18" y="401" width="20" height="20" rx="4" fill="#064e3b" stroke="#10b981" stroke-width="1"/>
+        <text x="28" y="415" text-anchor="middle" fill="#10b981" font-size="11" font-weight="900">✓</text>
+        <text x="48" y="415" fill="#e2e8f0" font-size="9">PII scrubbing verified — no user data stored in raw prompts</text>
+
+        <rect x="15" y="428" width="325" height="26" rx="5" fill="#1e293b" stroke="#334155"/>
+        <rect x="18" y="431" width="20" height="20" rx="4" fill="#064e3b" stroke="#10b981" stroke-width="1"/>
+        <text x="28" y="445" text-anchor="middle" fill="#10b981" font-size="11" font-weight="900">✓</text>
+        <text x="48" y="445" fill="#e2e8f0" font-size="9">Data retention policy defined (auto-delete logs after N days)</text>
+
+        <rect x="15" y="458" width="325" height="26" rx="5" fill="#1e293b" stroke="#334155"/>
+        <rect x="18" y="461" width="20" height="20" rx="4" fill="#450a0a" stroke="#f43f5e" stroke-width="1"/>
+        <text x="28" y="475" text-anchor="middle" fill="#f43f5e" font-size="11" font-weight="900">✗</text>
+        <text x="48" y="475" fill="#fca5a5" font-size="9" font-weight="700">GDPR / privacy review completed by legal ← BLOCKER</text>
+
+        <rect x="15" y="488" width="325" height="26" rx="5" fill="#1e293b" stroke="#334155"/>
+        <rect x="18" y="491" width="20" height="20" rx="4" fill="#064e3b" stroke="#10b981" stroke-width="1"/>
+        <text x="28" y="505" text-anchor="middle" fill="#10b981" font-size="11" font-weight="900">✓</text>
+        <text x="48" y="505" fill="#e2e8f0" font-size="9">LLM provider ToS reviewed (commercial use allowed)</text>
+
+        <!-- INFRA (right, lower) -->
+        <text x="365" y="392" fill="#6ee7b7" font-size="10" font-weight="700">INFRASTRUCTURE</text>
+
+        <rect x="365" y="398" width="320" height="26" rx="5" fill="#1e293b" stroke="#334155"/>
+        <rect x="368" y="401" width="20" height="20" rx="4" fill="#064e3b" stroke="#10b981" stroke-width="1"/>
+        <text x="378" y="415" text-anchor="middle" fill="#10b981" font-size="11" font-weight="900">✓</text>
+        <text x="398" y="415" fill="#e2e8f0" font-size="9">Lambda cold start mitigated (pre-init client, keep-warm)</text>
+
+        <rect x="365" y="428" width="320" height="26" rx="5" fill="#1e293b" stroke="#334155"/>
+        <rect x="368" y="431" width="20" height="20" rx="4" fill="#064e3b" stroke="#10b981" stroke-width="1"/>
+        <text x="378" y="445" text-anchor="middle" fill="#10b981" font-size="11" font-weight="900">✓</text>
+        <text x="398" y="445" fill="#e2e8f0" font-size="9">Stateless service (session state in Redis/DynamoDB)</text>
+
+        <rect x="365" y="458" width="320" height="26" rx="5" fill="#1e293b" stroke="#334155"/>
+        <rect x="368" y="461" width="20" height="20" rx="4" fill="#064e3b" stroke="#10b981" stroke-width="1"/>
+        <text x="378" y="475" text-anchor="middle" fill="#10b981" font-size="11" font-weight="900">✓</text>
+        <text x="398" y="475" fill="#e2e8f0" font-size="9">Auto-scaling on queue depth (not CPU) for async jobs</text>
+
+        <rect x="365" y="488" width="320" height="26" rx="5" fill="#1e293b" stroke="#334155"/>
+        <rect x="368" y="491" width="20" height="20" rx="4" fill="#064e3b" stroke="#10b981" stroke-width="1"/>
+        <text x="378" y="505" text-anchor="middle" fill="#10b981" font-size="11" font-weight="900">✓</text>
+        <text x="398" y="505" fill="#e2e8f0" font-size="9">CORS configured (allow_origins is specific, not wildcard *)</text>
+
+        <!-- Summary bar -->
+        <rect x="15" y="530" width="670" height="50" rx="10" fill="#1e293b" stroke="#334155"/>
+        <text x="350" y="550" text-anchor="middle" fill="#94a3b8" font-size="10" font-weight="700">Summary: 22 ✓ passed · 2 ✗ blockers · 1 ? review needed</text>
+        <rect x="25" y="556" width="600" height="10" rx="4" fill="#334155"/>
+        <rect x="25" y="556" width="528" height="10" rx="4" fill="#10b981"/>
+        <text x="557" y="566" fill="#6ee7b7" font-size="8">88%</text>
+
+        <text x="350" y="612" text-anchor="middle" fill="#f43f5e" font-size="9" font-weight="700">DO NOT SHIP until all ✗ blockers are resolved</text>
+        <text x="350" y="630" text-anchor="middle" fill="#64748b" font-size="8">? review items may ship with documented risk acceptance from engineering lead</text>
+        <text x="350" y="648" text-anchor="middle" fill="#475569" font-size="8">Run this checklist on every major AI feature release</text>
+        <text x="350" y="666" text-anchor="middle" fill="#334155" font-size="8">Keep it in your repo: .ai/production-checklist.md</text>
+      </svg>
+    </section>
+
+    <!-- 5. Code -->
+    <section class="section" id="code">
+      <h2>Code: Automated Pre-Release Check Script</h2>
+      <div class="compare">
+        <div class="compare-card">
+          <div class="compare-label">pre-release-check.py (run before every deploy)</div>
+          <pre><code">#!/usr/bin/env python3
+"""
+AI Production Pre-Release Checker
+Run: python scripts/pre-release-check.py
+Returns exit code 1 if any BLOCKER is unresolved.
+"""
+import sys, subprocess, json, os
+
+CHECKS = [
+    # (name, severity, check_fn)
+    ("API key not hardcoded", "BLOCKER",
+     lambda: check_no_hardcoded_key()),
+    ("Rate limiting enabled", "BLOCKER",
+     lambda: check_rate_limiting()),
+    ("Budget alert configured", "BLOCKER",
+     lambda: check_budget_alert()),
+    ("Eval suite in CI", "BLOCKER",
+     lambda: check_eval_ci()),
+    ("Output sanitisation", "BLOCKER",
+     lambda: check_output_sanitisation()),
+]
+
+def check_no_hardcoded_key() -> bool:
+    """Fail if any source file contains an API key pattern."""
+    result = subprocess.run(
+        ["grep", "-rn",
+         r"sk-ant-|sk-[a-zA-Z0-9]{48}",
+         "app/", "src/"],
+        capture_output=True, text=True
+    )
+    return result.returncode != 0  # no matches = pass
+
+def check_eval_ci() -> bool:
+    """Fail if no eval workflow file exists."""
+    import os
+    return os.path.exists(".github/workflows/evals.yml")
+
+def check_budget_alert() -> bool:
+    """Check for budget alert config file or env var."""
+    return (
+        os.path.exists("infra/budget-alert.tf") or
+        bool(os.getenv("BUDGET_ALERT_SNS_ARN"))
+    )
+
+def check_rate_limiting() -> bool:
+    from pathlib import Path
+    src = Path("app/").rglob("*.py")
+    return any("limiter" in f.read_text()
+               for f in src)
+
+def check_output_sanitisation() -> bool:
+    from pathlib import Path
+    files = list(Path("app/").rglob("*.py"))
+    files += list(Path("src/").rglob("*.tsx"))
+    return any(
+        "sanitise" in f.read_text() or
+        "DOMPurify" in f.read_text()
+        for f in files
+    )
+
+blockers = []
+for name, sev, fn in CHECKS:
+    try:
+        ok = fn()
+    except Exception:
+        ok = False
+    status = "✓" if ok else ("✗" if sev == "BLOCKER" else "?")
+    print(f"  {status} [{sev:7}] {name}")
+    if not ok and sev == "BLOCKER":
+        blockers.append(name)
+
+if blockers:
+    print(f"\n❌ {len(blockers)} blocker(s) unresolved. Fix before deploy.")
+    sys.exit(1)
+print("\n✅ All blockers resolved. Safe to deploy.")</code></pre>
+        </div>
+        <div class="compare-card">
+          <div class="compare-label">GitHub Actions: run checklist on every release PR</div>
+          <pre><code">name: AI Pre-Release Checklist
+
+on:
+  pull_request:
+    branches: [main]
+    # Only run on AI feature changes
+    paths:
+      - 'app/ai/**'
+      - 'src/ai/**'
+      - 'prompts/**'
+      - 'infra/**'
+
+jobs:
+  pre-release-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install deps
+        run: pip install -r requirements-check.txt
+
+      - name: Run pre-release checklist
+        run: python scripts/pre-release-check.py
+
+      - name: Run eval suite
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          pytest evals/ -v \
+            --json-report \
+            --json-report-file=eval-results.json
+
+      - name: Compare eval baseline
+        run: python scripts/compare_baseline.py
+
+      - name: Upload checklist artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-check-results
+          path: |
+            eval-results.json
+            checklist-results.json</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Under the Hood -->
+    <section class="section" id="hood">
+      <h2>Under the Hood</h2>
+      <div class="hood">
+        <p>The most effective checklists are automated. Manual checklists get skipped under deadline pressure. The pre-release check script is a first-pass automated gate that verifies the most automatable items. The items that require human judgment (red-team session, legal review) are tracked as issues in your project management tool and linked to the release branch.</p>
+      </div>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 170" style="width:100%;max-width:560px;display:block;margin:1.5rem auto" role="img" aria-label="Checklist automation tiers: automated CI gate for code checks, semi-automated for reports, manual for legal and red-team">
+        <rect x="0" y="0" width="560" height="170" rx="12" fill="#0f172a"/>
+        <text x="280" y="20" text-anchor="middle" fill="#94a3b8" font-size="10" font-weight="700">Checklist Automation Tiers</text>
+        <defs>
+          <marker id="hoodArr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#22d3ee"/>
+          </marker>
+        </defs>
+        <!-- Tier 1 -->
+        <rect x="10" y="35" width="155" height="60" rx="8" fill="#064e3b" stroke="#10b981" stroke-width="1.5"/>
+        <text x="87" y="57" text-anchor="middle" fill="#6ee7b7" font-size="9" font-weight="700">Tier 1: Automated</text>
+        <text x="87" y="72" text-anchor="middle" fill="#64748b" font-size="8">no hardcoded keys</text>
+        <text x="87" y="84" text-anchor="middle" fill="#64748b" font-size="8">eval CI present</text>
+        <text x="87" y="96" text-anchor="middle" fill="#64748b" font-size="7">runs on every PR</text>
+        <!-- Tier 2 -->
+        <rect x="200" y="35" width="155" height="60" rx="8" fill="#1c1917" stroke="#f59e0b" stroke-width="1.5"/>
+        <text x="277" y="57" text-anchor="middle" fill="#fde68a" font-size="9" font-weight="700">Tier 2: Semi-Auto</text>
+        <text x="277" y="72" text-anchor="middle" fill="#64748b" font-size="8">eval score baseline</text>
+        <text x="277" y="84" text-anchor="middle" fill="#64748b" font-size="8">cost alert config</text>
+        <text x="277" y="96" text-anchor="middle" fill="#64748b" font-size="7">run on release branch</text>
+        <!-- Tier 3 -->
+        <rect x="390" y="35" width="155" height="60" rx="8" fill="#450a0a" stroke="#f43f5e" stroke-width="1.5"/>
+        <text x="467" y="57" text-anchor="middle" fill="#fca5a5" font-size="9" font-weight="700">Tier 3: Manual</text>
+        <text x="467" y="72" text-anchor="middle" fill="#64748b" font-size="8">legal/GDPR review</text>
+        <text x="467" y="84" text-anchor="middle" fill="#64748b" font-size="8">red-team session</text>
+        <text x="467" y="96" text-anchor="middle" fill="#64748b" font-size="7">tracked as GitHub issues</text>
+
+        <text x="280" y="130" text-anchor="middle" fill="#94a3b8" font-size="9">Automate tiers 1 &amp; 2 in CI. Tier 3 tracked as release-blocking issues.</text>
+        <text x="280" y="150" text-anchor="middle" fill="#64748b" font-size="8">Merge to main only when all tiers are green or have documented risk acceptance</text>
+      </svg>
+    </section>
+
+    <!-- 7. Mental Model -->
+    <section class="section" id="mental-model">
+      <h2>Mental Model</h2>
+      <div class="insight">
+        <p>This checklist is the landing page of Pillar 5. Every byte in this pillar taught you how to build one item on the list. The checklist turns that knowledge into a repeatable process. An AI feature that passes all 25 items is production-ready by definition — it has the security, cost controls, observability, quality gates, and legal clearance that production-grade AI requires.</p>
+      </div>
+      <div class="memory-box">
+        <strong>Remember:</strong> 25 checklist items across 5 categories: Security (5), Cost &amp; Rate Limiting (5), Observability (5), Quality (4), Legal (3), Infrastructure (3). Zero critical unchecked = ship. Any critical unchecked = postpone.
+      </div>
+    </section>
+
+    <!-- 8. AWS Lens -->
+    <section class="section" id="aws">
+      <h2>AWS Lens</h2>
+      <table class="table">
+        <thead>
+          <tr><th>Checklist Category</th><th>Primary AWS Services</th><th>Byte Ref</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Security</td><td>Secrets Manager, IAM, Bedrock Guardrails</td><td>10, 22, 24</td></tr>
+          <tr><td>Cost &amp; Rate Limiting</td><td>CloudWatch Alarms, API Gateway throttling, Bedrock pricing</td><td>11, 17</td></tr>
+          <tr><td>Observability</td><td>CloudWatch Logs/Metrics, X-Ray, Managed Grafana</td><td>15, 21</td></tr>
+          <tr><td>Quality</td><td>CodeBuild (eval CI), Bedrock Model Eval</td><td>16, 23</td></tr>
+          <tr><td>Infrastructure</td><td>Lambda Provisioned Concurrency, SQS, ElastiCache</td><td>18, 19, 20</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 9. Decision Framework -->
+    <section class="section" id="decision">
+      <h2>Decision Framework</h2>
+      <div class="decision-grid">
+        <div class="decision-card">
+          <div class="decision-q">Which items are absolute blockers vs nice-to-haves?</div>
+          <div class="decision-a">Absolute blockers: API key in Secrets Manager, auth on all endpoints, output sanitisation, rate limiting, budget alert, eval suite in CI, legal/GDPR review. Everything else is strongly recommended. Never negotiate on the security or legal blockers.</div>
+        </div>
+        <div class="decision-card">
+          <div class="decision-q">How often should I run this checklist?</div>
+          <div class="decision-a">Automated items (tiers 1 &amp; 2) should run on every PR to main. Manual items (legal, red-team) should be reviewed before every major launch and after any significant feature change or prompt modification.</div>
+        </div>
+        <div class="decision-card">
+          <div class="decision-q">What if a team is too small for a formal legal review?</div>
+          <div class="decision-a">At minimum: read the LLM provider's ToS carefully (no redistribution of outputs? training data rights?). Check if your use case triggers GDPR (any EU users?). Document your assessment in a one-page risk note. Legal review doesn't need to be a law firm — it needs to be documented due diligence.</div>
+        </div>
+        <div class="decision-card">
+          <div class="decision-q">How do I track checklist completion across the team?</div>
+          <div class="decision-a">Keep a <code>.ai/production-checklist.md</code> in your repo with checkboxes. Require it to be completed and reviewed as part of the release PR description. The automated script handles the automatable items; the PR description handles the manual ones with links to evidence (issue numbers, legal sign-off date).</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. Pitfalls -->
+    <section class="section" id="pitfalls">
+      <h2>Pitfalls &amp; Interview Prep</h2>
+      <div class="pitfall">
+        <strong>Pitfall: Treating the checklist as optional under deadline pressure.</strong> The items on this checklist exist because someone shipped without them and paid the price. "We'll add monitoring after launch" means you'll be blind during the most important period. Ship late if needed — ship blind never.
+      </div>
+      <div class="pitfall">
+        <strong>Pitfall: Completing the checklist once and never updating it.</strong> Every production incident should result in a new checklist item. Your checklist should grow over time as you learn what production AI systems actually need. Version it in git alongside your code.
+      </div>
+      <div class="interview">
+        <strong>Interview question:</strong> "How do you ensure an AI feature is production-ready?"
+        <br><em>Answer:</em> I run a 25-point production checklist across five categories: Security (API keys in Secrets Manager, auth, output sanitisation, injection tests, agent permissions), Cost and Rate Limiting (per-user rate limits, token logging, budget alerts, model tiering), Observability (Prometheus metrics, structured logs, OTel traces), Quality (eval suite in CI with regression gate, red-team session completed), and Legal (GDPR review, data retention policy, PII scrubbing). The automated items run in CI on every PR. Manual items like legal review and red-team sessions are tracked as release-blocking GitHub issues. We don't merge to main until all critical items are resolved.
+      </div>
+    </section>
+
+    <!-- 11. Practice -->
+    <section class="section" id="drill">
+      <h2>Practice</h2>
+      <div class="drill">
+        <strong>Drill:</strong> Run the 25-point checklist against your current AI project and record your score.
+      </div>
+      <details>
+        <summary>Step-by-step guide</summary>
+        <ol>
+          <li>Create <code>.ai/production-checklist.md</code> in your repo with all 25 items as checkboxes.</li>
+          <li>Go through each item systematically. For each one, either verify it's done (check it) or create a GitHub issue to track the work.</li>
+          <li>Mark all GitHub issues with the label <code>release-blocker</code> for critical items.</li>
+          <li>Add the automated pre-release check script to <code>scripts/pre-release-check.py</code>.</li>
+          <li>Add a GitHub Actions workflow that runs the script on every PR to main that touches AI code.</li>
+          <li>Your project is production-ready when all critical items are checked and the CI script passes.</li>
+        </ol>
+      </details>
+    </section>
+
+    <!-- 12. Quiz -->
+    <section class="section" id="quiz">
+      <h2>Quiz &amp; Takeaways</h2>
+      <div class="quiz">
+        <p><strong>Q1: How many categories does the Pillar 5 production checklist cover?</strong></p>
+        <div class="option">Three: Security, Observability, Quality</div>
+        <div class="option correct">Five: Security, Cost &amp; Rate Limiting, Observability, Quality, Legal &amp; Compliance (plus Infrastructure)</div>
+        <div class="option">Two: Technical and Business</div>
+      </div>
+      <div class="quiz">
+        <p><strong>Q2: What should happen if a critical checklist item is unchecked at release time?</strong></p>
+        <div class="option">Ship anyway and fix it in the next sprint</div>
+        <div class="option">Document it as a known risk and ship on schedule</div>
+        <div class="option correct">Postpone the release until the blocker is resolved — no exceptions for critical items like auth, API key security, and legal review</div>
+      </div>
+      <div class="quiz">
+        <p><strong>Q3: Why should every production incident result in a new checklist item?</strong></p>
+        <div class="option">To make the checklist longer and more impressive to auditors</div>
+        <div class="option correct">Because each incident reveals a gap that wasn't covered — adding it to the checklist ensures the same failure cannot happen on future releases</div>
+        <div class="option">To create more work for the engineering team and slow down velocity</div>
+      </div>
+      <div class="memory-box">
+        <strong>Remember:</strong> 25 items, 5 categories. Zero critical unchecked = ship. Critical unchecked = postpone. Automate tiers 1 &amp; 2 in CI. Track tier 3 (legal, red-team) as release-blocking issues. Add new items after every incident.
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a href="24-prompt-injection-defenses-deploy-side.html">← Byte 24: Injection Defences</a>
+      <span class="nav-end">End of Pillar 5 · Deploy AI ✓</span>
+    </nav>
+
+    <footer>
+      <p>AI Genius · Pillar 5: Deploy AI · Byte 25 of 25 — Pillar Complete</p>
+    </footer>
+  </div>
+</body>
+</html>

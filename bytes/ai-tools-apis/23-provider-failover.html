@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Provider Failover — AI Genius Byte 23</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#code">Code</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 23 · Pillar 3 · AI Tools &amp; APIs</div>
+          <h1>Provider <span class="gradient">Failover</span></h1>
+          <p>LLM providers experience outages. When OpenAI is down, your app should seamlessly switch to Anthropic or a local model rather than returning errors to users. LiteLLM provides a unified interface to 100+ LLM providers, enabling transparent failover with a single config change.</p>
+          <div class="formula">try primary → on error/timeout → fallback provider → log</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the failover flow</a>
+            <a class="btn" href="#code">Jump to code</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Provider failover flow showing primary to fallback to degraded mode with health checks">
+            <defs>
+              <marker id="foArr" markerWidth="6" markerHeight="5" refX="6" refY="2.5" orient="auto">
+                <polygon points="0,0 6,2.5 0,5" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <text x="190" y="26" text-anchor="middle" fill="#64748b" font-size="11" font-weight="700">Provider Failover Chain</text>
+            <!-- User -->
+            <rect x="140" y="42" width="100" height="36" rx="8" fill="rgba(99,102,241,0.15)" stroke="#6366f1" stroke-width="1.5"/>
+            <text x="190" y="64" text-anchor="middle" fill="#a5b4fc" font-size="12" font-weight="700">Request</text>
+            <line x1="190" y1="80" x2="190" y2="100" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#foArr)"/>
+            <!-- Primary -->
+            <rect x="80" y="102" width="220" height="40" rx="8" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="190" y="120" text-anchor="middle" fill="#86efac" font-size="11" font-weight="700">1. Primary: gpt-4o</text>
+            <text x="190" y="135" text-anchor="middle" fill="#64748b" font-size="9">try → 503 outage ✗</text>
+            <!-- Arrow to fallback -->
+            <line x1="190" y1="144" x2="190" y2="164" stroke="#f43f5e" stroke-width="1.5" marker-end="url(#foArr)"/>
+            <!-- Fallback 1 -->
+            <rect x="80" y="166" width="220" height="40" rx="8" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="190" y="184" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">2. Fallback: claude-3-5-sonnet</text>
+            <text x="190" y="199" text-anchor="middle" fill="#64748b" font-size="9">try → rate limited ✗</text>
+            <!-- Arrow to fallback 2 -->
+            <line x1="190" y1="208" x2="190" y2="228" stroke="#f43f5e" stroke-width="1.5" marker-end="url(#foArr)"/>
+            <!-- Fallback 2 -->
+            <rect x="80" y="230" width="220" height="40" rx="8" fill="rgba(59,130,246,0.1)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="190" y="248" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="700">3. Last resort: gemini-1.5-flash</text>
+            <text x="190" y="263" text-anchor="middle" fill="#86efac" font-size="9">success ✓</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 1</div><h2>The Pain</h2></div></div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">The single-provider lock-in failure</div>
+          <p>OpenAI had a major outage in November 2023. Applications built on a single provider returned 500 errors to all users for hours. Companies that had multi-provider failover kept serving requests — transparently switching to Anthropic or Azure OpenAI. Single-provider dependency is a reliability risk for production applications where uptime matters.</p>
+        </div>
+        <table>
+          <thead><tr><th>Failure mode</th><th>Single-provider impact</th><th>With failover</th></tr></thead>
+          <tbody>
+            <tr><td>Provider outage (5xx)</td><td>All requests fail for hours</td><td>Auto-switch to fallback</td></tr>
+            <tr><td>Rate limit exhausted</td><td>429s degrade or block users</td><td>Route overflow to secondary</td></tr>
+            <tr><td>Provider price increase</td><td>Forced to pay or migrate</td><td>Easy switch to cheaper provider</td></tr>
+            <tr><td>Model deprecated</td><td>Emergency migration</td><td>Swap provider in config file</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 2</div><h2>The Intuition</h2></div></div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">Treat LLM providers like cloud availability zones</div>
+          <p>AWS deployments span multiple availability zones so a single AZ failure doesn't take down the service. Apply the same pattern to LLM providers: configure a primary (best quality/price for your use case), one or two fallbacks (comparable capability), and a last-resort (cheapest fast model). The application code doesn't change when providers fail — the routing layer handles it transparently.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">Single provider dependency</div>
+            <p>One provider goes down → all users see errors. One rate limit exhausted → traffic blocked. No way to shift load without code changes.</p>
+            <div class="chips"><span class="chip">single point of failure</span><span class="chip">brittle</span></div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Multi-provider failover</div>
+            <p>Primary provider fails → LiteLLM routes to fallback within milliseconds. Users see no difference. Log the failover event for investigation.</p>
+            <div class="chips"><span class="chip">transparent failover</span><span class="chip">resilient</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 3</div><h2>The Formal Definition</h2></div></div>
+      <div class="card">
+        <p><strong>LiteLLM</strong> is a Python library that provides an OpenAI-compatible interface to 100+ LLM providers. It supports <strong>fallbacks</strong> (try provider A, then B), <strong>load balancing</strong> (distribute requests across providers), and <strong>model routing</strong> (pick provider based on task type or cost). Calls look identical to <code>openai.chat.completions.create()</code> — the model string changes, nothing else.</p>
+        <table>
+          <thead><tr><th>LiteLLM model string</th><th>Provider</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td><code>gpt-4o</code></td><td>OpenAI</td><td>Default OpenAI routing</td></tr>
+            <tr><td><code>anthropic/claude-3-5-sonnet-20241022</code></td><td>Anthropic</td><td>Prefix = provider</td></tr>
+            <tr><td><code>bedrock/anthropic.claude-3-haiku</code></td><td>AWS Bedrock</td><td>IAM auth</td></tr>
+            <tr><td><code>vertex_ai/gemini-1.5-flash</code></td><td>Google Vertex</td><td>GCP auth</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head"><div><div class="section-kicker">Section 4</div><h2>The Visual</h2></div></div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" role="img" aria-label="LiteLLM routing layer sitting between application code and multiple LLM providers with health check monitoring">
+            <defs>
+              <marker id="ltArr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- App -->
+            <rect x="20" y="80" width="140" height="60" rx="12" fill="rgba(99,102,241,0.1)" stroke="#6366f1" stroke-width="1.5"/>
+            <text x="90" y="107" text-anchor="middle" fill="#a5b4fc" font-size="12" font-weight="700">Your App</text>
+            <text x="90" y="125" text-anchor="middle" fill="#64748b" font-size="10">litellm.completion()</text>
+            <line x1="162" y1="110" x2="192" y2="110" stroke="#22d3ee" stroke-width="2" marker-end="url(#ltArr)"/>
+            <!-- LiteLLM -->
+            <rect x="194" y="60" width="200" height="100" rx="12" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="2"/>
+            <text x="294" y="100" text-anchor="middle" fill="#fde68a" font-size="13" font-weight="700">LiteLLM Router</text>
+            <text x="294" y="118" text-anchor="middle" fill="#64748b" font-size="10">fallbacks + health checks</text>
+            <text x="294" y="136" text-anchor="middle" fill="#64748b" font-size="10">load balancing</text>
+            <!-- Arrows to providers -->
+            <line x1="396" y1="90" x2="426" y2="60" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#ltArr)"/>
+            <line x1="396" y1="110" x2="426" y2="110" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#ltArr)"/>
+            <line x1="396" y1="130" x2="426" y2="160" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#ltArr)"/>
+            <!-- Providers -->
+            <rect x="428" y="30" width="160" height="44" rx="10" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="508" y="55" text-anchor="middle" fill="#86efac" font-size="12" font-weight="700">OpenAI (primary)</text>
+            <rect x="428" y="88" width="160" height="44" rx="10" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="508" y="113" text-anchor="middle" fill="#86efac" font-size="12" font-weight="700">Anthropic (fallback)</text>
+            <rect x="428" y="146" width="160" height="44" rx="10" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="508" y="171" text-anchor="middle" fill="#86efac" font-size="12" font-weight="700">Bedrock (last resort)</text>
+          </svg>
+          <p style="font-size:12px;color:var(--soft);margin-top:8px;text-align:center;">Application code calls litellm.completion() once. The router handles primary, fallback, and health monitoring transparently.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="code">
+      <div class="section-head"><div><div class="section-kicker">Section 5</div><h2>The Code</h2></div></div>
+      <div class="card">
+        <p>LiteLLM has OpenAI-compatible syntax. Add fallbacks as a list argument.</p>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">Single provider — no failover</div>
+            <div class="code"><span class="kw">from</span> openai <span class="kw">import</span> OpenAI
+
+client = OpenAI()
+<span class="cm"># Provider goes down → users see errors</span>
+response = client.chat.completions.create(
+    model=<span class="str">"gpt-4o"</span>,
+    messages=[{<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: prompt}]
+)</div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">LiteLLM with fallbacks</div>
+            <div class="code"><span class="kw">import</span> litellm
+
+<span class="cm"># Works like openai — same parameters</span>
+response = litellm.completion(
+    model=<span class="str">"gpt-4o"</span>,
+    messages=[{<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: prompt}],
+    fallbacks=[
+        <span class="str">"anthropic/claude-3-5-sonnet-20241022"</span>,
+        <span class="str">"gemini/gemini-1.5-flash"</span>,
+    ],
+    num_retries=<span class="num">2</span>,  <span class="cm"># retries before trying fallback</span>
+)
+<span class="cm"># response.model tells you which provider answered</span>
+<span class="kw">print</span>(response.model, response.choices[<span class="num">0</span>].message.content)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 6</div><h2>Under the Hood — LiteLLM Router</h2></div></div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">Router with health checks and load balancing</div>
+          <p>For production, use <code>litellm.Router</code> with a model list config. The router tracks health per deployment, weights traffic distribution, and can be configured for least-latency or least-cost routing. It runs health checks automatically and marks unhealthy providers as unavailable until they recover.</p>
+        </div>
+        <div class="code"><span class="kw">from</span> litellm <span class="kw">import</span> Router
+
+router = Router(
+    model_list=[
+        {<span class="str">"model_name"</span>: <span class="str">"smart-llm"</span>, <span class="str">"litellm_params"</span>: {
+            <span class="str">"model"</span>: <span class="str">"gpt-4o"</span>,
+            <span class="str">"api_key"</span>: os.environ[<span class="str">"OPENAI_API_KEY"</span>],
+        }},
+        {<span class="str">"model_name"</span>: <span class="str">"smart-llm"</span>, <span class="str">"litellm_params"</span>: {
+            <span class="str">"model"</span>: <span class="str">"anthropic/claude-3-5-sonnet-20241022"</span>,
+            <span class="str">"api_key"</span>: os.environ[<span class="str">"ANTHROPIC_API_KEY"</span>],
+        }},
+    ],
+    fallbacks=[{<span class="str">"smart-llm"</span>: [<span class="str">"smart-llm"</span>]}],  <span class="cm"># self-fallback = load balance</span>
+    routing_strategy=<span class="str">"least-busy"</span>,
+)
+
+response = <span class="kw">await</span> router.acompletion(
+    model=<span class="str">"smart-llm"</span>,
+    messages=[{<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: prompt}]
+)</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 7</div><h2>Mental Model</h2></div></div>
+      <div class="card">
+        <h3>LLM providers as an abstraction layer, not a hard dependency</h3>
+        <p>The specific provider — OpenAI, Anthropic, Google — is an implementation detail, not a core dependency. The interface is the same: structured messages in, text out. Build your application against the interface (LiteLLM), not the provider. Swapping providers becomes a config change instead of a code rewrite. This also enables price arbitrage: route to cheapest provider that meets your latency and quality bar.</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>LiteLLM: litellm.completion(model="gpt-4o", fallbacks=["anthropic/...", "gemini/..."]). Model string format: provider/model-name (e.g., anthropic/claude-3-5-sonnet). Router config enables health monitoring + load balancing. response.model tells you which provider was used. Log failover events — they indicate a reliability issue to investigate. Always set num_retries before falling back.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 8</div><h2>Graceful Degradation</h2></div></div>
+      <div class="card">
+        <p>When all providers fail, graceful degradation serves a cached or reduced-capability response instead of an error.</p>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 160" role="img" aria-label="Graceful degradation ladder showing primary to fallback to cache to error with escalating fallback tiers">
+            <defs><marker id="gdArr" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><polygon points="0,0 7,2.5 0,5" fill="#22d3ee"/></marker></defs>
+            <rect x="20" y="50" width="140" height="60" rx="10" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="90" y="76" text-anchor="middle" fill="#86efac" font-size="11" font-weight="700">Primary</text>
+            <text x="90" y="94" text-anchor="middle" fill="#64748b" font-size="10">gpt-4o full quality</text>
+            <line x1="162" y1="80" x2="192" y2="80" stroke="#f43f5e" stroke-width="1.5" marker-end="url(#gdArr)"/>
+            <rect x="194" y="50" width="140" height="60" rx="10" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="264" y="76" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">Fallback</text>
+            <text x="264" y="94" text-anchor="middle" fill="#64748b" font-size="10">claude-3-haiku cheaper</text>
+            <line x1="336" y1="80" x2="366" y2="80" stroke="#f43f5e" stroke-width="1.5" marker-end="url(#gdArr)"/>
+            <rect x="368" y="50" width="160" height="60" rx="10" fill="rgba(59,130,246,0.1)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="448" y="76" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="700">Cached response</text>
+            <text x="448" y="94" text-anchor="middle" fill="#64748b" font-size="10">stale but useful</text>
+            <line x1="530" y1="80" x2="560" y2="80" stroke="#f43f5e" stroke-width="1.5" marker-end="url(#gdArr)"/>
+            <rect x="562" y="50" width="170" height="60" rx="10" fill="rgba(244,63,94,0.1)" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="647" y="76" text-anchor="middle" fill="#fca5a5" font-size="11" font-weight="700">Error response</text>
+            <text x="647" y="94" text-anchor="middle" fill="#64748b" font-size="10">all providers down</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 9</div><h2>Decision Framework</h2></div></div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Use multi-provider failover when</div>
+            <ul>
+              <li>Production app with SLA requirements — any downtime is unacceptable.</li>
+              <li>High-volume apps that may hit rate limits on one provider.</li>
+              <li>Cost optimization — route to cheapest provider that meets quality bar.</li>
+              <li>Flexibility to experiment with different models per task.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Skip for now when</div>
+            <ul>
+              <li>Prototype / MVP — single provider is simpler to start.</li>
+              <li>Task requires specific capabilities only one provider has.</li>
+              <li>Note: even then, track provider health and plan for failover later.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head"><div><div class="section-kicker">Section 10</div><h2>Pitfalls</h2></div></div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — Provider API differences leak through</div>
+          <p>LiteLLM normalizes most differences, but some features are provider-specific (e.g., Anthropic's extended thinking, OpenAI's structured outputs with JSON schema). Fallback models may not support all features of the primary. Test fallback paths explicitly — don't assume feature parity.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — Not logging which provider served the response</div>
+          <p><code>response.model</code> in LiteLLM tells you which provider was actually used. Log this for every call. If fallbacks are firing frequently, it signals a problem with the primary that needs investigation — not just transparent retry.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — Adding too many fallback hops</div>
+          <p>Each fallback attempt adds latency. Three providers × two retries each = potentially 6 API calls before giving up. Set reasonable retry counts (1-2 per provider), and keep fallback chains short (2-3 providers max).</p>
+        </div>
+        <div class="interview">
+          <div class="label">Interview insight</div>
+          <p>On multi-provider strategy: "LiteLLM normalizes the interface to 100+ providers. The practical pattern is: primary (best quality for your task), fallback (comparable capability, different provider), last-resort (cheap/fast, lower quality). Each step in the chain serves users with degrading quality rather than an error."</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 11</div><h2>Practice</h2></div></div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Coding drill</div>
+          <p>Write a <code>resilient_completion()</code> function using LiteLLM that: (1) tries GPT-4o first, (2) falls back to claude-3-5-sonnet on failure, (3) logs which provider was used via <code>response.model</code>, (4) extracts and returns the text content.</p>
+        </div>
+        <details>
+          <summary>Suggested answer</summary>
+          <div class="code"><span class="kw">import</span> litellm
+<span class="kw">import</span> logging
+
+logger = logging.getLogger(<span class="str">"ai.failover"</span>)
+
+<span class="kw">def</span> <span class="fn">resilient_completion</span>(messages: list[dict]) -&gt; str:
+    response = litellm.completion(
+        model=<span class="str">"gpt-4o"</span>,
+        messages=messages,
+        fallbacks=[
+            <span class="str">"anthropic/claude-3-5-sonnet-20241022"</span>,
+        ],
+        num_retries=<span class="num">2</span>,
+        timeout=<span class="num">30</span>,
+    )
+
+    used_provider = response.model
+    logger.info(<span class="str">f"Provider used: </span>{used_provider}<span class="str">"</span>)
+
+    <span class="kw">if</span> <span class="str">"gpt"</span> <span class="kw">not in</span> used_provider:
+        logger.warning(<span class="str">f"Failover triggered — primary unavailable, used: </span>{used_provider}<span class="str">"</span>)
+
+    <span class="kw">return</span> response.choices[<span class="num">0</span>].message.content</div>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head"><div><div class="section-kicker">Section 12</div><h2>Quiz &amp; Takeaways</h2></div></div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>How do you specify the provider in a LiteLLM model string?</strong>
+              <p>Use the format <code>provider/model-name</code>: <code>"anthropic/claude-3-5-sonnet-20241022"</code>, <code>"bedrock/amazon.titan-text-express-v1"</code>. For OpenAI, no prefix is needed — model strings like <code>"gpt-4o"</code> default to OpenAI.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>How do you verify which provider actually served a LiteLLM response?</strong>
+              <p>Check <code>response.model</code> — it returns the actual model/provider that handled the request, not the original model string you requested. Log this field to track failover frequency.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>What is graceful degradation in the context of LLM provider failover?</strong>
+              <p>Serving a lower-quality but functional response when all providers fail, rather than returning an error. The degradation ladder: primary → fallback → cached response → error. Users get something useful even during full outages.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaways</div>
+          <p>LiteLLM provides OpenAI-compatible interface to 100+ providers. litellm.completion(model=..., fallbacks=[...]). Provider prefix format: "anthropic/model-name", "bedrock/model-id". response.model = actual provider used — always log it. LiteLLM Router adds health checks + load balancing. Graceful degradation: primary → fallback → cache → error. Test fallback paths — not all features have parity across providers.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="22-cost-telemetry.html">
+        <div><div class="dir">Previous</div><div class="title">← Cost Telemetry</div></div>
+      </a>
+      <a class="next" href="24-model-routing.html">
+        <div><div class="dir">Next</div><div class="title">Model Routing →</div></div>
+      </a>
+    </nav>
+    <footer class="footer">AI Genius · Pillar 3 / Byte 23 · AI Tools &amp; APIs</footer>
+  </div>
+</body>
+</html>

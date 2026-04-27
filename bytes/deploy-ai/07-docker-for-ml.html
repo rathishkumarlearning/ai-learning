@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Docker for ML — AI Genius Byte 7</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#code">Code</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 7 · Pillar 5 · Deploy AI</div>
+          <h1>Docker for <span class="gradient">ML Apps</span></h1>
+          <p>Containerizing AI applications is the single most important step for portability and reproducibility. You need to know which base image to use, how to handle model weights (in image vs runtime download), how to build GPU-capable images, and how multi-stage builds keep image sizes manageable.</p>
+          <div class="formula">FROM python:slim → COPY requirements → RUN pip install → COPY app → CMD</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the layers</a>
+            <a class="btn" href="#code">View the Dockerfile</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Docker image layer diagram for an AI application">
+            <defs>
+              <linearGradient id="dockerGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="rgba(34,211,238,0.24)"/>
+                <stop offset="100%" stop-color="rgba(34,211,238,0.06)"/>
+              </linearGradient>
+            </defs>
+            <rect x="18" y="22" width="344" height="256" rx="18" fill="url(#dockerGrad)" stroke="#22d3ee" stroke-width="2"/>
+            <text x="190" y="50" text-anchor="middle" fill="#a5f3fc" font-size="13" font-weight="900">Docker Image Layers</text>
+            <rect x="34" y="62" width="312" height="30" rx="8" fill="rgba(59,130,246,0.25)" stroke="#3b82f6"/>
+            <text x="190" y="82" text-anchor="middle" fill="#bfdbfe" font-size="10" class="mono">FROM python:3.12-slim (base OS)</text>
+            <rect x="34" y="98" width="312" height="30" rx="8" fill="rgba(139,92,246,0.25)" stroke="#8b5cf6"/>
+            <text x="190" y="118" text-anchor="middle" fill="#c4b5fd" font-size="10" class="mono">RUN pip install -r requirements.txt</text>
+            <rect x="34" y="134" width="312" height="30" rx="8" fill="rgba(245,158,11,0.25)" stroke="#f59e0b"/>
+            <text x="190" y="154" text-anchor="middle" fill="#fde68a" font-size="10" class="mono">COPY app/ /app (source code)</text>
+            <rect x="34" y="170" width="312" height="30" rx="8" fill="rgba(16,185,129,0.25)" stroke="#10b981"/>
+            <text x="190" y="190" text-anchor="middle" fill="#bbf7d0" font-size="10" class="mono">CMD ["uvicorn", "main:app", "--host", "0.0.0.0"]</text>
+            <rect x="34" y="216" width="312" height="28" rx="8" fill="rgba(255,255,255,0.04)"/>
+            <text x="190" y="235" text-anchor="middle" fill="#64748b" font-size="10">Cached layers → fast rebuilds on code change</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Without containers: "works on my machine"</div>
+          <p>AI apps without containers suffer from dependency hell: different CUDA versions, incompatible torch builds, numpy version conflicts, and missing system libraries that only appear in production. A Docker container solves this by packaging everything — OS libraries, Python environment, and your code — into one artifact that runs identically everywhere.</p>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Base image</th><th>Size</th><th>Best for</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>python:3.12</td><td>~1 GB</td><td>Development — includes full Debian</td></tr>
+            <tr><td>python:3.12-slim</td><td>~150 MB</td><td>Production CPU — minimal system libs</td></tr>
+            <tr><td>python:3.12-alpine</td><td>~50 MB</td><td>Smallest — use carefully, glibc issues</td></tr>
+            <tr><td>nvidia/cuda:12.3-cudnn8-runtime-ubuntu22.04</td><td>~4 GB</td><td>GPU inference with CUDA support</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">Core idea</div>
+          <p>Docker images are built in layers. Each instruction (FROM, RUN, COPY) adds a layer that is cached. Order instructions from least-to-most-frequently-changed so rebuilds hit cache early. Put <code>RUN pip install</code> before <code>COPY app/</code> — changing app code won't re-install all dependencies.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">Bad layer order (slow rebuilds)</div>
+            <p>COPY . . first, then RUN pip install. Every code change triggers a full pip install because the COPY layer changed, invalidating all subsequent cache.</p>
+            <div class="chips">
+              <span class="chip">5+ min rebuilds</span>
+              <span class="chip">no cache reuse</span>
+              <span class="chip">expensive CI</span>
+            </div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Good layer order (fast rebuilds)</div>
+            <p>COPY requirements.txt first, RUN pip install, then COPY app/. Pip install layer is cached as long as requirements.txt is unchanged. Code-only changes rebuild in seconds.</p>
+            <div class="chips">
+              <span class="chip">10s rebuilds</span>
+              <span class="chip">cached deps</span>
+              <span class="chip">fast CI</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>The Formal Definition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p><strong>Multi-stage build:</strong> A Dockerfile with multiple FROM instructions. Earlier stages are "builder" stages that compile or prepare artifacts; the final stage copies only the needed outputs. Common in AI: use a builder stage to compile dependencies or download models, then copy only the artifacts to a slim runtime image.</p>
+        <p><strong>Model weights in image vs runtime download:</strong> Baking model weights into the Docker image makes the image huge (GBs) but startup is instant. Downloading at runtime keeps the image small but adds latency on every cold start. Best practice: download at container startup and cache on a mounted volume (EFS for SageMaker/ECS).</p>
+        <p><strong>GPU images (CUDA):</strong> Require a base image that includes CUDA libraries. The host must have an NVIDIA GPU driver. Use <code>nvidia/cuda</code> base images and the NVIDIA Container Toolkit on the host. For AWS: ECS with <code>gpu</code> resource requirement, or EC2 with GPU AMI.</p>
+        <table>
+          <thead>
+            <tr><th>Pattern</th><th>Image size</th><th>Startup time</th><th>Recommendation</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Weights in image</td><td>Very large (2–50 GB)</td><td>Fast</td><td>Only for small models &lt;1 GB</td></tr>
+            <tr><td>Download at startup</td><td>Small (&lt;2 GB)</td><td>Slow first start</td><td>Cache on volume (EFS)</td></tr>
+            <tr><td>S3 mount (mountpoint)</td><td>Small</td><td>Lazy load</td><td>Best for very large models</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>The Visual</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" role="img" aria-label="Multi-stage Docker build for AI application showing builder and runtime stages">
+            <defs>
+              <marker id="flowArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <text x="380" y="28" text-anchor="middle" fill="#a5f3fc" font-size="15" font-weight="900">Multi-Stage Docker Build for AI</text>
+            <rect x="30" y="50" width="320" height="260" rx="14" fill="rgba(139,92,246,0.06)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="190" y="74" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="700">Stage 1: builder</text>
+            <text x="190" y="90" text-anchor="middle" fill="#64748b" font-size="10">FROM python:3.12 AS builder</text>
+            <rect x="50" y="100" width="280" height="28" rx="8" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.1)"/>
+            <text x="190" y="119" text-anchor="middle" fill="#c4b5fd" font-size="10" class="mono">RUN pip install --prefix=/install -r requirements.txt</text>
+            <rect x="50" y="136" width="280" height="28" rx="8" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.1)"/>
+            <text x="190" y="155" text-anchor="middle" fill="#c4b5fd" font-size="10" class="mono">RUN python download_model.py → /model-cache</text>
+            <text x="190" y="180" text-anchor="middle" fill="#64748b" font-size="10">⚠ This stage can be huge (4 GB) — that's OK</text>
+            <text x="190" y="196" text-anchor="middle" fill="#64748b" font-size="10">It's never pushed to your registry</text>
+            <rect x="50" y="210" width="280" height="80" rx="8" fill="rgba(139,92,246,0.08)" stroke="rgba(139,92,246,0.2)"/>
+            <text x="190" y="234" text-anchor="middle" fill="#94a3b8" font-size="10">Output artifacts:</text>
+            <text x="190" y="252" text-anchor="middle" fill="#c4b5fd" font-size="10">/install → compiled packages</text>
+            <text x="190" y="270" text-anchor="middle" fill="#c4b5fd" font-size="10">/model-cache → downloaded weights</text>
+            <line x1="350" y1="180" x2="390" y2="180" stroke="#22d3ee" stroke-width="2" marker-end="url(#flowArrow)"/>
+            <rect x="390" y="50" width="340" height="260" rx="14" fill="rgba(16,185,129,0.06)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="560" y="74" text-anchor="middle" fill="#6ee7b7" font-size="12" font-weight="700">Stage 2: runtime (final image)</text>
+            <text x="560" y="90" text-anchor="middle" fill="#64748b" font-size="10">FROM python:3.12-slim</text>
+            <rect x="410" y="100" width="300" height="28" rx="8" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.1)"/>
+            <text x="560" y="119" text-anchor="middle" fill="#6ee7b7" font-size="10" class="mono">COPY --from=builder /install /usr/local</text>
+            <rect x="410" y="136" width="300" height="28" rx="8" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.1)"/>
+            <text x="560" y="155" text-anchor="middle" fill="#6ee7b7" font-size="10" class="mono">COPY --from=builder /model-cache /model</text>
+            <rect x="410" y="172" width="300" height="28" rx="8" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.1)"/>
+            <text x="560" y="191" text-anchor="middle" fill="#6ee7b7" font-size="10" class="mono">COPY app/ /app</text>
+            <rect x="410" y="208" width="300" height="28" rx="8" fill="rgba(16,185,129,0.15)" stroke="#10b981"/>
+            <text x="560" y="227" text-anchor="middle" fill="#bbf7d0" font-size="10" class="mono">CMD ["uvicorn", "main:app"]</text>
+            <text x="560" y="260" text-anchor="middle" fill="#64748b" font-size="10">Final image: ~1.5 GB (no build tools)</text>
+            <text x="560" y="278" text-anchor="middle" fill="#64748b" font-size="10">vs ~4 GB single-stage build</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="code">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>The Code</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-blue">CPU AI app Dockerfile</div>
+            <div class="code"><span class="cm"># Stage 1: install dependencies</span>
+<span class="kw">FROM</span> python:3.12-slim <span class="kw">AS</span> builder
+<span class="kw">WORKDIR</span> /app
+<span class="kw">COPY</span> requirements.txt .
+<span class="kw">RUN</span> pip install --user --no-cache-dir -r requirements.txt
+
+<span class="cm"># Stage 2: runtime image</span>
+<span class="kw">FROM</span> python:3.12-slim
+<span class="kw">WORKDIR</span> /app
+<span class="kw">COPY</span> --from=builder /root/.local /root/.local
+<span class="kw">COPY</span> app/ .
+<span class="kw">ENV</span> PATH=/root/.local/bin:$PATH
+<span class="kw">EXPOSE</span> 8000
+<span class="kw">USER</span> nobody
+<span class="kw">CMD</span> [<span class="str">"uvicorn"</span>, <span class="str">"main:app"</span>, <span class="str">"--host"</span>, <span class="str">"0.0.0.0"</span>, <span class="str">"--port"</span>, <span class="str">"8000"</span>]</div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">GPU AI app Dockerfile</div>
+            <div class="code"><span class="cm"># CUDA runtime + cuDNN for GPU inference</span>
+<span class="kw">FROM</span> nvidia/cuda:12.3.0-cudnn8-runtime-ubuntu22.04
+
+<span class="kw">RUN</span> apt-get update &amp;&amp; apt-get install -y python3.11 python3-pip \
+    &amp;&amp; rm -rf /var/lib/apt/lists/*
+
+<span class="kw">WORKDIR</span> /app
+<span class="kw">COPY</span> requirements.txt .
+<span class="kw">RUN</span> pip3 install --no-cache-dir -r requirements.txt
+
+<span class="cm"># Model downloaded to EFS at /mnt/efs/models</span>
+<span class="cm"># Not baked into image — volume mounted at runtime</span>
+<span class="kw">ENV</span> MODEL_PATH=/mnt/efs/models/llama-3-8b
+
+<span class="kw">COPY</span> app/ .
+<span class="kw">CMD</span> [<span class="str">"python3"</span>, <span class="str">"serve.py"</span>]</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Under the Hood</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">Layer caching mechanics</div>
+          <p>Docker builds images by executing each instruction and hashing the result. If the hash matches a cached layer, Docker reuses it. A cache miss invalidates all subsequent layers. For AI apps: <code>requirements.txt</code> changes rarely, so its hash is stable — pip install cache stays valid across many code-change rebuilds, saving 2–10 minutes per build.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 150" role="img" aria-label="Docker layer cache hit and miss showing rebuild time impact">
+            <rect x="30" y="30" width="680" height="90" rx="14" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.08)"/>
+            <text x="380" y="56" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="700">Layer cache behaviour on code change</text>
+            <rect x="50" y="65" width="100" height="40" rx="8" fill="rgba(16,185,129,0.15)" stroke="#10b981"/>
+            <text x="100" y="90" text-anchor="middle" fill="#6ee7b7" font-size="10">FROM python</text>
+            <text x="100" y="104" text-anchor="middle" fill="#64748b" font-size="9">CACHED ✓</text>
+            <rect x="165" y="65" width="120" height="40" rx="8" fill="rgba(16,185,129,0.15)" stroke="#10b981"/>
+            <text x="225" y="90" text-anchor="middle" fill="#6ee7b7" font-size="10">COPY requirements</text>
+            <text x="225" y="104" text-anchor="middle" fill="#64748b" font-size="9">CACHED ✓ (unchanged)</text>
+            <rect x="300" y="65" width="100" height="40" rx="8" fill="rgba(16,185,129,0.15)" stroke="#10b981"/>
+            <text x="350" y="90" text-anchor="middle" fill="#6ee7b7" font-size="10">RUN pip install</text>
+            <text x="350" y="104" text-anchor="middle" fill="#64748b" font-size="9">CACHED ✓</text>
+            <rect x="415" y="65" width="100" height="40" rx="8" fill="rgba(244,63,94,0.15)" stroke="#f43f5e"/>
+            <text x="465" y="90" text-anchor="middle" fill="#fecdd3" font-size="10">COPY app/</text>
+            <text x="465" y="104" text-anchor="middle" fill="#64748b" font-size="9">MISS ✗ (changed)</text>
+            <rect x="530" y="65" width="80" height="40" rx="8" fill="rgba(244,63,94,0.15)" stroke="#f43f5e"/>
+            <text x="570" y="90" text-anchor="middle" fill="#fecdd3" font-size="10">CMD</text>
+            <text x="570" y="104" text-anchor="middle" fill="#64748b" font-size="9">rebuild</text>
+            <text x="660" y="90" text-anchor="middle" fill="#86efac" font-size="11" font-weight="700">~3 sec rebuild</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Mental Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Docker image as a reproducible AI environment</h3>
+        <p>A Docker image is a snapshot of the exact environment your model needs to run: specific Python version, exact library versions, system dependencies, and your code. Push it to ECR and pull it on any AWS compute — Lambda, ECS, SageMaker, EC2 — and it runs identically. This is the foundation of reproducible AI deployments.</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>Layer order matters: FROM → COPY requirements → RUN pip install → COPY app → CMD. Dependencies before code = fast rebuilds. GPU needs nvidia/cuda base. Model weights on volume, not baked in image.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>AWS Lens</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>On AWS, build images with CodeBuild, store in ECR, and deploy to ECS Fargate, Lambda (container image), SageMaker, or EC2. ECR image scanning detects CVEs in your base image automatically.</p>
+        <table>
+          <thead>
+            <tr><th>AWS service</th><th>Docker role</th><th>Key consideration</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>ECR</td><td>Container registry</td><td>Enable image scanning and lifecycle policies</td></tr>
+            <tr><td>ECS Fargate</td><td>CPU/ARM container runtime</td><td>No GPU support; use EC2 launch type for GPU</td></tr>
+            <tr><td>Lambda container</td><td>Lambda from ECR image</td><td>Max 10 GB image, 512 MB ephemeral storage</td></tr>
+            <tr><td>SageMaker</td><td>Inference container</td><td>Must implement /ping and /invocations endpoints</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Decision Framework</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Include in the image</div>
+            <ul>
+              <li>All Python dependencies (pip-installed libraries).</li>
+              <li>System libraries (libgomp, libstdc++) needed at runtime.</li>
+              <li>Application code and configuration.</li>
+              <li>Small models &lt;500 MB where startup time matters.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Keep outside the image</div>
+            <ul>
+              <li>Large model weights (&gt;500 MB) — use volume mount.</li>
+              <li>API keys and secrets — use Secrets Manager.</li>
+              <li>Environment-specific config — use env vars or Parameter Store.</li>
+              <li>Training data — never bake training sets into serving images.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — Running as root in the container</div>
+          <p>Docker containers default to running as root. For security, add <code>USER nobody</code> or create a dedicated non-root user. AWS ECS and SageMaker may enforce non-root execution policies.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — Baking secrets into the image</div>
+          <p>Never run <code>ENV API_KEY=sk-...</code> in a Dockerfile. The value is stored in the image layer and visible to anyone who can pull the image. Use AWS Secrets Manager or environment variables injected at runtime.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — Using python:latest as base image</div>
+          <p><code>latest</code> resolves to a different Python version across builds, breaking reproducibility. Always pin the exact version: <code>python:3.12.3-slim</code>. Likewise pin all dependencies in requirements.txt with exact versions.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Interview question</div>
+          <p>"How would you reduce the size of a Docker image for an AI application?" — Multi-stage builds, slim base images, .dockerignore to exclude test files/data, no-cache-dir for pip, and keeping model weights on a volume mount.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Build drill</div>
+          <p>Containerize a FastAPI AI app and optimize its image size:</p>
+          <ul>
+            <li>Write a Dockerfile with correct layer ordering for cache efficiency.</li>
+            <li>Add a <code>.dockerignore</code> excluding <code>__pycache__</code>, <code>.env</code>, tests, and data files.</li>
+            <li>Run <code>docker build</code>, check the image size with <code>docker images</code>.</li>
+            <li>Rebuild after a code change only — verify pip install layer is cached.</li>
+          </ul>
+        </div>
+        <details>
+          <summary>Key implementation hints</summary>
+          <ul>
+            <li>Use <code>python:3.12-slim</code> as base — roughly 7x smaller than full debian image.</li>
+            <li>Add <code>--no-cache-dir</code> to pip install to avoid storing the pip download cache in the layer.</li>
+            <li>Use <code>COPY requirements.txt .</code> then <code>RUN pip install</code> then <code>COPY app/ .</code>.</li>
+            <li>Add USER nonroot before CMD for security hardening.</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>Why should COPY requirements.txt come before COPY app/?</strong>
+              <p>Because Docker invalidates cache from the first changed layer onward. Copying requirements.txt first and running pip install caches the dependency layer. Changing only app code hits cache for pip install, rebuilding in seconds instead of minutes.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>When should model weights be on a volume mount instead of in the image?</strong>
+              <p>When weights are larger than ~500 MB. Baking large weights into an image creates multi-GB images that are slow to push/pull from ECR. Mounting from EFS keeps the image small and weights shared across containers.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>What does a multi-stage Docker build achieve for AI apps?</strong>
+              <p>It separates the build environment (which may include compilers, git, and large download tools) from the runtime image. Only compiled artifacts are copied to the final slim image, reducing size by 50–80%.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaways</div>
+          <p>Docker for AI: slim base image, correct layer order (deps before code), multi-stage builds, no secrets in image, model weights on volumes. These five practices keep AI images small, fast to build, and secure.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="06-sagemaker-endpoints.html">
+        <div>
+          <div class="dir">Previous</div>
+          <div class="title">← SageMaker Endpoints</div>
+        </div>
+      </a>
+      <a class="next" href="08-huggingface-endpoints.html">
+        <div>
+          <div class="dir">Next</div>
+          <div class="title">HuggingFace Endpoints →</div>
+        </div>
+      </a>
+    </nav>
+
+    <footer class="footer">
+      AI Genius · Pillar 5 / Byte 7 · Deploy AI · Open locally in a browser.
+    </footer>
+  </div>
+</body>
+</html>

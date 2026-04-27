@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FastAPI for AI Backends — AI Genius Byte 1</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#code">Code</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 1 · Pillar 5 · Deploy AI</div>
+          <h1>FastAPI for <span class="gradient">AI Backends</span></h1>
+          <p>FastAPI is the go-to Python framework for AI services. Its async-first design, automatic OpenAPI docs, and tight Pydantic integration make it perfect for wrapping LLMs, embedding models, and AI pipelines behind production-grade HTTP APIs.</p>
+          <div class="formula">@app.post("/chat") async def chat(req: ChatRequest) → StreamingResponse</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the architecture</a>
+            <a class="btn" href="#code">View the code</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="FastAPI request flow from client through route handler to LLM and back">
+            <defs>
+              <linearGradient id="apiGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="rgba(16,185,129,0.24)"/>
+                <stop offset="100%" stop-color="rgba(16,185,129,0.06)"/>
+              </linearGradient>
+              <marker id="heroArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <rect x="18" y="22" width="344" height="256" rx="18" fill="url(#apiGrad)" stroke="#10b981" stroke-width="2"/>
+            <text x="190" y="50" text-anchor="middle" fill="#6ee7b7" font-size="13" font-weight="900">FastAPI AI Request Lifecycle</text>
+            <rect x="34" y="66" width="90" height="36" rx="10" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.14)"/>
+            <text x="79" y="89" text-anchor="middle" fill="#dbeafe" font-size="10" class="mono">Client</text>
+            <line x1="124" y1="84" x2="148" y2="84" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#heroArrow)"/>
+            <rect x="148" y="66" width="90" height="36" rx="10" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.14)"/>
+            <text x="193" y="89" text-anchor="middle" fill="#dbeafe" font-size="10" class="mono">@app.post</text>
+            <line x1="238" y1="84" x2="258" y2="84" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#heroArrow)"/>
+            <rect x="258" y="66" width="90" height="36" rx="10" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.14)"/>
+            <text x="303" y="89" text-anchor="middle" fill="#dbeafe" font-size="10" class="mono">LLM Client</text>
+            <text x="79" y="140" text-anchor="middle" fill="#86efac" font-size="10">Pydantic</text>
+            <text x="79" y="154" text-anchor="middle" fill="#86efac" font-size="10">validation</text>
+            <text x="193" y="140" text-anchor="middle" fill="#86efac" font-size="10">Dependency</text>
+            <text x="193" y="154" text-anchor="middle" fill="#86efac" font-size="10">injection</text>
+            <text x="303" y="140" text-anchor="middle" fill="#86efac" font-size="10">Streaming</text>
+            <text x="303" y="154" text-anchor="middle" fill="#86efac" font-size="10">response</text>
+            <rect x="90" y="188" width="200" height="36" rx="10" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.14)"/>
+            <text x="190" y="211" text-anchor="middle" fill="#f5d0fe" font-size="10" class="mono">StreamingResponse → client</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Why AI backends need async</div>
+          <p>LLM calls can take 5–30 seconds. A synchronous Flask or Django view would block the entire worker thread during that time. FastAPI's async routes allow thousands of concurrent AI requests on a single process — the event loop yields during I/O while waiting for the model to respond.</p>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Framework</th><th>Concurrency model</th><th>AI suitability</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Flask (sync)</td><td>Thread-per-request</td><td>Poor — each LLM call blocks a thread</td></tr>
+            <tr><td>Django (sync views)</td><td>Thread-per-request</td><td>Poor without ASGI setup</td></tr>
+            <tr><td>FastAPI (async)</td><td>Event loop + async/await</td><td>Excellent — yields during LLM I/O</td></tr>
+            <tr><td>FastAPI + uvicorn workers</td><td>Multi-process + async</td><td>Best for production AI services</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">Core idea</div>
+          <p>FastAPI lets you describe your AI API contract in Python types. Pydantic validates inputs before your LLM ever sees them. Dependency injection wires your LLM client once, not on every request. StreamingResponse sends tokens as they arrive instead of waiting for the full completion.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">Without FastAPI patterns</div>
+            <p>Manual JSON parsing, no validation, shared global LLM client, buffering the entire completion before responding, no automatic docs.</p>
+            <div class="chips">
+              <span class="chip">no validation</span>
+              <span class="chip">slow responses</span>
+              <span class="chip">brittle</span>
+            </div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">With FastAPI patterns</div>
+            <p>Pydantic models validate input, dependency injection provides the LLM client, StreamingResponse pipes tokens live, OpenAPI docs auto-generated.</p>
+            <div class="chips">
+              <span class="chip">type-safe</span>
+              <span class="chip">streaming</span>
+              <span class="chip">auto docs</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>The Formal Definition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p><strong>Async route:</strong> A Python <code>async def</code> function decorated with <code>@app.post()</code>. FastAPI runs it in the asyncio event loop — it can <code>await</code> LLM calls without blocking.</p>
+        <p><strong>Pydantic model:</strong> A class inheriting from <code>BaseModel</code> that declares fields with types. FastAPI uses it for automatic request body parsing, validation, and error responses.</p>
+        <p><strong>Dependency injection:</strong> The <code>Depends()</code> system. Define a function that creates or returns a resource (e.g., LLM client), and FastAPI calls it once per scope and injects the result into your route.</p>
+        <p><strong>StreamingResponse:</strong> A FastAPI response class that accepts a generator or async generator. It writes each yielded chunk to the HTTP response immediately, enabling token-by-token streaming.</p>
+        <table>
+          <thead>
+            <tr><th>Concept</th><th>Purpose in AI apps</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>async def route</td><td>Non-blocking LLM calls — handles many concurrent users</td></tr>
+            <tr><td>Pydantic request model</td><td>Validates message list, model choice, temperature before hitting LLM</td></tr>
+            <tr><td>Depends(get_llm_client)</td><td>Single LLM client instance shared across requests</td></tr>
+            <tr><td>StreamingResponse</td><td>Sends tokens as they arrive, reducing perceived latency</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>The Visual</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" role="img" aria-label="Full FastAPI AI backend architecture showing request flow, validation, dependency injection, and streaming">
+            <defs>
+              <marker id="flowArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <text x="380" y="30" text-anchor="middle" fill="#6ee7b7" font-size="15" font-weight="900">FastAPI AI Backend — Full Request Flow</text>
+            <rect x="30" y="52" width="100" height="50" rx="14" fill="rgba(59,130,246,0.12)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="80" y="81" text-anchor="middle" fill="#bfdbfe" font-size="12" font-weight="700">HTTP Client</text>
+            <text x="80" y="95" text-anchor="middle" fill="#64748b" font-size="10">POST /chat</text>
+            <line x1="130" y1="77" x2="160" y2="77" stroke="#22d3ee" stroke-width="2" marker-end="url(#flowArrow)"/>
+            <rect x="160" y="52" width="110" height="50" rx="14" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="215" y="78" text-anchor="middle" fill="#bbf7d0" font-size="11" font-weight="700">Pydantic</text>
+            <text x="215" y="92" text-anchor="middle" fill="#64748b" font-size="10">Validates body</text>
+            <line x1="270" y1="77" x2="300" y2="77" stroke="#22d3ee" stroke-width="2" marker-end="url(#flowArrow)"/>
+            <rect x="300" y="52" width="110" height="50" rx="14" fill="rgba(139,92,246,0.12)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="355" y="78" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="700">Depends()</text>
+            <text x="355" y="92" text-anchor="middle" fill="#64748b" font-size="10">Inject LLM client</text>
+            <line x1="410" y1="77" x2="440" y2="77" stroke="#22d3ee" stroke-width="2" marker-end="url(#flowArrow)"/>
+            <rect x="440" y="52" width="110" height="50" rx="14" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="495" y="78" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">async def chat</text>
+            <text x="495" y="92" text-anchor="middle" fill="#64748b" font-size="10">Route handler</text>
+            <line x1="550" y1="77" x2="580" y2="77" stroke="#22d3ee" stroke-width="2" marker-end="url(#flowArrow)"/>
+            <rect x="580" y="52" width="110" height="50" rx="14" fill="rgba(236,72,153,0.12)" stroke="#ec4899" stroke-width="1.5"/>
+            <text x="635" y="78" text-anchor="middle" fill="#fbcfe8" font-size="11" font-weight="700">LLM API</text>
+            <text x="635" y="92" text-anchor="middle" fill="#64748b" font-size="10">await stream</text>
+            <line x1="635" y1="102" x2="635" y2="140" stroke="#22d3ee" stroke-width="2" marker-end="url(#flowArrow)"/>
+            <rect x="440" y="140" width="290" height="50" rx="14" fill="rgba(34,211,238,0.08)" stroke="#22d3ee" stroke-width="1.5"/>
+            <text x="585" y="166" text-anchor="middle" fill="#a5f3fc" font-size="12" font-weight="700">StreamingResponse — yield chunks</text>
+            <text x="585" y="182" text-anchor="middle" fill="#64748b" font-size="10">media_type="text/event-stream"</text>
+            <line x1="440" y1="165" x2="160" y2="165" stroke="#22d3ee" stroke-width="2" marker-end="url(#flowArrow)"/>
+            <text x="300" y="158" text-anchor="middle" fill="#64748b" font-size="10">tokens stream back</text>
+            <rect x="30" y="230" width="690" height="110" rx="18" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+            <text x="375" y="256" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="700">Key FastAPI AI Patterns</text>
+            <rect x="50" y="268" width="150" height="56" rx="12" fill="rgba(16,185,129,0.08)" stroke="rgba(16,185,129,0.2)"/>
+            <text x="125" y="292" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="700">Lifespan context</text>
+            <text x="125" y="308" text-anchor="middle" fill="#64748b" font-size="10">Init client on startup</text>
+            <rect x="220" y="268" width="150" height="56" rx="12" fill="rgba(139,92,246,0.08)" stroke="rgba(139,92,246,0.2)"/>
+            <text x="295" y="292" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="700">BackgroundTasks</text>
+            <text x="295" y="308" text-anchor="middle" fill="#64748b" font-size="10">Log after response</text>
+            <rect x="390" y="268" width="150" height="56" rx="12" fill="rgba(245,158,11,0.08)" stroke="rgba(245,158,11,0.2)"/>
+            <text x="465" y="292" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">HTTPException</text>
+            <text x="465" y="308" text-anchor="middle" fill="#64748b" font-size="10">Structured errors</text>
+            <rect x="560" y="268" width="150" height="56" rx="12" fill="rgba(236,72,153,0.08)" stroke="rgba(236,72,153,0.2)"/>
+            <text x="635" y="292" text-anchor="middle" fill="#fbcfe8" font-size="11" font-weight="700">CORSMiddleware</text>
+            <text x="635" y="308" text-anchor="middle" fill="#64748b" font-size="10">Allow frontend origins</text>
+          </svg>
+          <p style="font-size:12px; color:var(--soft); margin-top:8px; text-align:center;">Each request flows through validation, dependency injection, the async route, and back as a stream.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="code">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>The Code</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>A minimal but production-shaped FastAPI AI backend with Pydantic models, dependency injection for the LLM client, and token streaming.</p>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-blue">Pydantic models + route skeleton</div>
+            <div class="code"><span class="kw">from</span> fastapi <span class="kw">import</span> FastAPI, Depends
+<span class="kw">from</span> fastapi.responses <span class="kw">import</span> StreamingResponse
+<span class="kw">from</span> pydantic <span class="kw">import</span> BaseModel
+<span class="kw">from</span> anthropic <span class="kw">import</span> AsyncAnthropic
+
+<span class="kw">class</span> <span class="type">Message</span>(BaseModel):
+    role: <span class="type">str</span>
+    content: <span class="type">str</span>
+
+<span class="kw">class</span> <span class="type">ChatRequest</span>(BaseModel):
+    messages: list[<span class="type">Message</span>]
+    model: <span class="type">str</span> = <span class="str">"claude-3-5-sonnet-20241022"</span>
+    max_tokens: <span class="type">int</span> = <span class="num">1024</span>
+
+app = FastAPI()</div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Dependency injection + streaming route</div>
+            <div class="code"><span class="kw">async def</span> <span class="fn">get_client</span>() -&gt; AsyncAnthropic:
+    <span class="kw">return</span> AsyncAnthropic()  <span class="cm"># reused per request</span>
+
+<span class="ann">@app.post</span>(<span class="str">"/chat"</span>)
+<span class="kw">async def</span> <span class="fn">chat</span>(
+    req: <span class="type">ChatRequest</span>,
+    client: <span class="type">AsyncAnthropic</span> = Depends(<span class="fn">get_client</span>)
+) -&gt; StreamingResponse:
+    <span class="kw">async def</span> <span class="fn">generate</span>():
+        <span class="kw">async with</span> client.messages.stream(
+            model=req.model,
+            max_tokens=req.max_tokens,
+            messages=[m.dict() <span class="kw">for</span> m <span class="kw">in</span> req.messages],
+        ) <span class="kw">as</span> stream:
+            <span class="kw">async for</span> text <span class="kw">in</span> stream.text_stream:
+                <span class="kw">yield</span> <span class="fn">f</span><span class="str">"data: {text}\n\n"</span>
+    <span class="kw">return</span> StreamingResponse(
+        <span class="fn">generate</span>(), media_type=<span class="str">"text/event-stream"</span>
+    )</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Under the Hood</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">How dependency injection works for LLM clients</div>
+          <p>When FastAPI sees <code>Depends(get_client)</code> in a route signature, it calls <code>get_client()</code> before the route runs and injects the result. For LLM clients you typically want a <strong>module-level singleton</strong> rather than creating a new client per request — use FastAPI's <code>lifespan</code> context manager to initialize once on startup and store in <code>app.state</code>.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 200" role="img" aria-label="Dependency injection lifecycle showing startup init, request inject, and shutdown cleanup">
+            <defs>
+              <marker id="hoodArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#8b5cf6"/>
+              </marker>
+            </defs>
+            <rect x="30" y="30" width="160" height="80" rx="14" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="110" y="60" text-anchor="middle" fill="#6ee7b7" font-size="12" font-weight="700">App Startup</text>
+            <text x="110" y="78" text-anchor="middle" fill="#94a3b8" font-size="10">lifespan context</text>
+            <text x="110" y="94" text-anchor="middle" fill="#94a3b8" font-size="10">init LLM client once</text>
+            <line x1="190" y1="70" x2="240" y2="70" stroke="#8b5cf6" stroke-width="2" marker-end="url(#hoodArrow)"/>
+            <rect x="240" y="30" width="260" height="80" rx="14" fill="rgba(139,92,246,0.1)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="370" y="60" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="700">Per Request</text>
+            <text x="370" y="78" text-anchor="middle" fill="#94a3b8" font-size="10">Depends() injects client from app.state</text>
+            <text x="370" y="94" text-anchor="middle" fill="#94a3b8" font-size="10">route awaits LLM, streams response</text>
+            <line x1="500" y1="70" x2="550" y2="70" stroke="#8b5cf6" stroke-width="2" marker-end="url(#hoodArrow)"/>
+            <rect x="550" y="30" width="160" height="80" rx="14" fill="rgba(244,63,94,0.1)" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="630" y="60" text-anchor="middle" fill="#fecdd3" font-size="12" font-weight="700">App Shutdown</text>
+            <text x="630" y="78" text-anchor="middle" fill="#94a3b8" font-size="10">cleanup connections</text>
+            <text x="630" y="94" text-anchor="middle" fill="#94a3b8" font-size="10">close HTTP sessions</text>
+            <text x="380" y="155" text-anchor="middle" fill="#64748b" font-size="11">One client init → thousands of concurrent requests — no cold penalty per request</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Mental Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>FastAPI as an AI request router</h3>
+        <p>Think of FastAPI as the nervous system between your frontend and your AI models. It handles the messy parts — parsing, validation, authentication, routing, error formatting — so your LLM logic can be clean and focused. The <code>async</code> keyword is your ticket to handling many simultaneous slow AI calls without extra threads.</p>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 170" role="img" aria-label="FastAPI as hub connecting multiple AI services">
+            <rect x="320" y="50" width="120" height="60" rx="14" fill="rgba(16,185,129,0.14)" stroke="#10b981" stroke-width="2"/>
+            <text x="380" y="82" text-anchor="middle" fill="#6ee7b7" font-size="13" font-weight="900">FastAPI Hub</text>
+            <text x="380" y="100" text-anchor="middle" fill="#94a3b8" font-size="10">async router</text>
+            <line x1="320" y1="80" x2="240" y2="55" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#flowArrow)"/>
+            <rect x="130" y="38" width="110" height="36" rx="10" fill="rgba(59,130,246,0.1)" stroke="#3b82f6"/>
+            <text x="185" y="60" text-anchor="middle" fill="#bfdbfe" font-size="10">Claude / OpenAI</text>
+            <line x1="320" y1="80" x2="240" y2="105" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#flowArrow)"/>
+            <rect x="130" y="88" width="110" height="36" rx="10" fill="rgba(139,92,246,0.1)" stroke="#8b5cf6"/>
+            <text x="185" y="110" text-anchor="middle" fill="#c4b5fd" font-size="10">Embedding model</text>
+            <line x1="440" y1="80" x2="510" y2="55" stroke="#22d3ee" stroke-width="1.5"/>
+            <rect x="510" y="38" width="110" height="36" rx="10" fill="rgba(245,158,11,0.1)" stroke="#f59e0b"/>
+            <text x="565" y="60" text-anchor="middle" fill="#fde68a" font-size="10">Vector DB</text>
+            <line x1="440" y1="80" x2="510" y2="105" stroke="#22d3ee" stroke-width="1.5"/>
+            <rect x="510" y="88" width="110" height="36" rx="10" fill="rgba(236,72,153,0.1)" stroke="#ec4899"/>
+            <text x="565" y="110" text-anchor="middle" fill="#fbcfe8" font-size="10">Guardrails API</text>
+          </svg>
+        </div>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>FastAPI = async routes + Pydantic validation + dependency injection. These three together make it production-ready for AI without boilerplate.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>AWS Lens</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>On AWS, FastAPI typically runs inside a container on ECS Fargate or as a Lambda function via Mangum. The ASGI adapter Mangum wraps your FastAPI app so it handles API Gateway events.</p>
+        <table>
+          <thead>
+            <tr><th>AWS target</th><th>FastAPI deployment pattern</th><th>Best for</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>ECS Fargate</td><td>Docker container + ALB</td><td>Long-running streaming AI services</td></tr>
+            <tr><td>Lambda + Mangum</td><td>ASGI adapter over API Gateway</td><td>Low-traffic or bursty AI endpoints</td></tr>
+            <tr><td>App Runner</td><td>Container from ECR, auto-scale</td><td>Simple deployment, no infra ops</td></tr>
+            <tr><td>EC2 / GPU instances</td><td>uvicorn + nginx</td><td>Self-hosted inference servers</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Decision Framework</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Use async routes when</div>
+            <ul>
+              <li>You call external LLM APIs (always await I/O).</li>
+              <li>Streaming responses reduce perceived latency.</li>
+              <li>Multiple concurrent users hit the same endpoint.</li>
+              <li>You chain multiple AI calls per request.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Watch out for</div>
+            <ul>
+              <li>CPU-heavy inference — use sync workers or separate processes.</li>
+              <li>Blocking libraries inside async routes (use run_in_executor).</li>
+              <li>Global mutable state — keep route handlers stateless.</li>
+              <li>Streaming without proper backpressure handling.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — Blocking sync code in async routes</div>
+          <p>Calling a synchronous, CPU-bound or blocking-I/O function inside an <code>async def</code> route blocks the event loop for all requests. Use <code>asyncio.run_in_executor()</code> to run it in a thread pool.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — Re-creating the LLM client per request</div>
+          <p>Instantiating <code>AsyncAnthropic()</code> inside the route handler creates a new HTTP connection pool on every request. Use the <code>lifespan</code> pattern to create it once on startup.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — Not handling streaming errors gracefully</div>
+          <p>If the LLM API returns an error mid-stream, your generator must catch and yield a structured error event, then close. Unhandled exceptions in the generator produce a truncated response with no error indication.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Interview question</div>
+          <p>"What is the difference between <code>def</code> and <code>async def</code> in a FastAPI route, and when would you use each for an AI backend?" — Always use <code>async def</code> when awaiting I/O-bound operations like LLM API calls.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Build drill</div>
+          <p>Extend the chat endpoint to support these production features:</p>
+          <ul>
+            <li>Add a <code>system</code> field to <code>ChatRequest</code> with a default system prompt.</li>
+            <li>Add a <code>BackgroundTask</code> that logs <code>{user_id, tokens, latency}</code> after each completion.</li>
+            <li>Add rate limiting with <code>slowapi</code> — 10 requests per minute per IP.</li>
+            <li>Return a <code>request_id</code> header on every response for tracing.</li>
+          </ul>
+        </div>
+        <details>
+          <summary>Key implementation hints</summary>
+          <ul>
+            <li>Add <code>system: str = "You are a helpful assistant."</code> to the model and pass it to the messages list.</li>
+            <li>Add <code>background_tasks: BackgroundTasks</code> to the route signature and call <code>background_tasks.add_task(log_completion, ...)</code>.</li>
+            <li>Install <code>slowapi</code>, create <code>Limiter</code>, add <code>@limiter.limit("10/minute")</code> decorator.</li>
+            <li>Use middleware or a <code>Response</code> parameter to add <code>X-Request-Id</code> header.</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>Why use async routes for LLM calls in FastAPI?</strong>
+              <p>LLM API calls are I/O bound and can take many seconds. Async routes yield the event loop during the wait, allowing other requests to be handled concurrently without extra threads.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>What does Depends(get_llm_client) do?</strong>
+              <p>FastAPI calls get_llm_client() before the route runs and injects the returned client. Used with lifespan, this creates the LLM client once on startup and reuses it across requests.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>How does StreamingResponse reduce perceived latency?</strong>
+              <p>It sends each yielded token chunk immediately over the HTTP connection rather than buffering the full completion. Users see the first token in milliseconds instead of waiting for the full response.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaways</div>
+          <p>FastAPI for AI = async routes (concurrency) + Pydantic (safety) + Depends (clean client injection) + StreamingResponse (low perceived latency). These four patterns cover 90% of production AI backend needs.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="#">
+        <div>
+          <div class="dir">Start of Pillar 5</div>
+          <div class="title">Deploy AI</div>
+        </div>
+      </a>
+      <a class="next" href="02-nextjs-server-actions-for-ai.html">
+        <div>
+          <div class="dir">Next</div>
+          <div class="title">Next.js Server Actions for AI →</div>
+        </div>
+      </a>
+    </nav>
+
+    <footer class="footer">
+      AI Genius · Pillar 5 / Byte 1 · Deploy AI · Open locally in a browser.
+    </footer>
+  </div>
+</body>
+</html>

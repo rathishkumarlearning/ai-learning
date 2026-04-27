@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Vercel AI SDK — AI Genius Byte 3</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#code">Code</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 3 · Pillar 5 · Deploy AI</div>
+          <h1>Vercel <span class="gradient">AI SDK</span></h1>
+          <p>The Vercel AI SDK is the standard toolkit for building AI-powered UIs in JavaScript and TypeScript. It provides framework-agnostic streaming primitives, provider switching with one import change, tool calling, and React hooks that wire UI to LLM streams with minimal code.</p>
+          <div class="formula">streamText({model, messages, tools}) → toDataStreamResponse()</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the architecture</a>
+            <a class="btn" href="#code">View the code</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Vercel AI SDK layer diagram showing provider adapters, core primitives, and React hooks">
+            <defs>
+              <linearGradient id="sdkGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="rgba(139,92,246,0.24)"/>
+                <stop offset="100%" stop-color="rgba(139,92,246,0.06)"/>
+              </linearGradient>
+            </defs>
+            <rect x="18" y="22" width="344" height="256" rx="18" fill="url(#sdkGrad)" stroke="#8b5cf6" stroke-width="2"/>
+            <text x="190" y="50" text-anchor="middle" fill="#c4b5fd" font-size="13" font-weight="900">Vercel AI SDK Layers</text>
+            <rect x="34" y="62" width="312" height="40" rx="10" fill="rgba(59,130,246,0.2)" stroke="#3b82f6"/>
+            <text x="190" y="87" text-anchor="middle" fill="#bfdbfe" font-size="11" font-weight="700">React Hooks — useChat / useCompletion</text>
+            <rect x="34" y="112" width="312" height="40" rx="10" fill="rgba(16,185,129,0.2)" stroke="#10b981"/>
+            <text x="190" y="137" text-anchor="middle" fill="#bbf7d0" font-size="11" font-weight="700">Core — streamText / streamObject / generateText</text>
+            <rect x="34" y="162" width="312" height="40" rx="10" fill="rgba(245,158,11,0.2)" stroke="#f59e0b"/>
+            <text x="190" y="187" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">Provider Adapters — Claude / OpenAI / Gemini</text>
+            <rect x="34" y="212" width="312" height="40" rx="10" fill="rgba(236,72,153,0.2)" stroke="#ec4899"/>
+            <text x="190" y="237" text-anchor="middle" fill="#fbcfe8" font-size="11" font-weight="700">Tool Calling &amp; Structured Output</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Before the AI SDK: manual streaming chaos</div>
+          <p>Before the Vercel AI SDK, every team built their own streaming layer: manual <code>ReadableStream</code> parsing, custom SSE parsers, provider-specific adapters, and React state management for partial responses. Switching from OpenAI to Claude meant rewriting the entire streaming layer. The AI SDK solves all of this.</p>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Problem</th><th>Without AI SDK</th><th>With AI SDK</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Provider switching</td><td>Rewrite streaming adapter</td><td>Change one import</td></tr>
+            <tr><td>Streaming in React</td><td>Custom useEffect + SSE parser</td><td>useChat() hook</td></tr>
+            <tr><td>Tool calling</td><td>Manual JSON schema + parse loop</td><td>tools: {} object in streamText()</td></tr>
+            <tr><td>Structured output</td><td>Manual JSON.parse + retry</td><td>streamObject() with Zod schema</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">Core idea</div>
+          <p>The AI SDK has three layers: <strong>providers</strong> (which model to use), <strong>core functions</strong> (streamText, streamObject, generateText — what to do), and <strong>UI hooks</strong> (useChat, useCompletion — how to show it). You mix and match these layers independently. Switching Claude for GPT-4 is just changing the model import.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">Raw fetch + SSE parsing</div>
+            <p>Manually parse <code>data: {...}</code> SSE events, accumulate delta text, handle done signals, manage loading state in useState, error handling duplicated everywhere.</p>
+            <div class="chips">
+              <span class="chip">100+ lines</span>
+              <span class="chip">fragile</span>
+              <span class="chip">provider-specific</span>
+            </div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Vercel AI SDK</div>
+            <p><code>useChat()</code> returns messages, input, handleSubmit, isLoading, error — everything you need. Provider is a one-line import. Tool calling declarative in the route handler.</p>
+            <div class="chips">
+              <span class="chip">10 lines</span>
+              <span class="chip">type-safe</span>
+              <span class="chip">provider-agnostic</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>The Formal Definition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p><strong>streamText():</strong> Core function for streaming text generation. Returns a result with <code>textStream</code> (AsyncIterable), <code>text</code> (Promise), and <code>toDataStreamResponse()</code> for route handlers.</p>
+        <p><strong>streamObject():</strong> Streams a structured object validated against a Zod schema. Partial objects are emitted as they arrive — useful for streaming JSON forms or structured data.</p>
+        <p><strong>useChat():</strong> React hook that manages the full chat lifecycle — message list, input state, streaming, loading state, and error handling. Connects to a route handler via <code>api</code> prop.</p>
+        <p><strong>useCompletion():</strong> Simpler hook for single-turn text completion (not chat). Manages the prompt, streaming output, and loading state.</p>
+        <table>
+          <thead>
+            <tr><th>Function</th><th>Use case</th><th>Returns</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>generateText()</td><td>One-shot generation, server-side</td><td>text, finishReason, usage</td></tr>
+            <tr><td>streamText()</td><td>Streaming generation, route handlers</td><td>textStream, toDataStreamResponse()</td></tr>
+            <tr><td>streamObject()</td><td>Streaming structured output</td><td>partialObjectStream, object</td></tr>
+            <tr><td>useChat()</td><td>Chat UI with message history</td><td>messages, input, handleSubmit, isLoading</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>The Visual</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" role="img" aria-label="Full Vercel AI SDK architecture with provider switching, core functions, and UI hooks">
+            <defs>
+              <marker id="flowArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <text x="380" y="28" text-anchor="middle" fill="#c4b5fd" font-size="15" font-weight="900">Vercel AI SDK — Full Architecture</text>
+            <rect x="30" y="48" width="700" height="60" rx="14" fill="rgba(59,130,246,0.08)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="380" y="74" text-anchor="middle" fill="#93c5fd" font-size="12" font-weight="700">UI Layer — React Hooks</text>
+            <rect x="48" y="84" width="140" height="16" rx="6" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)"/>
+            <text x="118" y="96" text-anchor="middle" fill="#dbeafe" font-size="10">useChat()</text>
+            <rect x="208" y="84" width="140" height="16" rx="6" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)"/>
+            <text x="278" y="96" text-anchor="middle" fill="#dbeafe" font-size="10">useCompletion()</text>
+            <rect x="368" y="84" width="140" height="16" rx="6" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)"/>
+            <text x="438" y="96" text-anchor="middle" fill="#dbeafe" font-size="10">useStreamableValue()</text>
+            <rect x="528" y="84" width="184" height="16" rx="6" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)"/>
+            <text x="620" y="96" text-anchor="middle" fill="#dbeafe" font-size="10">useObject() — streaming JSON</text>
+            <line x1="380" y1="108" x2="380" y2="130" stroke="#22d3ee" stroke-width="2" marker-end="url(#flowArrow)"/>
+            <rect x="30" y="130" width="700" height="60" rx="14" fill="rgba(16,185,129,0.08)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="380" y="156" text-anchor="middle" fill="#6ee7b7" font-size="12" font-weight="700">Core Layer — AI Functions</text>
+            <rect x="48" y="166" width="140" height="16" rx="6" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)"/>
+            <text x="118" y="178" text-anchor="middle" fill="#bbf7d0" font-size="10">streamText()</text>
+            <rect x="208" y="166" width="140" height="16" rx="6" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)"/>
+            <text x="278" y="178" text-anchor="middle" fill="#bbf7d0" font-size="10">streamObject()</text>
+            <rect x="368" y="166" width="140" height="16" rx="6" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)"/>
+            <text x="438" y="178" text-anchor="middle" fill="#bbf7d0" font-size="10">generateText()</text>
+            <rect x="528" y="166" width="184" height="16" rx="6" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)"/>
+            <text x="620" y="178" text-anchor="middle" fill="#bbf7d0" font-size="10">embed() / embedMany()</text>
+            <line x1="380" y1="190" x2="380" y2="212" stroke="#22d3ee" stroke-width="2" marker-end="url(#flowArrow)"/>
+            <rect x="30" y="212" width="700" height="60" rx="14" fill="rgba(245,158,11,0.08)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="380" y="238" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">Provider Layer — Model Adapters</text>
+            <rect x="48" y="248" width="120" height="16" rx="6" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)"/>
+            <text x="108" y="260" text-anchor="middle" fill="#fde68a" font-size="10">@ai-sdk/anthropic</text>
+            <rect x="188" y="248" width="120" height="16" rx="6" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)"/>
+            <text x="248" y="260" text-anchor="middle" fill="#fde68a" font-size="10">@ai-sdk/openai</text>
+            <rect x="328" y="248" width="120" height="16" rx="6" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)"/>
+            <text x="388" y="260" text-anchor="middle" fill="#fde68a" font-size="10">@ai-sdk/google</text>
+            <rect x="468" y="248" width="120" height="16" rx="6" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)"/>
+            <text x="528" y="260" text-anchor="middle" fill="#fde68a" font-size="10">@ai-sdk/mistral</text>
+            <rect x="608" y="248" width="112" height="16" rx="6" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)"/>
+            <text x="664" y="260" text-anchor="middle" fill="#fde68a" font-size="10">custom provider</text>
+            <text x="380" y="320" text-anchor="middle" fill="#64748b" font-size="11">Swap providers with one import — same streamText() call works for all</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="code">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>The Code</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-blue">Route handler (app/api/chat/route.ts)</div>
+            <div class="code"><span class="kw">import</span> { streamText, tool } <span class="kw">from</span> <span class="str">"ai"</span>
+<span class="kw">import</span> { anthropic } <span class="kw">from</span> <span class="str">"@ai-sdk/anthropic"</span>
+<span class="kw">import</span> { z } <span class="kw">from</span> <span class="str">"zod"</span>
+
+<span class="kw">export async function</span> <span class="fn">POST</span>(req: <span class="type">Request</span>) {
+  <span class="kw">const</span> { messages } = <span class="kw">await</span> req.<span class="fn">json</span>()
+  <span class="kw">const</span> result = <span class="kw">await</span> <span class="fn">streamText</span>({
+    model: <span class="fn">anthropic</span>(<span class="str">"claude-3-5-sonnet-20241022"</span>),
+    messages,
+    tools: {
+      getWeather: <span class="fn">tool</span>({
+        description: <span class="str">"Get weather for a city"</span>,
+        parameters: z.object({
+          city: z.<span class="fn">string</span>(),
+        }),
+        <span class="kw">execute</span>: <span class="kw">async</span> ({ city }) =&gt; ({ temp: <span class="num">22</span>, city }),
+      }),
+    },
+  })
+  <span class="kw">return</span> result.<span class="fn">toDataStreamResponse</span>()
+}</div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">React component (ChatUI.tsx)</div>
+            <div class="code"><span class="str">"use client"</span>
+<span class="kw">import</span> { useChat } <span class="kw">from</span> <span class="str">"ai/react"</span>
+
+<span class="kw">export function</span> <span class="fn">ChatUI</span>() {
+  <span class="kw">const</span> { messages, input, handleInputChange,
+          handleSubmit, isLoading } = <span class="fn">useChat</span>({
+    api: <span class="str">"/api/chat"</span>,
+  })
+
+  <span class="kw">return</span> (
+    &lt;div&gt;
+      {messages.<span class="fn">map</span>(m =&gt; (
+        &lt;p key={m.id}&gt;
+          &lt;b&gt;{m.role}&lt;/b&gt;: {m.content}
+        &lt;/p&gt;
+      ))}
+      &lt;form onSubmit={handleSubmit}&gt;
+        &lt;input value={input} onChange={handleInputChange} /&gt;
+        &lt;button type=<span class="str">"submit"</span>&gt;Send&lt;/button&gt;
+      &lt;/form&gt;
+    &lt;/div&gt;
+  )
+}</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Under the Hood</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">How toDataStreamResponse() works</div>
+          <p><code>toDataStreamResponse()</code> converts the streamText result into an HTTP Response that uses the Vercel AI data stream protocol — a superset of SSE that includes message types for text deltas, tool calls, tool results, and finish events. The <code>useChat</code> hook understands this protocol and reconstructs the message history including tool invocations.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" role="img" aria-label="Data stream protocol showing text delta, tool call, and finish event types">
+            <rect x="30" y="30" width="700" height="120" rx="14" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.1)"/>
+            <text x="380" y="56" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="700">Vercel AI Data Stream Protocol (SSE events)</text>
+            <rect x="50" y="68" width="170" height="60" rx="10" fill="rgba(59,130,246,0.1)" stroke="#3b82f6"/>
+            <text x="135" y="92" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="700">0: "Hello"</text>
+            <text x="135" y="110" text-anchor="middle" fill="#64748b" font-size="10">text delta chunk</text>
+            <rect x="240" y="68" width="170" height="60" rx="10" fill="rgba(245,158,11,0.1)" stroke="#f59e0b"/>
+            <text x="325" y="92" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">9: tool_call</text>
+            <text x="325" y="110" text-anchor="middle" fill="#64748b" font-size="10">tool invocation</text>
+            <rect x="430" y="68" width="170" height="60" rx="10" fill="rgba(16,185,129,0.1)" stroke="#10b981"/>
+            <text x="515" y="92" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="700">a: tool_result</text>
+            <text x="515" y="110" text-anchor="middle" fill="#64748b" font-size="10">tool output</text>
+            <rect x="610" y="68" width="110" height="60" rx="10" fill="rgba(139,92,246,0.1)" stroke="#8b5cf6"/>
+            <text x="665" y="92" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="700">d: finish</text>
+            <text x="665" y="110" text-anchor="middle" fill="#64748b" font-size="10">usage + reason</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Mental Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>The AI SDK is the translation layer</h3>
+        <p>Every AI provider has a slightly different API, streaming format, and tool calling schema. The Vercel AI SDK is the Babel fish — it translates your universal <code>streamText()</code> call into whatever the provider expects, and translates the provider's response back into the standard data stream protocol your hooks understand. Switch providers without touching UI code.</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>streamText() + toDataStreamResponse() on the server. useChat() on the client. These two lines plus a provider import give you a fully working streaming AI chat with tool calling.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>AWS Lens</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>The Vercel AI SDK works identically on AWS. Use the <code>@ai-sdk/amazon-bedrock</code> provider to call Bedrock models with the same streamText() API — no code changes needed beyond the provider import.</p>
+        <table>
+          <thead>
+            <tr><th>Vercel AI SDK provider</th><th>AWS equivalent</th><th>Notes</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>@ai-sdk/anthropic</td><td>Anthropic direct API</td><td>Uses API key, not IAM</td></tr>
+            <tr><td>@ai-sdk/amazon-bedrock</td><td>Amazon Bedrock</td><td>Uses AWS credentials, supports Claude on Bedrock</td></tr>
+            <tr><td>@ai-sdk/openai</td><td>Azure OpenAI / any OpenAI-compatible</td><td>Set baseURL for custom endpoints</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Decision Framework</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Use the AI SDK when</div>
+            <ul>
+              <li>Building a Next.js or React AI app.</li>
+              <li>You want to switch providers without rewriting streaming.</li>
+              <li>You need tool calling with clean, typed schemas.</li>
+              <li>You want streaming structured output (streamObject + Zod).</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Consider alternatives when</div>
+            <ul>
+              <li>Your backend is Python (use LangChain / LiteLLM instead).</li>
+              <li>You need advanced agentic orchestration beyond tool calling.</li>
+              <li>You're on an older Next.js version without App Router.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — Using generateText() when streamText() is needed</div>
+          <p><code>generateText()</code> waits for the full completion before returning. For chat UIs this means users stare at a spinner for 10–20 seconds. Always use <code>streamText()</code> for user-facing chat interfaces.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — Not handling tool call round-trips</div>
+          <p>When the model calls a tool, it pauses to wait for the tool result before continuing. If your route handler doesn't handle the multi-step loop (<code>maxSteps</code>), the conversation stops after the first tool call.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — Sending entire conversation history on every request</div>
+          <p>By default <code>useChat</code> sends all messages on every turn. For long conversations, implement server-side conversation storage and only send a summary or recent context window.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Interview question</div>
+          <p>"How does the Vercel AI SDK enable provider switching, and why does that matter in production?" — The provider adapter pattern means you can swap Claude for GPT-4 with one import change, enabling A/B testing and fallback strategies.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Build drill</div>
+          <p>Add tool calling to a basic chat app:</p>
+          <ul>
+            <li>Add a <code>searchWeb</code> tool with parameters <code>{query: string}</code>.</li>
+            <li>Add a <code>getCurrentTime</code> tool with no parameters.</li>
+            <li>Set <code>maxSteps: 5</code> to allow multi-step tool + response loops.</li>
+            <li>Display tool invocations and results in the chat UI as distinct message types.</li>
+          </ul>
+        </div>
+        <details>
+          <summary>Key implementation hints</summary>
+          <ul>
+            <li>Define tools with <code>tool({ description, parameters: z.object({}), execute: async () =&gt; ({}) })</code>.</li>
+            <li>Pass <code>maxSteps</code> to streamText() to allow multi-turn tool loops.</li>
+            <li>In the UI, check <code>message.toolInvocations</code> array and render tool calls differently.</li>
+            <li>Use <code>onToolCall</code> callback in useChat for client-side tool handling.</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>What does toDataStreamResponse() do?</strong>
+              <p>It converts a streamText result into an HTTP streaming response using the Vercel AI data stream protocol — a structured SSE format that useChat() understands, including tool calls and finish events.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>How do you switch from Claude to GPT-4 with the AI SDK?</strong>
+              <p>Change the provider import from @ai-sdk/anthropic to @ai-sdk/openai and update the model string. The streamText() call, toDataStreamResponse(), and useChat() hook require zero changes.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>When would you use streamObject() instead of streamText()?</strong>
+              <p>When the LLM must return structured data (JSON) that you want to validate with a Zod schema. streamObject() streams partial objects as they arrive so the UI can render incrementally.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaways</div>
+          <p>Vercel AI SDK = provider adapters + streamText/streamObject + useChat/useCompletion. One import change switches your entire AI backend to a different provider. This is the standard way to build AI UIs in the JS ecosystem.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="02-nextjs-server-actions-for-ai.html">
+        <div>
+          <div class="dir">Previous</div>
+          <div class="title">← Next.js Server Actions for AI</div>
+        </div>
+      </a>
+      <a class="next" href="04-aws-lambda-for-ai.html">
+        <div>
+          <div class="dir">Next</div>
+          <div class="title">AWS Lambda for AI →</div>
+        </div>
+      </a>
+    </nav>
+
+    <footer class="footer">
+      AI Genius · Pillar 5 / Byte 3 · Deploy AI · Open locally in a browser.
+    </footer>
+  </div>
+</body>
+</html>

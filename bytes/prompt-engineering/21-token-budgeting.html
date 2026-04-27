@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Token Budgeting — AI Genius Byte 21</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 21 · Pillar 2 · Prompt Engineering</div>
+          <h1>Token <span class="gradient">Budgeting</span></h1>
+          <p>Every model call has a hard token ceiling. Blow it and the request fails or output gets truncated. Token budgeting means computing how many tokens you have before you call the model, reserving space for output, and compressing input to fit — so you never hit the limit by surprise.</p>
+          <div class="formula">available = context_limit − output_reserve − system_overhead</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See token allocation</a>
+            <a class="btn" href="#quiz">Test yourself</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Token budget breakdown showing system, user, RAG context and output allocation">
+            <text x="190" y="22" text-anchor="middle" fill="#a78bfa" font-size="11" font-weight="700">128k Context Window Allocation</text>
+            <!-- Budget bar -->
+            <rect x="20" y="50" width="340" height="40" rx="8" fill="rgba(30,41,59,0.6)" stroke="#334155" stroke-width="1"/>
+            <!-- System prompt slice -->
+            <rect x="20" y="50" width="48" height="40" rx="8" fill="rgba(139,92,246,0.6)" stroke="#8b5cf6" stroke-width="1"/>
+            <text x="44" y="65" text-anchor="middle" fill="#c4b5fd" font-size="8" font-weight="700">System</text>
+            <text x="44" y="79" text-anchor="middle" fill="#a78bfa" font-size="7">~2k</text>
+            <!-- User message -->
+            <rect x="68" y="50" width="34" height="40" fill="rgba(59,130,246,0.6)" stroke="#3b82f6" stroke-width="1"/>
+            <text x="85" y="65" text-anchor="middle" fill="#93c5fd" font-size="7" font-weight="700">User</text>
+            <text x="85" y="79" text-anchor="middle" fill="#7dd3fc" font-size="7">~1.5k</text>
+            <!-- RAG context -->
+            <rect x="102" y="50" width="170" height="40" fill="rgba(245,158,11,0.5)" stroke="#f59e0b" stroke-width="1"/>
+            <text x="187" y="65" text-anchor="middle" fill="#fde68a" font-size="9" font-weight="700">RAG / Retrieved Context</text>
+            <text x="187" y="79" text-anchor="middle" fill="#fcd34d" font-size="8">~85k tokens</text>
+            <!-- Output reserve -->
+            <rect x="272" y="50" width="88" height="40" rx="8" fill="rgba(16,185,129,0.5)" stroke="#10b981" stroke-width="1"/>
+            <text x="316" y="65" text-anchor="middle" fill="#86efac" font-size="9" font-weight="700">Output Reserve</text>
+            <text x="316" y="79" text-anchor="middle" fill="#6ee7b7" font-size="8">~4k tokens</text>
+
+            <!-- Labels below -->
+            <text x="44" y="108" text-anchor="middle" fill="#a78bfa" font-size="8">1.5%</text>
+            <text x="85" y="108" text-anchor="middle" fill="#7dd3fc" font-size="8">1.2%</text>
+            <text x="187" y="108" text-anchor="middle" fill="#fcd34d" font-size="8">66%</text>
+            <text x="316" y="108" text-anchor="middle" fill="#6ee7b7" font-size="8">3%</text>
+
+            <!-- Formula box -->
+            <rect x="20" y="130" width="340" height="60" rx="12" fill="rgba(30,41,59,0.8)" stroke="#334155" stroke-width="1.5"/>
+            <text x="190" y="152" text-anchor="middle" fill="#94a3b8" font-size="10" font-weight="700">Token Budget Formula</text>
+            <text x="190" y="174" text-anchor="middle" fill="#22d3ee" font-size="11" font-weight="700">available = 128k - 4k(output) - 3.5k(overhead)</text>
+            <text x="190" y="186" text-anchor="middle" fill="#64748b" font-size="9">= 120,500 tokens for input content</text>
+
+            <!-- Overflow warning -->
+            <rect x="20" y="210" width="340" height="60" rx="12" fill="rgba(244,63,94,0.1)" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="190" y="232" text-anchor="middle" fill="#fca5a5" font-size="10" font-weight="700">If input exceeds available tokens:</text>
+            <text x="190" y="250" text-anchor="middle" fill="#fecdd3" font-size="9">Truncation or context overflow error</text>
+            <text x="190" y="264" text-anchor="middle" fill="#fecdd3" font-size="9">Chunks retrieved content — worst answers first</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Token overflow crashes calls; silent truncation loses critical content</div>
+          <p>Your RAG pipeline retrieves 10 documents and concatenates them into the prompt. Occasionally the total tokens exceed the model's context limit — the call fails or, worse, content is silently truncated. The model answers without the most relevant chunk because it was cut off. Token budgeting is the discipline of always knowing how full your context window is before you fire the request.</p>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Without token budgeting</th><th>With token budgeting</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Intermittent 400 errors on long inputs</td><td>Pre-flight check caps input before it overflows</td></tr>
+            <tr><td>Silent truncation cuts important content</td><td>Compression strategy prioritizes relevant chunks</td></tr>
+            <tr><td>Output cut short because no reserve</td><td>max_tokens reserved upfront; output never truncated</td></tr>
+            <tr><td>Cost spikes on unnecessarily long prompts</td><td>Input compression reduces token count → cost savings</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">Treat the context window like RAM — manage it deliberately</div>
+          <p>The context window is a fixed-size buffer. Everything you put in — system prompt, conversation history, retrieved docs, user message — competes for that space. Your output also comes out of the same budget (it's max_tokens you set). Plan before you fill: how much does the system prompt cost? How much for output? What's left for user content and retrieved context? Budget first, fill second.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">No budgeting (risky)</div>
+            <div class="code"><span class="cm"># RAG pipeline — no budget check</span>
+docs = retrieve(query, top_k=<span class="num">10</span>)
+context = <span class="str">"\n"</span>.join(d.text <span class="kw">for</span> d <span class="kw">in</span> docs)
+prompt = system_prompt + context + user_query
+<span class="cm"># Might be 140k tokens on a 128k model</span>
+<span class="cm"># Call fails or context silently truncated</span>
+response = client.chat(prompt, max_tokens=<span class="num">4096</span>)</div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">With budget check</div>
+            <div class="code"><span class="kw">def</span> <span class="fn">build_prompt_with_budget</span>(system, docs, query,
+    limit=<span class="num">128_000</span>, output_reserve=<span class="num">4096</span>):
+  overhead = count_tokens(system) + count_tokens(query)
+  available = limit - output_reserve - overhead
+  context = fit_docs_to_budget(docs, available)
+  <span class="kw">return</span> system + context + query
+
+<span class="cm"># fit_docs_to_budget: sort by relevance score,</span>
+<span class="cm"># greedily add until budget exhausted</span>
+<span class="cm"># Never overflow, always highest-relevance first</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>The Formal Definition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p><strong>Token budgeting</strong> is the pre-call process of allocating the context window across components (system prompt, retrieved context, conversation history, user message, output reserve) such that total_tokens ≤ context_limit. When content exceeds available budget, compression strategies — truncation, summarization, chunking with sliding window, or relevance-based selection — reduce input to fit.</p>
+        <table>
+          <thead>
+            <tr><th>Component</th><th>Typical size</th><th>Control strategy</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>System prompt</td><td>500–3,000 tokens</td><td>Write tight; cache with cache_control for Anthropic</td></tr>
+            <tr><td>Conversation history</td><td>Grows unbounded</td><td>Sliding window: keep last N turns + summarize older</td></tr>
+            <tr><td>Retrieved context (RAG)</td><td>1k–100k tokens</td><td>Rank by relevance; greedily add until budget hit</td></tr>
+            <tr><td>User message</td><td>10–2,000 tokens</td><td>Rarely needs compression; log if > 1k to detect abuse</td></tr>
+            <tr><td>Output reserve</td><td>512–8,192 tokens</td><td>Set max_tokens = output_reserve upfront</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>The Visual</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 280" role="img" aria-label="Token budget management flow: measure, compress, fit, call">
+            <defs>
+              <marker id="tbArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- Step 1: Count -->
+            <rect x="20" y="50" width="130" height="90" rx="14" fill="rgba(139,92,246,0.12)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="85" y="76" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="700">Count Tokens</text>
+            <text x="85" y="96" text-anchor="middle" fill="#a78bfa" font-size="9">system: 1.2k</text>
+            <text x="85" y="112" text-anchor="middle" fill="#a78bfa" font-size="9">history: 8k</text>
+            <text x="85" y="128" text-anchor="middle" fill="#a78bfa" font-size="9">output_res: 4k</text>
+            <line x1="150" y1="95" x2="198" y2="95" stroke="#22d3ee" stroke-width="2" marker-end="url(#tbArrow)"/>
+
+            <!-- Step 2: Compute available -->
+            <rect x="200" y="50" width="140" height="90" rx="14" fill="rgba(59,130,246,0.12)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="270" y="76" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="700">Compute Budget</text>
+            <text x="270" y="96" text-anchor="middle" fill="#7dd3fc" font-size="9">limit = 128k</text>
+            <text x="270" y="112" text-anchor="middle" fill="#7dd3fc" font-size="9">available = 128k</text>
+            <text x="270" y="124" text-anchor="middle" fill="#7dd3fc" font-size="9">  − 13.2k overhead</text>
+            <text x="270" y="136" text-anchor="middle" fill="#22d3ee" font-size="9" font-weight="700">  = 114.8k for docs</text>
+            <line x1="340" y1="95" x2="388" y2="95" stroke="#22d3ee" stroke-width="2" marker-end="url(#tbArrow)"/>
+
+            <!-- Step 3: Fit docs -->
+            <rect x="390" y="50" width="150" height="90" rx="14" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="465" y="72" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">Fit Docs to Budget</text>
+            <text x="465" y="92" text-anchor="middle" fill="#fcd34d" font-size="9">sort by relevance score</text>
+            <text x="465" y="108" text-anchor="middle" fill="#fcd34d" font-size="9">add until budget full</text>
+            <text x="465" y="124" text-anchor="middle" fill="#fcd34d" font-size="9">truncate last partial doc</text>
+            <text x="465" y="138" text-anchor="middle" fill="#10b981" font-size="9" font-weight="700">Never overflow</text>
+            <line x1="540" y1="95" x2="588" y2="95" stroke="#22d3ee" stroke-width="2" marker-end="url(#tbArrow)"/>
+
+            <!-- Step 4: Call -->
+            <rect x="590" y="50" width="150" height="90" rx="14" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="665" y="76" text-anchor="middle" fill="#86efac" font-size="11" font-weight="700">Call Model</text>
+            <text x="665" y="96" text-anchor="middle" fill="#6ee7b7" font-size="9">total_input ≤ 124k</text>
+            <text x="665" y="112" text-anchor="middle" fill="#6ee7b7" font-size="9">max_tokens = 4096</text>
+            <text x="665" y="128" text-anchor="middle" fill="#6ee7b7" font-size="9">guaranteed to succeed</text>
+
+            <!-- Sliding window for history -->
+            <rect x="20" y="180" width="720" height="70" rx="14" fill="rgba(30,41,59,0.5)" stroke="#334155" stroke-width="1.5"/>
+            <text x="380" y="202" text-anchor="middle" fill="#94a3b8" font-size="10" font-weight="700">Sliding Window for Conversation History</text>
+            <text x="380" y="222" text-anchor="middle" fill="#64748b" font-size="9">Keep: last N turns (full fidelity) + LLM-summarized summary of older turns</text>
+            <text x="380" y="240" text-anchor="middle" fill="#64748b" font-size="9">When history exceeds budget: summarize oldest 10 turns → append to system prompt as context summary</text>
+          </svg>
+          <p style="font-size:12px;color:var(--soft);margin-top:8px;text-align:center;">Always compute available tokens before assembling the prompt. Highest-relevance content fills first; low-relevance is dropped, not truncated mid-sentence.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>The Code</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>Token counting with tiktoken and a greedy doc-fitting function for RAG pipelines.</p>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-blue">Token counter + budget calculator</div>
+            <div class="code"><span class="kw">import</span> tiktoken
+
+encoder = tiktoken.encoding_for_model(<span class="str">"gpt-4o"</span>)
+
+<span class="kw">def</span> <span class="fn">count_tokens</span>(text: str) -&gt; int:
+  <span class="kw">return</span> len(encoder.encode(text))
+
+<span class="kw">def</span> <span class="fn">compute_available</span>(
+    system: str, history: list[dict],
+    limit=<span class="num">128_000</span>, output_reserve=<span class="num">4096</span>
+) -&gt; int:
+  used = count_tokens(system)
+  <span class="kw">for</span> msg <span class="kw">in</span> history:
+    used += count_tokens(msg[<span class="str">"content"</span>]) + <span class="num">4</span>
+  <span class="cm"># +4 per message for role/formatting overhead</span>
+  <span class="kw">return</span> limit - output_reserve - used</div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Greedy doc fitter</div>
+            <div class="code"><span class="kw">def</span> <span class="fn">fit_docs_to_budget</span>(
+    docs: list[dict],  <span class="cm"># [{text, score}]</span>
+    budget: int
+) -&gt; str:
+  <span class="cm"># Sort best-first</span>
+  docs = sorted(docs, key=<span class="kw">lambda</span> d: d[<span class="str">"score"</span>],
+                reverse=<span class="kw">True</span>)
+  chunks, used = [], <span class="num">0</span>
+  <span class="kw">for</span> doc <span class="kw">in</span> docs:
+    toks = count_tokens(doc[<span class="str">"text"</span>])
+    <span class="kw">if</span> used + toks &lt;= budget:
+      chunks.append(doc[<span class="str">"text"</span>])
+      used += toks
+    <span class="kw">else</span>:
+      <span class="kw">break</span>  <span class="cm"># Stop, don't truncate mid-doc</span>
+  <span class="kw">return</span> <span class="str">"\n\n---\n\n"</span>.join(chunks)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Under the Hood</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">Tokenization is not character counting</div>
+          <p>One token ≈ 4 characters in English, but this varies significantly. Code, XML, and non-English text tokenize less efficiently. "ChatGPT" might be 1–3 tokens depending on the tokenizer. Always use the model's actual tokenizer (tiktoken for OpenAI, Anthropic's tokenizer for Claude) for accurate counts. Never estimate with character count / 4 for production budget calculations.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 160" role="img" aria-label="Token efficiency per content type: English prose vs code vs XML vs Chinese">
+            <text x="380" y="18" text-anchor="middle" fill="#a78bfa" font-size="10" font-weight="700">Token Efficiency by Content Type (chars per token)</text>
+            <!-- Bars -->
+            <rect x="30" y="30" width="150" height="40" rx="8" fill="rgba(16,185,129,0.4)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="105" y="55" text-anchor="middle" fill="#86efac" font-size="10" font-weight="700">English prose: ~4 ch/tok</text>
+            <rect x="30" y="80" width="120" height="40" rx="8" fill="rgba(59,130,246,0.4)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="90" y="105" text-anchor="middle" fill="#93c5fd" font-size="10" font-weight="700">Code: ~3.5 ch/tok</text>
+            <rect x="30" y="130" width="90" height="24" rx="8" fill="rgba(245,158,11,0.4)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="75" y="147" text-anchor="middle" fill="#fde68a" font-size="9" font-weight="700">XML/JSON: ~3 ch/tok</text>
+            <rect x="420" y="30" width="80" height="40" rx="8" fill="rgba(244,63,94,0.4)" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="460" y="55" text-anchor="middle" fill="#fca5a5" font-size="10" font-weight="700">Chinese: ~1.5 ch/tok</text>
+            <rect x="420" y="80" width="100" height="40" rx="8" fill="rgba(139,92,246,0.4)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="470" y="105" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="700">Code+comments: ~3 ch/tok</text>
+            <!-- Note -->
+            <rect x="540" y="120" width="200" height="44" rx="10" fill="rgba(30,41,59,0.8)" stroke="#334155" stroke-width="1"/>
+            <text x="640" y="140" text-anchor="middle" fill="#94a3b8" font-size="9">Always use the model's</text>
+            <text x="640" y="156" text-anchor="middle" fill="#94a3b8" font-size="9">tokenizer — never estimate</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Mental Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>The context window is a fuel tank</h3>
+        <p>You know the tank size (context limit). You know how much fuel the engine needs on arrival (output reserve). Calculate how much fuel is left for the journey (input content). Fill it with the highest-octane content first (most relevant docs). Don't overfill or you'll fail to start. Don't underfill or you'll leave useful content behind. Budget before you fill.</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>available = context_limit - output_reserve - system_overhead. Count tokens with the model's tokenizer, not character estimation. For RAG: sort by relevance, greedily add until budget hit. For history: sliding window + summarize old turns. Set max_tokens = output_reserve.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>Compression Strategies</h2>
+        </div>
+      </div>
+      <div class="card">
+        <table>
+          <thead>
+            <tr><th>Strategy</th><th>Technique</th><th>Token savings</th><th>Quality trade-off</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Relevance filtering</td><td>Drop low-score chunks below threshold</td><td>50–90%</td><td>Low — irrelevant content removed</td></tr>
+            <tr><td>Sliding window (history)</td><td>Keep last N turns; summarize older</td><td>60–80% on long conversations</td><td>Low — summary captures gist</td></tr>
+            <tr><td>Sentence-level trimming</td><td>Remove boilerplate / metadata from docs</td><td>10–30%</td><td>Very low</td></tr>
+            <tr><td>LLM compression</td><td>Summarize each document to key facts</td><td>60–80%</td><td>Medium — may lose nuance</td></tr>
+            <tr><td>Hierarchical chunking</td><td>Title + abstract first; details only if budget allows</td><td>40–70%</td><td>Low for most tasks</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Decision Framework</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Good token budgeting practices</div>
+            <ul>
+              <li>Compute available tokens before building the prompt — not after.</li>
+              <li>Set max_tokens explicitly — don't let the API use its default.</li>
+              <li>Use the model's tokenizer — tiktoken for OpenAI, Anthropic's tokenize endpoint.</li>
+              <li>Log token usage per call to track cost and detect prompt bloat over time.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Token budget anti-patterns</div>
+            <ul>
+              <li>Estimating with "4 chars = 1 token" in production — off by 2× for code/XML.</li>
+              <li>Not reserving output tokens — completion gets truncated mid-sentence.</li>
+              <li>Appending retrieved docs in arbitrary order — lower relevance content fills first.</li>
+              <li>Ignoring conversation history growth — budget exhausted after 20 turns.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — Truncating mid-sentence</div>
+          <p>Naive truncation cuts text at a byte boundary, not a sentence boundary. The model sees a fragment: "The patient was administered 500mg of..." with no conclusion. Always truncate at document or sentence boundaries. The greedy-add approach (add full docs until budget hit, then stop) is safer than slicing.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — Not accounting for special tokens</div>
+          <p>Chat models add formatting tokens for each message boundary (role tokens, separator tokens, etc.). OpenAI adds ~4 tokens per message + 3 for the reply primer. A 20-turn conversation adds ~80 extra tokens just for formatting. Account for per-message overhead in your budget calculator.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — Over-reserving for output</div>
+          <p>Setting output_reserve=8192 on a task that typically needs 200 tokens wastes 8000 tokens of input budget every call. Profile your typical output lengths and set output_reserve to P95 of actual output length — not the model's maximum.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Interview question</div>
+          <p>Your RAG chatbot has a context limit of 32k tokens. The system prompt is 800 tokens, you want 2k output reserve, and each user conversation has up to 20 turns of history averaging 150 tokens/turn. How much budget is left for retrieved documents, and what's your compression strategy?</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Budget calculation drill</div>
+          <p>Model context limit: 128k tokens. System prompt: 1,500 tokens. Conversation history: 15 turns × 200 tokens/turn average. Output reserve: 4,096. You have 8 retrieved docs averaging 8,000 tokens each (64k total). Which docs make it in, and what happens to the rest?</p>
+        </div>
+        <details>
+          <summary>Calculation</summary>
+          <ul>
+            <li><strong>Fixed overhead:</strong> 1,500 (system) + 3,000 (history: 15×200) + 4,096 (output) + ~80 (message formatting) = 8,676 tokens</li>
+            <li><strong>Available for docs:</strong> 128,000 − 8,676 = 119,324 tokens</li>
+            <li><strong>Docs fit:</strong> Sort by relevance. Top doc: 8k → 111k left. Doc 2: 8k → 103k left. ... Doc 8: 8k → 55k left. All 8 docs fit (8 × 8k = 64k &lt; 119k). You have 55k tokens to spare — consider increasing top_k for better recall.</li>
+            <li><strong>If docs were 15k each:</strong> Only 7 fit (7 × 15k = 105k &lt; 119k); doc 8 dropped. Always sort by relevance so the dropped doc is the least relevant.</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>Why is character-counting insufficient for token budgeting?</strong>
+              <p>Tokenization efficiency varies by content type: English prose ≈ 4 chars/token, code ≈ 3.5, XML ≈ 3, Chinese ≈ 1.5. A character-based estimate can be off by 2× for structured data, leading to overflow or wasted budget.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>What is a sliding window strategy for conversation history?</strong>
+              <p>Keep the last N turns in full fidelity and replace older turns with an LLM-generated summary appended to the system prompt. This bounds history cost to O(N × avg_turn_length + summary_length) regardless of conversation length.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>Why sort retrieved documents by relevance before filling the budget?</strong>
+              <p>When the total docs exceed the available budget, you must drop some. Sorting by relevance score and greedily adding highest-first ensures that dropped documents are the least relevant, maximizing answer quality for the available token space.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaway</div>
+          <p>available = context_limit - output_reserve - system_overhead. Count tokens with the model's tokenizer. RAG: sort by relevance, greedily add. History: sliding window + summarize old turns. Set max_tokens = output_reserve. Profile typical output length — don't over-reserve.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="20-prompt-tuning-vs-fine-tuning.html">
+        <div>
+          <div class="dir">Previous</div>
+          <div class="title">Prompt Tuning vs Fine-Tuning</div>
+        </div>
+      </a>
+      <a class="next" href="22-context-engineering.html">
+        <div>
+          <div class="dir">Next</div>
+          <div class="title">Context Engineering</div>
+        </div>
+      </a>
+    </nav>
+
+    <footer class="footer">AI Genius · Pillar 2 / Byte 21 · Token Budgeting</footer>
+  </div>
+</body>
+</html>

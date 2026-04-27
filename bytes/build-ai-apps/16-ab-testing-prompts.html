@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>A/B Testing Prompts — AI Genius Byte 16</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#code">Code</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 16 · Pillar 4 · Build AI Apps</div>
+          <h1>A/B Testing <span class="gradient">Prompts</span></h1>
+          <p>Prompt A/B testing replaces gut-feel iteration with statistical evidence. Define variants, split traffic, collect eval scores, then use a t-test or z-test to pick a winner you can trust — not just the one that looked better in your last demo.</p>
+          <div class="formula">prompt_A vs prompt_B → split traffic → collect eval scores → t-test → winner</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the pipeline</a>
+            <a class="btn" href="#code">View the code</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="A/B testing prompt flow hero diagram">
+            <defs>
+              <marker id="abArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- Input -->
+            <rect x="14" y="120" width="70" height="50" rx="12" fill="rgba(59,130,246,0.15)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="49" y="143" text-anchor="middle" fill="#93c5fd" font-size="10" font-weight="900">Request</text>
+            <text x="49" y="158" text-anchor="middle" fill="#bfdbfe" font-size="8">traffic in</text>
+            <line x1="84" y1="145" x2="106" y2="145" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#abArrow)"/>
+
+            <!-- Splitter -->
+            <rect x="106" y="110" width="60" height="70" rx="12" fill="rgba(139,92,246,0.15)" stroke="#8b5cf6" stroke-width="2"/>
+            <text x="136" y="138" text-anchor="middle" fill="#c4b5fd" font-size="9" font-weight="900">Splitter</text>
+            <text x="136" y="153" text-anchor="middle" fill="#ddd6fe" font-size="8">50 / 50</text>
+            <text x="136" y="167" text-anchor="middle" fill="#a78bfa" font-size="8">hash(user)</text>
+
+            <!-- Prompt A -->
+            <rect x="196" y="58" width="72" height="50" rx="10" fill="rgba(16,185,129,0.15)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="232" y="80" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="900">Prompt A</text>
+            <text x="232" y="96" text-anchor="middle" fill="#a7f3d0" font-size="8">baseline</text>
+            <line x1="166" y1="130" x2="192" y2="90" stroke="#10b981" stroke-width="1.5" marker-end="url(#abArrow)"/>
+
+            <!-- Prompt B -->
+            <rect x="196" y="182" width="72" height="50" rx="10" fill="rgba(245,158,11,0.15)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="232" y="204" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="900">Prompt B</text>
+            <text x="232" y="220" text-anchor="middle" fill="#fef3c7" font-size="8">challenger</text>
+            <line x1="166" y1="160" x2="192" y2="200" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#abArrow)"/>
+
+            <!-- Eval scores -->
+            <rect x="294" y="120" width="72" height="50" rx="12" fill="rgba(236,72,153,0.15)" stroke="#ec4899" stroke-width="1.5"/>
+            <text x="330" y="142" text-anchor="middle" fill="#fbcfe8" font-size="9" font-weight="900">Eval Score</text>
+            <text x="330" y="158" text-anchor="middle" fill="#fce7f3" font-size="8">t-test → winner</text>
+            <line x1="268" y1="92" x2="290" y2="138" stroke="#10b981" stroke-width="1.5" marker-end="url(#abArrow)"/>
+            <line x1="268" y1="200" x2="290" y2="158" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#abArrow)"/>
+
+            <!-- Labels -->
+            <text x="190" y="30" text-anchor="middle" fill="#64748b" font-size="9">A/B Experiment Loop</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1: The Pain -->
+    <section class="section pain-section">
+      <div class="section-inner">
+        <div class="pain">
+          <h2>The Pain</h2>
+          <p>You ship a new prompt, it <em>seems</em> better in a few examples, so you deploy. Two weeks later metrics tank. You have no idea if the prompt or something else caused it — you never measured the baseline properly. Most teams iterate on prompts purely by vibes.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: The Intuition -->
+    <section class="section">
+      <div class="section-inner">
+        <div class="insight">
+          <h2>The Intuition</h2>
+          <p>A/B testing prompts is identical to A/B testing UI changes. You define two variants (A = baseline, B = challenger), route a percentage of real traffic (or a sampled eval dataset) to each, collect a measurable score for every response, then run a significance test. If B's mean score beats A's with p &lt; 0.05, B wins.</p>
+          <p>The key shift is moving from <strong>qualitative review</strong> ("this sounds better") to <strong>quantitative comparison</strong> ("B scores 0.82 vs A's 0.74, p = 0.003").</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Formal Definition -->
+    <section class="section">
+      <div class="section-inner">
+        <h2>Formal Definition</h2>
+        <div class="card">
+          <p><strong>Prompt A/B test:</strong> a controlled experiment where two prompt variants are randomly assigned to incoming queries. Responses are scored by an eval function (LLM-judge, rubric, or task-specific metric). Statistical significance is evaluated using Welch's t-test or a proportion z-test.</p>
+          <ul>
+            <li><strong>Control (A):</strong> currently deployed prompt</li>
+            <li><strong>Challenger (B):</strong> proposed new prompt</li>
+            <li><strong>Traffic split:</strong> hash(user_id) mod 100 &lt; split_pct → B, else A</li>
+            <li><strong>Sample size:</strong> power analysis: n ≈ 2(z_α + z_β)²σ² / δ²</li>
+            <li><strong>Stopping rule:</strong> pre-register n before looking at results</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: The Visual -->
+    <section id="visual" class="section">
+      <div class="section-inner">
+        <h2>The Visual</h2>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 340" role="img" aria-label="Full A/B test pipeline with scoring and statistics">
+            <defs>
+              <marker id="ab2Arrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#94a3b8"/>
+              </marker>
+            </defs>
+            <!-- Stage labels -->
+            <text x="60" y="22" text-anchor="middle" fill="#64748b" font-size="10">Define</text>
+            <text x="180" y="22" text-anchor="middle" fill="#64748b" font-size="10">Split</text>
+            <text x="300" y="22" text-anchor="middle" fill="#64748b" font-size="10">Generate</text>
+            <text x="440" y="22" text-anchor="middle" fill="#64748b" font-size="10">Evaluate</text>
+            <text x="580" y="22" text-anchor="middle" fill="#64748b" font-size="10">Analyze</text>
+
+            <!-- Define -->
+            <rect x="10" y="120" width="100" height="90" rx="12" fill="rgba(59,130,246,0.1)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="60" y="148" text-anchor="middle" fill="#93c5fd" font-size="9" font-weight="900">Variants</text>
+            <text x="60" y="164" text-anchor="middle" fill="#7dd3fc" font-size="8">Prompt A</text>
+            <text x="60" y="178" text-anchor="middle" fill="#7dd3fc" font-size="8">Prompt B</text>
+            <text x="60" y="192" text-anchor="middle" fill="#7dd3fc" font-size="8">Eval metric</text>
+            <line x1="110" y1="165" x2="128" y2="165" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#ab2Arrow)"/>
+
+            <!-- Split -->
+            <rect x="128" y="120" width="100" height="90" rx="12" fill="rgba(139,92,246,0.1)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="178" y="148" text-anchor="middle" fill="#c4b5fd" font-size="9" font-weight="900">Traffic Split</text>
+            <text x="178" y="164" text-anchor="middle" fill="#ddd6fe" font-size="8">hash(req_id)</text>
+            <text x="178" y="178" text-anchor="middle" fill="#ddd6fe" font-size="8">mod 100</text>
+            <text x="178" y="192" text-anchor="middle" fill="#a78bfa" font-size="8">50 / 50 or 90 / 10</text>
+            <line x1="228" y1="165" x2="246" y2="165" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#ab2Arrow)"/>
+
+            <!-- Generate A/B -->
+            <rect x="246" y="100" width="108" height="50" rx="10" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="300" y="122" text-anchor="middle" fill="#6ee7b7" font-size="9" font-weight="900">LLM (Prompt A)</text>
+            <text x="300" y="138" text-anchor="middle" fill="#a7f3d0" font-size="8">response_a</text>
+
+            <rect x="246" y="180" width="108" height="50" rx="10" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="300" y="202" text-anchor="middle" fill="#fde68a" font-size="9" font-weight="900">LLM (Prompt B)</text>
+            <text x="300" y="218" text-anchor="middle" fill="#fef3c7" font-size="8">response_b</text>
+
+            <line x1="354" y1="125" x2="380" y2="160" stroke="#10b981" stroke-width="1.5" marker-end="url(#ab2Arrow)"/>
+            <line x1="354" y1="205" x2="380" y2="170" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#ab2Arrow)"/>
+
+            <!-- Evaluate -->
+            <rect x="380" y="120" width="120" height="90" rx="12" fill="rgba(236,72,153,0.1)" stroke="#ec4899" stroke-width="1.5"/>
+            <text x="440" y="148" text-anchor="middle" fill="#fbcfe8" font-size="9" font-weight="900">Eval Function</text>
+            <text x="440" y="164" text-anchor="middle" fill="#fce7f3" font-size="8">LLM-judge (0–1)</text>
+            <text x="440" y="178" text-anchor="middle" fill="#fce7f3" font-size="8">BLEU / ROUGE</text>
+            <text x="440" y="192" text-anchor="middle" fill="#fce7f3" font-size="8">Task accuracy</text>
+            <line x1="500" y1="165" x2="518" y2="165" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#ab2Arrow)"/>
+
+            <!-- Analyze -->
+            <rect x="518" y="120" width="120" height="90" rx="12" fill="rgba(34,211,238,0.1)" stroke="#22d3ee" stroke-width="1.5"/>
+            <text x="578" y="148" text-anchor="middle" fill="#67e8f9" font-size="9" font-weight="900">Statistics</text>
+            <text x="578" y="164" text-anchor="middle" fill="#cffafe" font-size="8">Welch t-test</text>
+            <text x="578" y="178" text-anchor="middle" fill="#cffafe" font-size="8">p-value &lt; 0.05</text>
+            <text x="578" y="192" text-anchor="middle" fill="#cffafe" font-size="8">→ deploy winner</text>
+
+            <!-- Sample sizes note -->
+            <text x="350" y="290" text-anchor="middle" fill="#64748b" font-size="9">Pre-register sample size via power analysis before collecting data</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: The Code -->
+    <section id="code" class="section">
+      <div class="section-inner">
+        <h2>The Code</h2>
+        <pre class="code"><span class="c"># Prompt A/B testing with LLM-judge scoring</span>
+<span class="kw">import</span> hashlib, json
+<span class="kw">from</span> scipy <span class="kw">import</span> stats
+<span class="kw">from</span> openai <span class="kw">import</span> OpenAI
+
+client = OpenAI()
+
+PROMPT_A = <span class="str">"Answer the question concisely in one sentence."</span>
+PROMPT_B = <span class="str">"Answer the question concisely. Then add one example."</span>
+
+JUDGE_PROMPT = <span class="str">"""Rate this response 0.0–1.0 for helpfulness.
+Question: {question}
+Response: {response}
+Return JSON: {{"score": float}}"""</span>
+
+<span class="kw">def</span> <span class="fn">assign_variant</span>(request_id: str, split_pct: int = 50) -&gt; str:
+    h = int(hashlib.md5(request_id.encode()).hexdigest(), 16) % 100
+    <span class="kw">return</span> <span class="str">"B"</span> <span class="kw">if</span> h &lt; split_pct <span class="kw">else</span> <span class="str">"A"</span>
+
+<span class="kw">def</span> <span class="fn">generate</span>(system_prompt: str, question: str) -&gt; str:
+    resp = client.chat.completions.create(
+        model=<span class="str">"gpt-4o-mini"</span>,
+        messages=[
+            {<span class="str">"role"</span>: <span class="str">"system"</span>, <span class="str">"content"</span>: system_prompt},
+            {<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: question},
+        ],
+    )
+    <span class="kw">return</span> resp.choices[0].message.content
+
+<span class="kw">def</span> <span class="fn">eval_response</span>(question: str, response: str) -&gt; float:
+    judge = client.chat.completions.create(
+        model=<span class="str">"gpt-4o"</span>,
+        response_format={<span class="str">"type"</span>: <span class="str">"json_object"</span>},
+        messages=[{<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: JUDGE_PROMPT.format(
+            question=question, response=response
+        )}],
+    )
+    <span class="kw">return</span> json.loads(judge.choices[0].message.content)[<span class="str">"score"</span>]
+
+<span class="kw">def</span> <span class="fn">run_experiment</span>(questions: list[str]) -&gt; dict:
+    scores_a, scores_b = [], []
+    <span class="kw">for</span> i, q <span class="kw">in</span> enumerate(questions):
+        variant = assign_variant(str(i))
+        prompt = PROMPT_B <span class="kw">if</span> variant == <span class="str">"B"</span> <span class="kw">else</span> PROMPT_A
+        response = generate(prompt, q)
+        score = eval_response(q, response)
+        (scores_b <span class="kw">if</span> variant == <span class="str">"B"</span> <span class="kw">else</span> scores_a).append(score)
+
+    t_stat, p_value = stats.ttest_ind(scores_a, scores_b, equal_var=<span class="kw">False</span>)
+    winner = <span class="str">"B"</span> <span class="kw">if</span> (p_value &lt; 0.05 <span class="kw">and</span> sum(scores_b)/len(scores_b)
+                             &gt; sum(scores_a)/len(scores_a)) <span class="kw">else</span> <span class="str">"A"</span>
+    <span class="kw">return</span> {
+        <span class="str">"mean_a"</span>: round(sum(scores_a)/len(scores_a), 3),
+        <span class="str">"mean_b"</span>: round(sum(scores_b)/len(scores_b), 3),
+        <span class="str">"p_value"</span>: round(p_value, 4),
+        <span class="str">"winner"</span>: winner,
+        <span class="str">"significant"</span>: p_value &lt; 0.05,
+    }</pre>
+      </div>
+    </section>
+
+    <!-- Section 6: Under the Hood -->
+    <section class="section">
+      <div class="section-inner">
+        <div class="hood">
+          <h2>Under the Hood</h2>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 200" role="img" aria-label="Statistical test internals for A/B testing">
+            <defs>
+              <marker id="ab3Arrow" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto">
+                <polygon points="0,0 7,2.5 0,5" fill="#64748b"/>
+              </marker>
+            </defs>
+            <!-- Distribution A -->
+            <rect x="20" y="40" width="180" height="120" rx="10" fill="rgba(16,185,129,0.08)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="110" y="62" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="700">Prompt A Scores</text>
+            <text x="110" y="82" text-anchor="middle" fill="#a7f3d0" font-size="11">μ_A = 0.74</text>
+            <text x="110" y="100" text-anchor="middle" fill="#6ee7b7" font-size="9">σ = 0.12, n = 200</text>
+            <text x="110" y="118" text-anchor="middle" fill="#6ee7b7" font-size="9">Normal dist assumed</text>
+            <text x="110" y="138" text-anchor="middle" fill="#34d399" font-size="9">95% CI: [0.72, 0.76]</text>
+
+            <!-- vs -->
+            <text x="280" y="110" text-anchor="middle" fill="#94a3b8" font-size="20" font-weight="900">vs</text>
+
+            <!-- Distribution B -->
+            <rect x="330" y="40" width="180" height="120" rx="10" fill="rgba(245,158,11,0.08)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="420" y="62" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="700">Prompt B Scores</text>
+            <text x="420" y="82" text-anchor="middle" fill="#fef3c7" font-size="11">μ_B = 0.82</text>
+            <text x="420" y="100" text-anchor="middle" fill="#fde68a" font-size="9">σ = 0.11, n = 200</text>
+            <text x="420" y="118" text-anchor="middle" fill="#fde68a" font-size="9">Normal dist assumed</text>
+            <text x="420" y="138" text-anchor="middle" fill="#fbbf24" font-size="9">95% CI: [0.80, 0.84]</text>
+
+            <!-- Result -->
+            <rect x="530" y="60" width="120" height="80" rx="10" fill="rgba(34,211,238,0.08)" stroke="#22d3ee" stroke-width="1.5"/>
+            <text x="590" y="86" text-anchor="middle" fill="#67e8f9" font-size="10" font-weight="700">Welch t-test</text>
+            <text x="590" y="104" text-anchor="middle" fill="#cffafe" font-size="9">t = 5.2</text>
+            <text x="590" y="120" text-anchor="middle" fill="#cffafe" font-size="9">p = 0.0003</text>
+            <text x="590" y="136" text-anchor="middle" fill="#22d3ee" font-size="9" font-weight="700">B wins ✓</text>
+            <line x1="510" y1="100" x2="528" y2="100" stroke="#64748b" stroke-width="1.5" marker-end="url(#ab3Arrow)"/>
+          </svg>
+          <p>Traffic splitting via hash ensures each user always sees the same variant (sticky assignment). The judge model scores each response independently. <strong>Welch's t-test</strong> handles unequal sample sizes and variances — always prefer it over Student's t-test for prompt experiments where scores differ per variant.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 7: Mental Model -->
+    <section class="section">
+      <div class="section-inner">
+        <h2>Mental Model</h2>
+        <div class="compare">
+          <div class="compare-card bad">
+            <h3>Without A/B Testing</h3>
+            <ul>
+              <li>Ship prompt change based on 5 manual examples</li>
+              <li>No baseline measurement</li>
+              <li>Can't tell if improvement is real or noise</li>
+              <li>Regression discovered weeks later in KPIs</li>
+            </ul>
+          </div>
+          <div class="compare-card good">
+            <h3>With A/B Testing</h3>
+            <ul>
+              <li>Pre-register n=200 sample, 50/50 split</li>
+              <li>Automated eval scoring on every response</li>
+              <li>p-value confirms significance before deploy</li>
+              <li>Rollback data available if winner regresses</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 8: AWS Lens -->
+    <section class="section">
+      <div class="section-inner">
+        <div class="card">
+          <h2>AWS Lens</h2>
+          <ul>
+            <li><strong>Amazon Bedrock Prompt Management:</strong> version-controlled prompt variants, built-in traffic routing</li>
+            <li><strong>Amazon CloudWatch:</strong> custom metrics for per-variant scores, alarms, dashboards</li>
+            <li><strong>AWS Lambda:</strong> lightweight variant assignment and logging functions</li>
+            <li><strong>Amazon DynamoDB:</strong> store per-request variant assignment + eval score for later analysis</li>
+            <li><strong>Amazon SageMaker Experiments:</strong> full MLOps experiment tracking including prompt variants</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 9: Decision Framework -->
+    <section class="section">
+      <div class="section-inner">
+        <h2>Decision Framework</h2>
+        <div class="decision-grid">
+          <div class="card">
+            <h3>When to run a full A/B test</h3>
+            <p>Major prompt restructure, new persona or tone, adding/removing few-shot examples, changing model.</p>
+          </div>
+          <div class="card">
+            <h3>When a quick eval set is enough</h3>
+            <p>Minor wording tweaks, fixing a known factual error, small formatting change — run against golden set only.</p>
+          </div>
+          <div class="card">
+            <h3>Minimum viable sample</h3>
+            <p>For detecting a 5% absolute score lift (σ ≈ 0.15), you need ~n = 180 per arm. Use a power calculator before you start.</p>
+          </div>
+          <div class="card">
+            <h3>Stopping early</h3>
+            <p>Resist peeking. Use a sequential test (e.g. SPRT) or set a fixed horizon. Peeking inflates false positive rate.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 10: Pitfalls -->
+    <section id="pitfalls" class="section">
+      <div class="section-inner">
+        <div class="pitfall">
+          <h2>Pitfalls</h2>
+          <ul>
+            <li><strong>Peeking early:</strong> checking results after 20 samples and stopping when p &lt; 0.05 gives a false positive rate of ~26%, not 5%.</li>
+            <li><strong>Novelty effect:</strong> users engage more with any change initially — run long enough to wash it out.</li>
+            <li><strong>Eval-metric gaming:</strong> if the judge model was used to craft Prompt B, it will be biased toward B.</li>
+            <li><strong>Non-sticky splits:</strong> if the same user sees both variants, contamination inflates variance and dilutes the effect.</li>
+            <li><strong>Ignoring latency:</strong> Prompt B may score higher but add 300 ms per call — track both score and p99 latency.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 11: Practice -->
+    <section class="section">
+      <div class="section-inner">
+        <div class="drill">
+          <h2>Practice</h2>
+          <ol>
+            <li>Pick any prompt you currently use. Write an alternative (Prompt B) that you believe is better.</li>
+            <li>Create a 50-question eval dataset for that prompt's task.</li>
+            <li>Implement the <code>assign_variant()</code> and <code>eval_response()</code> functions above.</li>
+            <li>Run 100 questions through the experiment, then compute the t-test result.</li>
+            <li>Add latency tracking to see if the winning prompt adds overhead.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 12: Quiz & Takeaways -->
+    <section id="quiz" class="section">
+      <div class="section-inner">
+        <h2>Quiz</h2>
+        <div class="quiz">
+          <div class="question">
+            <p><strong>Q1.</strong> Why should you pre-register sample size before running a prompt A/B test?</p>
+            <div class="options">
+              <div class="option correct">To control false positive rate — peeking and stopping early inflates it from 5% to ~26%</div>
+              <div class="option">Because AWS requires it for Bedrock Prompt Management experiments</div>
+              <div class="option">So you always use exactly 50/50 traffic splits</div>
+            </div>
+          </div>
+          <div class="question">
+            <p><strong>Q2.</strong> What does <code>hash(request_id) mod 100 &lt; 50</code> achieve?</p>
+            <div class="options">
+              <div class="option">It makes requests faster by caching responses</div>
+              <div class="option correct">It deterministically assigns each unique request to variant B with 50% probability, ensuring sticky assignment</div>
+              <div class="option">It randomly selects prompts at runtime</div>
+            </div>
+          </div>
+          <div class="question">
+            <p><strong>Q3.</strong> A judge LLM was fine-tuned on outputs from Prompt B. What bias does this introduce?</p>
+            <div class="options">
+              <div class="option">It reduces experiment cost because fewer examples are needed</div>
+              <div class="option">It increases latency for all eval calls</div>
+              <div class="option correct">The judge will systematically score Prompt B outputs higher, invalidating the experiment's objectivity</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="memory-box">
+          <h3>Memory Box</h3>
+          <p><strong>Prompt A/B testing = split → score → test.</strong> Assign variants by hashing the request ID (sticky). Score every response with an independent eval function. Run Welch's t-test after reaching pre-registered sample size. Deploy the winner only when p &lt; 0.05 and the effect size is practically meaningful.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a href="15-safety-filters.html">&larr; Byte 15: Safety Filters</a>
+      <a href="17-cost-monitoring-for-ai-apps.html">Byte 17: Cost Monitoring &rarr;</a>
+    </nav>
+
+    <footer class="footer">
+      <p>AI Genius · Pillar 4 · Build AI Apps · Byte 16 of 25</p>
+    </footer>
+  </div>
+</body>
+</html>

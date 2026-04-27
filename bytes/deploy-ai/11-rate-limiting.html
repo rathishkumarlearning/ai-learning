@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Rate Limiting AI Endpoints — AI Genius Byte 11</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#code">Code</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 11 · Pillar 5 · Deploy AI</div>
+          <h1>Rate Limiting <span class="gradient">AI Endpoints</span></h1>
+          <p>Every AI endpoint needs rate limiting. LLM API calls are expensive — an unbounded endpoint can hit your monthly budget in minutes from a single user. Rate limiting protects both your infrastructure and your LLM provider quota. Learn token bucket, sliding window, and Redis-backed rate limiting with slowapi.</p>
+          <div class="formula">request → check bucket → consume token → allow/reject</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the algorithms</a>
+            <a class="btn" href="#code">View the code</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Token bucket algorithm showing request flow, token consumption, and rejection">
+            <defs>
+              <linearGradient id="rlGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="rgba(236,72,153,0.24)"/>
+                <stop offset="100%" stop-color="rgba(236,72,153,0.06)"/>
+              </linearGradient>
+              <marker id="heroArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <rect x="18" y="22" width="344" height="256" rx="18" fill="url(#rlGrad)" stroke="#ec4899" stroke-width="2"/>
+            <text x="190" y="50" text-anchor="middle" fill="#fbcfe8" font-size="13" font-weight="900">Token Bucket</text>
+            <rect x="130" y="66" width="120" height="80" rx="12" fill="rgba(59,130,246,0.2)" stroke="#3b82f6"/>
+            <text x="190" y="94" text-anchor="middle" fill="#93c5fd" font-size="12" font-weight="700">Bucket</text>
+            <text x="190" y="112" text-anchor="middle" fill="#bfdbfe" font-size="24" font-weight="900">●●●</text>
+            <text x="190" y="132" text-anchor="middle" fill="#64748b" font-size="10">10 tokens</text>
+            <rect x="34" y="92" width="80" height="28" rx="10" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.14)"/>
+            <text x="74" y="110" text-anchor="middle" fill="#dbeafe" font-size="10">Request</text>
+            <line x1="114" y1="106" x2="130" y2="106" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#heroArrow)"/>
+            <rect x="34" y="162" width="80" height="28" rx="10" fill="rgba(16,185,129,0.2)" stroke="#10b981"/>
+            <text x="74" y="181" text-anchor="middle" fill="#bbf7d0" font-size="10">✓ Allow</text>
+            <rect x="34" y="200" width="80" height="28" rx="10" fill="rgba(244,63,94,0.2)" stroke="#f43f5e"/>
+            <text x="74" y="219" text-anchor="middle" fill="#fecdd3" font-size="10">✗ Reject 429</text>
+            <line x1="130" y1="150" x2="114" y2="168" stroke="#10b981" stroke-width="1.5" marker-end="url(#heroArrow)"/>
+            <text x="145" y="165" text-anchor="middle" fill="#86efac" font-size="9">tokens &gt; 0</text>
+            <text x="145" y="210" text-anchor="middle" fill="#fecdd3" font-size="9">tokens = 0</text>
+            <rect x="266" y="66" width="80" height="60" rx="10" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.14)"/>
+            <text x="306" y="88" text-anchor="middle" fill="#a5f3fc" font-size="10">Refill rate</text>
+            <text x="306" y="106" text-anchor="middle" fill="#22d3ee" font-size="13" font-weight="900">+1/sec</text>
+            <line x1="266" y1="96" x2="250" y2="106" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#heroArrow)"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Unbounded AI endpoints are a budget risk</div>
+          <p>Without rate limiting, a single misbehaving client (or a DDoS) can exhaust your Anthropic API quota in minutes, causing service failures for all users — and a massive unexpected bill. AI endpoints are uniquely expensive because each call costs real money in LLM API fees, not just compute time. Rate limiting is your first line of budget defense.</p>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Scenario</th><th>Without rate limiting</th><th>With rate limiting</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Runaway loop in client code</td><td>1000 API calls in 60 seconds → $50+ bill</td><td>Throttled after 10 requests/minute</td></tr>
+            <tr><td>DDoS / bot scraping</td><td>Exhausts LLM provider quota for all users</td><td>Bot gets 429; real users unaffected</td></tr>
+            <tr><td>Viral feature spike</td><td>AWS throttling errors for legitimate users</td><td>Graceful degradation with retry-after</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">Core idea</div>
+          <p>Rate limiting intercepts every request before it reaches your LLM logic and checks: "has this user/IP consumed their allowed quota in the current time window?" If yes, return HTTP 429 (Too Many Requests) with a <code>Retry-After</code> header. If no, allow the request through and record the usage. The state (current usage per user) lives in Redis for multi-process accuracy.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-blue">Token bucket</div>
+            <p>Each user has a bucket of N tokens. Requests consume tokens. Tokens refill at a constant rate (e.g., 1/sec). Allows short bursts up to bucket size. Best for burst-tolerant limits.</p>
+            <div class="chips">
+              <span class="chip">burst-friendly</span>
+              <span class="chip">smooth refill</span>
+              <span class="chip">classic algorithm</span>
+            </div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Sliding window counter</div>
+            <p>Count requests in a rolling time window (e.g., last 60 seconds). If count &gt;= limit, reject. More accurate than fixed windows which can allow 2x the limit at window boundaries.</p>
+            <div class="chips">
+              <span class="chip">accurate</span>
+              <span class="chip">no burst abuse</span>
+              <span class="chip">Redis-friendly</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>The Formal Definition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p><strong>Fixed window:</strong> Count requests in a fixed time window (e.g., 0:00–1:00). Reset at window boundary. Vulnerable to double-rate abuse at boundary (burst at 0:59 + burst at 1:01).</p>
+        <p><strong>Sliding window:</strong> Count requests in the last N seconds from now. Accurate but slightly more expensive to implement — typically uses a Redis sorted set with timestamps as scores.</p>
+        <p><strong>Token bucket:</strong> Tokens accumulate at a fixed rate up to a max capacity. Each request consumes one token. Allows bursts up to bucket size. Implemented with a counter + timestamp in Redis.</p>
+        <p><strong>slowapi:</strong> A Python rate limiting library for FastAPI/Starlette. Uses Limits library under the hood, supports Redis backend, and adds per-route and per-user limiting with a single decorator.</p>
+        <table>
+          <thead>
+            <tr><th>Key</th><th>Description</th><th>Example</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Rate limit key</td><td>What identifies a "client" for limiting</td><td>IP address, user ID, API key hash</td></tr>
+            <tr><td>Limit expression</td><td>Requests per time period</td><td>"10/minute", "100/hour", "1000/day"</td></tr>
+            <tr><td>HTTP 429</td><td>Response when limit exceeded</td><td>Include Retry-After header</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>The Visual</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" role="img" aria-label="Rate limiting architecture showing request flow through Redis-backed limiter with per-user and global limits">
+            <defs>
+              <marker id="flowArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <text x="380" y="28" text-anchor="middle" fill="#fbcfe8" font-size="15" font-weight="900">Rate Limiting — Multi-Layer Architecture</text>
+            <rect x="30" y="50" width="100" height="60" rx="12" fill="rgba(59,130,246,0.1)" stroke="#3b82f6"/>
+            <text x="80" y="82" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="700">Client</text>
+            <text x="80" y="98" text-anchor="middle" fill="#64748b" font-size="10">POST /chat</text>
+            <line x1="130" y1="80" x2="160" y2="80" stroke="#22d3ee" stroke-width="2" marker-end="url(#flowArrow)"/>
+            <rect x="160" y="50" width="130" height="60" rx="12" fill="rgba(236,72,153,0.1)" stroke="#ec4899"/>
+            <text x="225" y="76" text-anchor="middle" fill="#fbcfe8" font-size="11" font-weight="700">IP Rate Limit</text>
+            <text x="225" y="94" text-anchor="middle" fill="#64748b" font-size="10">100/hour per IP</text>
+            <line x1="290" y1="80" x2="320" y2="80" stroke="#22d3ee" stroke-width="2" marker-end="url(#flowArrow)"/>
+            <rect x="320" y="50" width="130" height="60" rx="12" fill="rgba(245,158,11,0.1)" stroke="#f59e0b"/>
+            <text x="385" y="76" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">User Rate Limit</text>
+            <text x="385" y="94" text-anchor="middle" fill="#64748b" font-size="10">10/minute per user</text>
+            <line x1="450" y1="80" x2="480" y2="80" stroke="#22d3ee" stroke-width="2" marker-end="url(#flowArrow)"/>
+            <rect x="480" y="50" width="130" height="60" rx="12" fill="rgba(16,185,129,0.1)" stroke="#10b981"/>
+            <text x="545" y="76" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="700">LLM Handler</text>
+            <text x="545" y="94" text-anchor="middle" fill="#64748b" font-size="10">call Claude API</text>
+            <rect x="620" y="50" width="120" height="60" rx="12" fill="rgba(139,92,246,0.1)" stroke="#8b5cf6"/>
+            <text x="680" y="82" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="700">Redis</text>
+            <text x="680" y="98" text-anchor="middle" fill="#64748b" font-size="10">limit state store</text>
+            <line x1="480" y1="80" x2="640" y2="80" stroke="#8b5cf6" stroke-width="1" stroke-dasharray="4"/>
+            <line x1="225" y1="110" x2="225" y2="150" stroke="#f43f5e" stroke-width="2" marker-end="url(#flowArrow)"/>
+            <rect x="120" y="150" width="210" height="50" rx="12" fill="rgba(244,63,94,0.1)" stroke="#f43f5e"/>
+            <text x="225" y="176" text-anchor="middle" fill="#fecdd3" font-size="11" font-weight="700">HTTP 429 Too Many Requests</text>
+            <text x="225" y="192" text-anchor="middle" fill="#64748b" font-size="10">Retry-After: 47 seconds</text>
+            <rect x="30" y="240" width="700" height="40" rx="10" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.08)"/>
+            <text x="380" y="260" text-anchor="middle" fill="#64748b" font-size="11">Redis key example: rate_limit:user_id:1234:minute → count (expires with TTL)</text>
+            <text x="380" y="275" text-anchor="middle" fill="#64748b" font-size="10">INCR + EXPIRE = atomic sliding window counter in Redis</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="code">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>The Code</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-blue">Rate limiting with slowapi + FastAPI</div>
+            <div class="code"><span class="kw">from</span> fastapi <span class="kw">import</span> FastAPI, Request
+<span class="kw">from</span> slowapi <span class="kw">import</span> Limiter, _rate_limit_exceeded_handler
+<span class="kw">from</span> slowapi.util <span class="kw">import</span> get_remote_address
+<span class="kw">from</span> slowapi.errors <span class="kw">import</span> RateLimitExceeded
+
+limiter = <span class="fn">Limiter</span>(
+    key_func=get_remote_address,
+    storage_uri=<span class="str">"redis://localhost:6379"</span>
+)
+app = <span class="fn">FastAPI</span>()
+app.state.limiter = limiter
+app.<span class="fn">add_exception_handler</span>(
+    RateLimitExceeded, _rate_limit_exceeded_handler
+)</div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Per-route limits + user key</div>
+            <div class="code"><span class="kw">def</span> <span class="fn">get_user_id</span>(request: Request) -&gt; <span class="type">str</span>:
+    <span class="cm"># Extract user ID from JWT for per-user limits</span>
+    token = request.headers.<span class="fn">get</span>(<span class="str">"Authorization"</span>, <span class="str">""</span>)
+    <span class="kw">return</span> <span class="fn">decode_jwt</span>(token).<span class="fn">get</span>(<span class="str">"sub"</span>, <span class="fn">get_remote_address</span>(request))
+
+user_limiter = <span class="fn">Limiter</span>(
+    key_func=get_user_id,
+    storage_uri=<span class="str">"redis://redis:6379"</span>
+)
+
+<span class="ann">@app.post</span>(<span class="str">"/chat"</span>)
+<span class="ann">@limiter.limit</span>(<span class="str">"10/minute"</span>)   <span class="cm"># IP-based</span>
+<span class="ann">@user_limiter.limit</span>(<span class="str">"50/hour"</span>) <span class="cm"># user-based</span>
+<span class="kw">async def</span> <span class="fn">chat</span>(request: Request, req: ChatRequest):
+    <span class="kw">return</span> <span class="fn">StreamingResponse</span>(<span class="fn">stream_llm</span>(req))</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Under the Hood</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">Redis INCR + EXPIRE as a sliding window</div>
+          <p>The simplest Redis rate limiter uses two commands: <code>INCR</code> increments a counter keyed by user + time bucket; <code>EXPIRE</code> sets the TTL. If the counter exceeds the limit, reject. This is a fixed window. For a sliding window: use a sorted set (ZADD with timestamp as score), ZCOUNT to count recent requests, and ZREMRANGEBYSCORE to expire old entries — all in a Lua script for atomicity.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 140" role="img" aria-label="Redis rate limiter data structure showing INCR with TTL for fixed window">
+            <rect x="30" y="30" width="700" height="80" rx="14" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.08)"/>
+            <text x="380" y="56" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="700">Redis Rate Limit Keys (fixed window)</text>
+            <rect x="50" y="65" width="180" height="34" rx="8" fill="rgba(244,63,94,0.08)" stroke="rgba(244,63,94,0.2)"/>
+            <text x="140" y="86" text-anchor="middle" fill="#fecdd3" font-size="10" class="mono">rl:user:42:2024-01-15T14:32 → 7</text>
+            <rect x="250" y="65" width="180" height="34" rx="8" fill="rgba(245,158,11,0.08)" stroke="rgba(245,158,11,0.2)"/>
+            <text x="340" y="86" text-anchor="middle" fill="#fde68a" font-size="10" class="mono">TTL: 53 seconds remaining</text>
+            <rect x="450" y="65" width="280" height="34" rx="8" fill="rgba(16,185,129,0.08)" stroke="rgba(16,185,129,0.2)"/>
+            <text x="590" y="80" text-anchor="middle" fill="#6ee7b7" font-size="10">7 requests used of 10/minute limit</text>
+            <text x="590" y="94" text-anchor="middle" fill="#64748b" font-size="9">INCR → 8: allow | INCR → 11: reject with 429</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Mental Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Rate limiting as a budget guardrail</h3>
+        <p>For AI apps, think of rate limits as two-sided: they protect your LLM provider quota (upstream limit) and your cost budget. Set per-user limits based on your expected cost per user per time period. If Claude costs $0.003 per request and your free-tier users get $0.30/day of free usage, set their limit to 100 requests/day. Premium users get 10x. Free users who exceed limits see 429, not an unexpected bill.</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>Layer rate limits: global (DoS protection) → per-IP → per-user. Use Redis for multi-process state. Return Retry-After header. Map limits to your cost budget, not just traffic capacity.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>AWS Lens</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>On AWS, rate limiting can be implemented at multiple layers. API Gateway has built-in throttling. For application-level user limits, use ElastiCache Redis with your app-level rate limiter.</p>
+        <table>
+          <thead>
+            <tr><th>Layer</th><th>AWS service</th><th>Granularity</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Edge / DDoS</td><td>AWS WAF + Shield</td><td>IP-based, geographic</td></tr>
+            <tr><td>API Gateway throttling</td><td>API Gateway usage plans</td><td>Per API key, per stage</td></tr>
+            <tr><td>Application-level</td><td>ElastiCache Redis + slowapi</td><td>Per user ID, per feature</td></tr>
+            <tr><td>LLM provider quota</td><td>Bedrock service quotas</td><td>Tokens per minute, requests per minute</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Decision Framework</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Rate limit based on</div>
+            <ul>
+              <li>User ID — for authenticated users (most important).</li>
+              <li>API key — for developer/partner access.</li>
+              <li>IP address — as a fallback for unauthenticated endpoints.</li>
+              <li>Feature — higher limits for premium features or plans.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Watch out for</div>
+            <ul>
+              <li>In-memory rate limiting — doesn't work across multiple processes/pods.</li>
+              <li>Fixed window abuse at boundaries — use sliding window for accuracy.</li>
+              <li>Not returning Retry-After header — clients can't implement smart retry.</li>
+              <li>Same limit for all users — differentiate free vs paid plans.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — In-memory rate limiting in multi-process deployments</div>
+          <p>slowapi and similar libraries can use in-memory storage by default. With uvicorn running 4 workers, each worker has its own counter — a user can make 4x the intended limit. Always configure a Redis storage URI for any production deployment with multiple processes or instances.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — Rate limiting by IP behind a load balancer</div>
+          <p>Behind a load balancer, all requests appear to come from the LB's IP address. You must extract the real client IP from the <code>X-Forwarded-For</code> header, and validate this header is from a trusted source to prevent spoofing.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — No rate limiting on streaming endpoints</div>
+          <p>Streaming AI endpoints are often forgotten in rate limiting schemes. A single streaming request can hold a connection open for 30 seconds and generate thousands of tokens. Apply rate limits to streaming routes the same as regular routes, and consider concurrent connection limits per user.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Interview question</div>
+          <p>"Why is token bucket better than a fixed window counter for AI API rate limiting?" — Token bucket allows natural bursts (a user can make several quick requests) while still enforcing the average rate. Fixed windows can be gamed at window boundaries to get 2x the allowed rate.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Build drill</div>
+          <p>Add multi-layer rate limiting to a FastAPI AI endpoint:</p>
+          <ul>
+            <li>Add IP-based rate limiting of 100 requests/hour using slowapi with Redis backend.</li>
+            <li>Add user-based rate limiting of 10 requests/minute using user ID from JWT.</li>
+            <li>Return a custom 429 response with <code>{"error": "rate_limited", "retry_after": N}</code>.</li>
+            <li>Log every rate limit rejection with user_id, endpoint, and timestamp.</li>
+          </ul>
+        </div>
+        <details>
+          <summary>Key implementation hints</summary>
+          <ul>
+            <li>Configure storage: <code>Limiter(storage_uri="redis://redis:6379")</code>.</li>
+            <li>Custom 429 handler: override <code>_rate_limit_exceeded_handler</code> to return your JSON format.</li>
+            <li>Add <code>Retry-After</code> to the response headers from the exception's limit info.</li>
+            <li>Use a FastAPI middleware to log rejections: check response.status_code == 429 after the request.</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>Why does in-memory rate limiting fail in multi-process deployments?</strong>
+              <p>Each worker process maintains its own counter independently. With 4 workers, a user can make 4x the intended limit before any single worker rejects them. Redis provides a shared, atomic counter across all processes and instances.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>What HTTP status code and header should a rate-limited response return?</strong>
+              <p>HTTP 429 Too Many Requests with a Retry-After header specifying how many seconds until the client may retry. This enables clients to implement smart backoff without guessing when to retry.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>How should you configure rate limits for different user tiers?</strong>
+              <p>Use user ID as the rate limit key and look up the user's tier to determine the limit: free tier gets 10/minute, paid tier gets 100/minute, enterprise tier gets unlimited. This requires a dynamic limit function rather than a hardcoded string.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaways</div>
+          <p>Rate limiting = budget protection + service protection. Use Redis for multi-process state. Layer: global → IP → user. Return Retry-After. Map limits to your cost model per user tier.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="10-secrets-management.html">
+        <div>
+          <div class="dir">Previous</div>
+          <div class="title">← Secrets Management</div>
+        </div>
+      </a>
+      <a class="next" href="12-cors.html">
+        <div>
+          <div class="dir">Next</div>
+          <div class="title">CORS for AI APIs →</div>
+        </div>
+      </a>
+    </nav>
+
+    <footer class="footer">
+      AI Genius · Pillar 5 / Byte 11 · Deploy AI · Open locally in a browser.
+    </footer>
+  </div>
+</body>
+</html>

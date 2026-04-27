@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>JSON Mode — AI Genius Byte 11</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 11 · Pillar 2 · Prompt Engineering</div>
+          <h1>JSON <span class="gradient">Mode</span></h1>
+          <p>JSON mode is an API-level guarantee that the model outputs valid, parseable JSON. It works by constraining the token sampling process — only tokens that continue a valid JSON stream are allowed. This eliminates the markdown wrapper problem and reduces parse errors to near zero.</p>
+          <div class="formula">prompt + json_mode=true → parseable JSON output</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See how it works</a>
+            <a class="btn" href="#quiz">Test yourself</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="JSON mode token constraint diagram showing only valid JSON tokens allowed">
+            <defs>
+              <marker id="jArrow" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto">
+                <polygon points="0,0 7,2.5 0,5" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- Normal mode -->
+            <rect x="14" y="14" width="162" height="140" rx="14" fill="rgba(244,63,94,0.08)" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="95" y="38" text-anchor="middle" fill="#fca5a5" font-size="11" font-weight="900">Normal Mode</text>
+            <text x="95" y="56" text-anchor="middle" fill="#64748b" font-size="9">All tokens possible</text>
+            <rect x="28" y="66" width="134" height="72" rx="8" fill="rgba(0,0,0,0.2)"/>
+            <text x="95" y="86" text-anchor="middle" fill="#94a3b8" font-size="9">Here is the result:</text>
+            <text x="95" y="102" text-anchor="middle" fill="#94a3b8" font-size="9">```json</text>
+            <text x="95" y="117" text-anchor="middle" fill="#94a3b8" font-size="9">{"name": "Alice"}</text>
+            <text x="95" y="132" text-anchor="middle" fill="#94a3b8" font-size="9">```</text>
+            <text x="95" y="148" text-anchor="middle" fill="#f43f5e" font-size="9">↑ Wrapped — parse fails</text>
+            <!-- JSON Mode -->
+            <rect x="204" y="14" width="162" height="140" rx="14" fill="rgba(16,185,129,0.08)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="285" y="38" text-anchor="middle" fill="#86efac" font-size="11" font-weight="900">JSON Mode</text>
+            <text x="285" y="56" text-anchor="middle" fill="#64748b" font-size="9">Only valid JSON tokens</text>
+            <rect x="218" y="66" width="134" height="72" rx="8" fill="rgba(16,185,129,0.1)"/>
+            <text x="285" y="86" text-anchor="middle" fill="#d1fae5" font-size="9">{"name": "Alice"}</text>
+            <text x="285" y="110" text-anchor="middle" fill="#64748b" font-size="8">No preamble. No wrapper.</text>
+            <text x="285" y="124" text-anchor="middle" fill="#64748b" font-size="8">Always parseable.</text>
+            <text x="285" y="148" text-anchor="middle" fill="#10b981" font-size="9">↑ Direct parse ✓</text>
+            <!-- Schema hints -->
+            <rect x="14" y="170" width="352" height="116" rx="14" fill="rgba(139,92,246,0.08)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="190" y="194" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="900">Schema hint in prompt (required for shape)</text>
+            <text x="30" y="214" fill="#a78bfa" font-size="9" class="mono">JSON mode guarantees valid JSON,</text>
+            <text x="30" y="230" fill="#a78bfa" font-size="9" class="mono">NOT a specific structure.</text>
+            <text x="30" y="248" fill="#e9d5ff" font-size="9" class="mono">Add schema in prompt: {"name": str, "age": int}</text>
+            <text x="30" y="264" fill="#64748b" font-size="8">For schema enforcement → use Structured Outputs (Byte 12)</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Parse failures break production pipelines</div>
+          <p>Without JSON mode, even well-crafted prompts produce JSON wrapped in markdown code blocks, JSON with prose introductions, or JSON with trailing commas. Any of these causes json.loads() to throw, and your pipeline fails. JSON mode eliminates this class of error entirely.</p>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Problem</th><th>Example</th><th>JSON mode fixes it?</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Markdown wrapper</td><td>```json { } ```</td><td>Yes — never added</td></tr>
+            <tr><td>Prose preamble</td><td>"Here is the JSON: { }"</td><td>Yes — output starts with {</td></tr>
+            <tr><td>Trailing comma</td><td>{"a": 1,}</td><td>Yes — tokens constrained to valid JSON</td></tr>
+            <tr><td>Wrong field names</td><td>{"Name": ...} instead of {"name": ...}</td><td>No — requires schema enforcement</td></tr>
+            <tr><td>Missing required fields</td><td>{"name": "X"} missing "age"</td><td>No — requires Structured Outputs</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">Token constraint at the logit level</div>
+          <p>JSON mode works by <strong>logit masking</strong> — at each token generation step, the API tracks the current JSON parse state and zeroes out the probability of any token that would create invalid JSON. The model can only continue the JSON stream, never deviate from it. This is a server-side guarantee, not a prompt-level suggestion.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">Prompt-level JSON enforcement (weak)</div>
+            <div class="code"><span class="cm"># This fails ~1-5% of the time</span>
+system = <span class="str">"Return JSON only. No text."</span>
+<span class="cm"># Model still sometimes adds markdown</span>
+<span class="cm"># or introductory sentences</span></div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">JSON mode (API-level guarantee)</div>
+            <div class="code"><span class="cm"># OpenAI: response_format parameter</span>
+response = client.chat.completions.create(
+  model=<span class="str">"gpt-4o"</span>,
+  response_format={<span class="str">"type"</span>: <span class="str">"json_object"</span>},
+  messages=[{<span class="str">"role"</span>: <span class="str">"user"</span>,
+    <span class="str">"content"</span>: <span class="str">"Extract: {'name': str, 'age': int}
+from: John is 30 years old."</span>}]
+)
+<span class="cm"># Always returns parseable JSON</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>The Formal Definition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p><strong>JSON mode</strong> is an API feature (OpenAI: <code>response_format={"type": "json_object"}</code>) that constrains token generation to produce only syntactically valid JSON. It guarantees parseable output but does NOT guarantee a specific schema — field names and structure are still guided by the prompt.</p>
+        <table>
+          <thead>
+            <tr><th>API</th><th>JSON mode parameter</th><th>Schema support</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>OpenAI</td><td>response_format={"type": "json_object"}</td><td>Via Structured Outputs (separate feature)</td></tr>
+            <tr><td>Anthropic Claude</td><td>No native JSON mode — use prefill + prompt</td><td>Via tool_use with input_schema</td></tr>
+            <tr><td>Google Gemini</td><td>response_mime_type="application/json"</td><td>Via response_schema parameter</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>The Visual</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" role="img" aria-label="JSON mode logit masking mechanism showing valid and invalid token paths">
+            <defs>
+              <marker id="jsonArrow" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto">
+                <polygon points="0,0 7,2.5 0,5" fill="#22d3ee"/>
+              </marker>
+              <marker id="blockArrow" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto">
+                <polygon points="0,0 7,2.5 0,5" fill="#f43f5e"/>
+              </marker>
+            </defs>
+            <!-- LLM box -->
+            <rect x="300" y="30" width="160" height="60" rx="16" fill="rgba(139,92,246,0.15)" stroke="#8b5cf6" stroke-width="2"/>
+            <text x="380" y="56" text-anchor="middle" fill="#c4b5fd" font-size="13" font-weight="900">LLM Logits</text>
+            <text x="380" y="74" text-anchor="middle" fill="#a78bfa" font-size="10">probability over all tokens</text>
+
+            <!-- Token options with JSON state -->
+            <text x="380" y="118" text-anchor="middle" fill="#94a3b8" font-size="11">Current JSON state: just started {"name": </text>
+
+            <!-- Valid tokens -->
+            <rect x="80" y="136" width="180" height="40" rx="12" fill="rgba(16,185,129,0.15)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="170" y="154" text-anchor="middle" fill="#86efac" font-size="11">"Alice"</text>
+            <text x="170" y="168" text-anchor="middle" fill="#6ee7b7" font-size="9">valid string → allowed ✓</text>
+            <rect x="80" y="190" width="180" height="40" rx="12" fill="rgba(16,185,129,0.15)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="170" y="208" text-anchor="middle" fill="#86efac" font-size="11">null</text>
+            <text x="170" y="222" text-anchor="middle" fill="#6ee7b7" font-size="9">valid JSON null → allowed ✓</text>
+
+            <!-- Invalid tokens blocked -->
+            <rect x="500" y="136" width="180" height="40" rx="12" fill="rgba(244,63,94,0.12)" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="590" y="154" text-anchor="middle" fill="#fecdd3" font-size="11">Here is the</text>
+            <text x="590" y="168" text-anchor="middle" fill="#f43f5e" font-size="9">prose → blocked ✗</text>
+            <rect x="500" y="190" width="180" height="40" rx="12" fill="rgba(244,63,94,0.12)" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="590" y="208" text-anchor="middle" fill="#fecdd3" font-size="11">```json</text>
+            <text x="590" y="222" text-anchor="middle" fill="#f43f5e" font-size="9">markdown → blocked ✗</text>
+
+            <!-- Arrows from LLM -->
+            <line x1="340" y1="90" x2="200" y2="134" stroke="#10b981" stroke-width="1.5" marker-end="url(#jsonArrow)"/>
+            <line x1="340" y1="90" x2="200" y2="188" stroke="#10b981" stroke-width="1.5" marker-end="url(#jsonArrow)"/>
+            <line x1="420" y1="90" x2="560" y2="134" stroke="#f43f5e" stroke-width="1.5" stroke-dasharray="4,3"/>
+            <line x1="420" y1="90" x2="560" y2="188" stroke="#f43f5e" stroke-width="1.5" stroke-dasharray="4,3"/>
+
+            <!-- Result -->
+            <text x="380" y="258" text-anchor="middle" fill="#94a3b8" font-size="11">JSON mode: valid tokens proceed · invalid tokens probability → 0</text>
+            <text x="380" y="278" text-anchor="middle" fill="#64748b" font-size="10">Result: always parses as JSON · never wrapped · never prefixed</text>
+          </svg>
+          <p style="font-size:12px;color:var(--soft);margin-top:8px;text-align:center;">Logit masking happens server-side at each generation step. The model's output is constrained to continue a valid JSON parse state machine.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>The Code</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>JSON mode + schema hint in prompt is the recommended pattern for OpenAI. For Anthropic, use tool_use with an input_schema for schema-constrained JSON.</p>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-blue">OpenAI JSON mode</div>
+            <div class="code">response = client.chat.completions.create(
+  model=<span class="str">"gpt-4o"</span>,
+  response_format={<span class="str">"type"</span>: <span class="str">"json_object"</span>},
+  messages=[
+    {<span class="str">"role"</span>: <span class="str">"system"</span>,
+     <span class="str">"content"</span>: <span class="str">"Extract: {\"name\": str, \"age\": int}"</span>},
+    {<span class="str">"role"</span>: <span class="str">"user"</span>,
+     <span class="str">"content"</span>: <span class="str">"John is 30 years old."</span>}
+  ]
+)
+data = json.loads(response.choices[<span class="num">0</span>].message.content)
+<span class="cm"># Always valid JSON — never throws</span></div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Anthropic: tool_use for schema</div>
+            <div class="code">response = client.messages.create(
+  model=<span class="str">"claude-opus-4-5"</span>,
+  tools=[{
+    <span class="str">"name"</span>: <span class="str">"extract_person"</span>,
+    <span class="str">"description"</span>: <span class="str">"Extract person data"</span>,
+    <span class="str">"input_schema"</span>: {
+      <span class="str">"type"</span>: <span class="str">"object"</span>,
+      <span class="str">"properties"</span>: {
+        <span class="str">"name"</span>: {<span class="str">"type"</span>: <span class="str">"string"</span>},
+        <span class="str">"age"</span>: {<span class="str">"type"</span>: <span class="str">"integer"</span>}
+      },
+      <span class="str">"required"</span>: [<span class="str">"name"</span>, <span class="str">"age"</span>]
+    }
+  }],
+  tool_choice={<span class="str">"type"</span>: <span class="str">"tool"</span>, <span class="str">"name"</span>: <span class="str">"extract_person"</span>},
+  messages=[{<span class="str">"role"</span>: <span class="str">"user"</span>,
+    <span class="str">"content"</span>: <span class="str">"John is 30."</span>}]
+)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Under the Hood</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">JSON mode vs Structured Outputs</div>
+          <p>JSON mode guarantees syntactic validity. Structured Outputs (OpenAI) guarantees both syntactic validity AND conformance to a specific JSON Schema. They're different levels of the same guarantee. JSON mode is sufficient for free-form extraction where field names don't need to match exactly. Structured Outputs are required when downstream code depends on specific field presence.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 160" role="img" aria-label="Hierarchy of JSON output guarantees from weak to strong">
+            <text x="380" y="22" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="700">Guarantee levels</text>
+            <rect x="30" y="40" width="160" height="100" rx="14" fill="rgba(244,63,94,0.1)" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="110" y="66" text-anchor="middle" fill="#fca5a5" font-size="12" font-weight="700">Prompt only</text>
+            <text x="110" y="84" text-anchor="middle" fill="#64748b" font-size="9">"Return JSON"</text>
+            <text x="110" y="100" text-anchor="middle" fill="#64748b" font-size="9">~95–98% valid</text>
+            <text x="110" y="120" text-anchor="middle" fill="#f43f5e" font-size="9">No schema</text>
+            <rect x="220" y="40" width="160" height="100" rx="14" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="300" y="66" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">JSON Mode</text>
+            <text x="300" y="84" text-anchor="middle" fill="#64748b" font-size="9">response_format</text>
+            <text x="300" y="100" text-anchor="middle" fill="#64748b" font-size="9">~100% valid JSON</text>
+            <text x="300" y="120" text-anchor="middle" fill="#f59e0b" font-size="9">No schema</text>
+            <rect x="410" y="40" width="160" height="100" rx="14" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="490" y="66" text-anchor="middle" fill="#86efac" font-size="12" font-weight="700">Struct. Outputs</text>
+            <text x="490" y="84" text-anchor="middle" fill="#64748b" font-size="9">json_schema type</text>
+            <text x="490" y="100" text-anchor="middle" fill="#64748b" font-size="9">100% valid + schema</text>
+            <text x="490" y="120" text-anchor="middle" fill="#10b981" font-size="9">Required fields ✓</text>
+            <rect x="600" y="40" width="140" height="100" rx="14" fill="rgba(139,92,246,0.1)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="670" y="66" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="700">Tool Use</text>
+            <text x="670" y="84" text-anchor="middle" fill="#64748b" font-size="9">input_schema</text>
+            <text x="670" y="100" text-anchor="middle" fill="#64748b" font-size="9">100% schema</text>
+            <text x="670" y="120" text-anchor="middle" fill="#8b5cf6" font-size="9">Best for Anthropic</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Mental Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Grammar constraint at generation time</h3>
+        <p>JSON mode is like requiring a writer to produce grammatically correct sentences — but grammar here means JSON grammar. The parser tracks the JSON state machine: are we inside an object? After a colon? In a string? Each token must be a legal next symbol in the JSON grammar. Invalid tokens are simply forbidden before they can be sampled.</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>prompt + json_mode=true → parseable JSON. JSON mode = syntactic validity only. Add schema hint in prompt for field names. Use Structured Outputs for field presence guarantees.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>JSON Mode Pitfalls and Workarounds</h2>
+        </div>
+      </div>
+      <div class="card">
+        <table>
+          <thead>
+            <tr><th>Pitfall</th><th>What happens</th><th>Workaround</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>No schema in prompt</td><td>Model returns valid JSON but wrong shape</td><td>Always include schema example in prompt</td></tr>
+            <tr><td>Nested object depth</td><td>Model may use shallow structure</td><td>Show full nested example in prompt</td></tr>
+            <tr><td>Large arrays</td><td>Model may truncate if max_tokens hit mid-array</td><td>Increase max_tokens; use streaming with partial parse</td></tr>
+            <tr><td>Unicode in strings</td><td>Usually fine; can cause issues with surrogates</td><td>Test with international data; use ensure_ascii=False</td></tr>
+            <tr><td>Anthropic has no JSON mode</td><td>Prompt-level enforcement required</td><td>Use tool_use or prefill + validation</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Decision Framework</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Use JSON mode when</div>
+            <ul>
+              <li>Using OpenAI / Gemini APIs with JSON mode support.</li>
+              <li>Output will be JSON.parse()'d directly.</li>
+              <li>Field names can be guided by prompt without strict schema.</li>
+              <li>You want zero parse failures without Structured Outputs overhead.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Upgrade to Structured Outputs when</div>
+            <ul>
+              <li>Specific field names are required by downstream code.</li>
+              <li>Required fields must always be present.</li>
+              <li>Type validation (number vs string) must be guaranteed.</li>
+              <li>You need nested object schemas enforced.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — JSON mode without schema hint</div>
+          <p>JSON mode guarantees valid JSON, not useful JSON. Without a schema hint, the model might return {"result": "...", "data": null} when you expected {"name": "...", "score": 42}. Always include the expected schema in your prompt.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — Infinite JSON generation</div>
+          <p>If the model generates a very deeply nested or large array and hits the max_tokens limit mid-structure, you get truncated JSON that still fails to parse. Set generous max_tokens for JSON output.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — Anthropic doesn't have JSON mode</div>
+          <p>The Anthropic Messages API has no json_mode parameter. Use tool_use with input_schema for schema enforcement, or prefill with "{" for lightweight JSON steering.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Interview question</div>
+          <p>Compare JSON mode with Structured Outputs for an e-commerce product extraction pipeline that needs guaranteed field presence and type safety. Which would you choose and why?</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">JSON mode integration drill</div>
+          <p>Build a minimal extraction endpoint using OpenAI JSON mode. Extract: company name, founding year, headquarters city from a company description paragraph. Handle parse errors gracefully.</p>
+        </div>
+        <details>
+          <summary>Suggested implementation</summary>
+          <div class="code"><span class="kw">def</span> <span class="fn">extract_company</span>(description: str) -> dict:
+  response = client.chat.completions.create(
+    model=<span class="str">"gpt-4o"</span>,
+    response_format={<span class="str">"type"</span>: <span class="str">"json_object"</span>},
+    messages=[
+      {<span class="str">"role"</span>: <span class="str">"system"</span>,
+       <span class="str">"content"</span>: <span class="str">"""Extract company info.
+Return JSON: {"company": str, "founded": int,
+"city": str}. Use null if unknown."""</span>},
+      {<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: description}
+    ],
+    max_tokens=<span class="num">256</span>
+  )
+  <span class="cm"># JSON mode: this never throws JSONDecodeError</span>
+  data = json.loads(response.choices[<span class="num">0</span>].message.content)
+  <span class="cm"># Still validate expected keys</span>
+  <span class="kw">for</span> key <span class="kw">in</span> [<span class="str">"company"</span>, <span class="str">"founded"</span>, <span class="str">"city"</span>]:
+    data.setdefault(key, <span class="kw">None</span>)
+  <span class="kw">return</span> data</div>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>How does JSON mode guarantee valid JSON output?</strong>
+              <p>Logit masking — at each generation step, the server tracks the current JSON parse state and zeros out the probability of any token that would create syntactically invalid JSON.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>What does JSON mode NOT guarantee?</strong>
+              <p>It doesn't guarantee specific field names, required fields, or type correctness. These require Structured Outputs (JSON Schema enforcement) or tool_use with input_schema.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>How do you get JSON mode behavior with Anthropic's Claude API?</strong>
+              <p>Use tool_use with an input_schema for schema enforcement, or use prefill (starting the assistant turn with "{") plus prompt-level instructions for lightweight JSON steering.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaway</div>
+          <p>prompt + json_mode=true → parseable JSON. JSON mode = syntactic validity. For field-level guarantees use Structured Outputs or tool_use. Anthropic has no native JSON mode — use tool_use.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="10-output-format-constraints.html">
+        <div>
+          <div class="dir">Previous</div>
+          <div class="title">Output Format Constraints</div>
+        </div>
+      </a>
+      <a class="next" href="12-structured-outputs.html">
+        <div>
+          <div class="dir">Next</div>
+          <div class="title">Structured Outputs</div>
+        </div>
+      </a>
+    </nav>
+
+    <footer class="footer">AI Genius · Pillar 2 / Byte 11 · JSON Mode</footer>
+  </div>
+</body>
+</html>

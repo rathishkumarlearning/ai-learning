@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI Cost Dashboards — AI Genius Byte 17</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#code">Code</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 17 · Pillar 5 · Deploy AI</div>
+          <h1>AI Cost <span class="gradient">Dashboards</span></h1>
+          <p>AI inference costs grow silently until they explode. The solution is to log every token count at call time, aggregate in a cost store (ClickHouse, BigQuery, or CloudWatch), and visualise per-feature and per-user spend in a Grafana dashboard with budget alerts. What you can measure, you can control.</p>
+          <div class="formula">log tokens → aggregate → dashboard → alert &gt; budget</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the stack</a>
+            <a class="btn" href="#code">View the code</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Cost dashboard showing per-feature spend bars and budget alert threshold">
+            <defs>
+              <linearGradient id="heroGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="rgba(245,158,11,0.22)"/>
+                <stop offset="100%" stop-color="rgba(16,185,129,0.10)"/>
+              </linearGradient>
+            </defs>
+            <rect x="10" y="10" width="360" height="280" rx="16" fill="url(#heroGrad)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="190" y="38" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="900">Daily AI Spend by Feature</text>
+            <!-- bar chart -->
+            <text x="40" y="58" fill="#94a3b8" font-size="9">$0</text>
+            <text x="40" y="108" fill="#94a3b8" font-size="9">$5</text>
+            <text x="40" y="158" fill="#94a3b8" font-size="9">$10</text>
+            <!-- budget line -->
+            <line x1="55" y1="78" x2="355" y2="78" stroke="#f43f5e" stroke-width="1" stroke-dasharray="4,3"/>
+            <text x="358" y="76" fill="#f43f5e" font-size="8">budget</text>
+            <!-- bars -->
+            <rect x="70" y="98" width="40" height="60" rx="4" fill="#8b5cf6"/>
+            <text x="90" y="168" text-anchor="middle" fill="#c4b5fd" font-size="8">chat</text>
+            <text x="90" y="94" text-anchor="middle" fill="#c4b5fd" font-size="8">$6</text>
+            <rect x="130" y="118" width="40" height="40" rx="4" fill="#3b82f6"/>
+            <text x="150" y="168" text-anchor="middle" fill="#93c5fd" font-size="8">search</text>
+            <text x="150" y="114" text-anchor="middle" fill="#93c5fd" font-size="8">$4</text>
+            <rect x="190" y="68" width="40" height="90" rx="4" fill="#f43f5e"/>
+            <text x="210" y="168" text-anchor="middle" fill="#fca5a5" font-size="8">summ.</text>
+            <text x="210" y="64" text-anchor="middle" fill="#fca5a5" font-size="8">$9 ⚠</text>
+            <rect x="250" y="138" width="40" height="20" rx="4" fill="#10b981"/>
+            <text x="270" y="168" text-anchor="middle" fill="#6ee7b7" font-size="8">embed</text>
+            <text x="270" y="134" text-anchor="middle" fill="#6ee7b7" font-size="8">$2</text>
+            <rect x="310" y="148" width="40" height="10" rx="4" fill="#22d3ee"/>
+            <text x="330" y="168" text-anchor="middle" fill="#a5f3fc" font-size="8">classify</text>
+            <text x="330" y="144" text-anchor="middle" fill="#a5f3fc" font-size="8">$1</text>
+            <!-- alert box -->
+            <rect x="30" y="190" width="320" height="40" rx="8" fill="#450a0a" stroke="#f43f5e" stroke-width="1"/>
+            <text x="190" y="207" text-anchor="middle" fill="#fca5a5" font-size="10" font-weight="700">🚨 Alert: summarisation over budget by $1.50</text>
+            <text x="190" y="222" text-anchor="middle" fill="#f87171" font-size="9">Slack #ai-alerts · 14:32 UTC</text>
+            <!-- total -->
+            <text x="190" y="268" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">Total today: $22.00 / $40 budget</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. Pain -->
+    <section class="section" id="pain">
+      <h2>The Problem</h2>
+      <div class="pain">
+        <p>Month-end: your AWS bill shows $18 000 in Bedrock charges. You have no idea which feature caused it, which users drove it, or when it spiked. You're now reactive — cutting features blindly instead of optimising intelligently.</p>
+      </div>
+    </section>
+
+    <!-- 2. Intuition -->
+    <section class="section" id="intuition">
+      <h2>The Intuition</h2>
+      <div class="insight">
+        <p>Every LLM response already contains the token counts you need. The pattern is simple: log those counts with a feature tag and user ID, store them in a time-series-friendly database, and aggregate on query time. Cost is just <code>tokens × price_per_token</code> — the maths is trivial once you have the data.</p>
+      </div>
+    </section>
+
+    <!-- 3. Formal Definition -->
+    <section class="section" id="definition">
+      <h2>The Cost Dashboard Stack</h2>
+      <p>A production AI cost dashboard has four layers:</p>
+      <div class="card">
+        <ul>
+          <li><strong>Ingestion</strong> — structured JSON logs with token counts, feature, user, model, timestamp</li>
+          <li><strong>Storage</strong> — append-only columnar store: ClickHouse (self-host), BigQuery (GCP), or CloudWatch Logs (AWS)</li>
+          <li><strong>Aggregation</strong> — SQL GROUP BY feature, user, model, day to compute cost_usd</li>
+          <li><strong>Visualisation + Alerting</strong> — Grafana time-series charts + alert rules that fire when daily spend exceeds budget</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 4. Visual -->
+    <section class="section" id="visual">
+      <h2>Cost Dashboard Stack</h2>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 280" style="width:100%;max-width:700px;display:block;margin:0 auto" role="img" aria-label="Four-layer cost dashboard stack: ingestion, storage, aggregation, visualisation">
+        <defs>
+          <marker id="flowArrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#8b5cf6"/>
+          </marker>
+        </defs>
+        <rect x="0" y="0" width="700" height="280" rx="16" fill="#0f172a"/>
+
+        <!-- Layer 1: App -->
+        <rect x="20" y="30" width="130" height="80" rx="10" fill="#1e1b4b" stroke="#8b5cf6" stroke-width="1.5"/>
+        <text x="85" y="55" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="700">AI App</text>
+        <text x="85" y="72" text-anchor="middle" fill="#64748b" font-size="9">log_completion()</text>
+        <text x="85" y="87" text-anchor="middle" fill="#64748b" font-size="9">feature + user + tokens</text>
+        <text x="85" y="102" text-anchor="middle" fill="#64748b" font-size="9">JSON to stdout</text>
+
+        <line x1="150" y1="70" x2="178" y2="70" stroke="#8b5cf6" stroke-width="1.5" marker-end="url(#flowArrow)"/>
+
+        <!-- Layer 2: Ingestion -->
+        <rect x="178" y="30" width="130" height="80" rx="10" fill="#172554" stroke="#3b82f6" stroke-width="1.5"/>
+        <text x="243" y="55" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="700">Log Ingestion</text>
+        <text x="243" y="72" text-anchor="middle" fill="#64748b" font-size="9">CloudWatch Logs</text>
+        <text x="243" y="87" text-anchor="middle" fill="#64748b" font-size="9">Fluentd / Logstash</text>
+        <text x="243" y="102" text-anchor="middle" fill="#64748b" font-size="9">Kinesis Firehose</text>
+
+        <line x1="308" y1="70" x2="336" y2="70" stroke="#3b82f6" stroke-width="1.5" marker-end="url(#flowArrow)"/>
+
+        <!-- Layer 3: Storage -->
+        <rect x="336" y="30" width="130" height="80" rx="10" fill="#1c1917" stroke="#f59e0b" stroke-width="1.5"/>
+        <text x="401" y="55" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">Cost Store</text>
+        <text x="401" y="72" text-anchor="middle" fill="#64748b" font-size="9">ClickHouse</text>
+        <text x="401" y="87" text-anchor="middle" fill="#64748b" font-size="9">BigQuery</text>
+        <text x="401" y="102" text-anchor="middle" fill="#64748b" font-size="9">CloudWatch Insights</text>
+
+        <line x1="466" y1="70" x2="494" y2="70" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#flowArrow)"/>
+
+        <!-- Layer 4: Viz -->
+        <rect x="494" y="30" width="186" height="80" rx="10" fill="#0c4a6e" stroke="#22d3ee" stroke-width="1.5"/>
+        <text x="587" y="55" text-anchor="middle" fill="#7dd3fc" font-size="11" font-weight="700">Grafana Dashboard</text>
+        <text x="587" y="72" text-anchor="middle" fill="#64748b" font-size="9">per-feature bars</text>
+        <text x="587" y="87" text-anchor="middle" fill="#64748b" font-size="9">per-user heatmap</text>
+        <text x="587" y="102" text-anchor="middle" fill="#64748b" font-size="9">budget alert → Slack</text>
+
+        <!-- Aggregation SQL -->
+        <rect x="20" y="145" width="660" height="100" rx="10" fill="#1e293b" stroke="#334155"/>
+        <text x="40" y="165" fill="#94a3b8" font-size="10" font-weight="700">Aggregation SQL (ClickHouse / BigQuery)</text>
+        <text x="40" y="185" fill="#86efac" font-size="10" class="mono">SELECT feature, date_trunc('day', ts) AS day,</text>
+        <text x="40" y="200" fill="#86efac" font-size="10" class="mono">       SUM(input_tokens * 0.000003 + output_tokens * 0.000015) AS cost_usd</text>
+        <text x="40" y="215" fill="#86efac" font-size="10" class="mono">FROM completions</text>
+        <text x="40" y="230" fill="#86efac" font-size="10" class="mono">WHERE ts &gt;= now() - INTERVAL 7 DAY</text>
+        <text x="40" y="245" fill="#86efac" font-size="10" class="mono">GROUP BY feature, day ORDER BY day;</text>
+      </svg>
+    </section>
+
+    <!-- 5. Code -->
+    <section class="section" id="code">
+      <h2>Code: Logging Tokens &amp; Budget Alerts</h2>
+      <div class="compare">
+        <div class="compare-card">
+          <div class="compare-label">Token logging middleware (Python)</div>
+          <pre><code>import json, time, logging
+from anthropic import Anthropic
+
+logger = logging.getLogger("ai.costs")
+client = Anthropic()
+
+MODEL_PRICES = {
+    "claude-3-5-sonnet-20241022": {
+        "input":  3.00 / 1_000_000,   # $/token
+        "output": 15.00 / 1_000_000,
+    },
+    "claude-3-haiku-20240307": {
+        "input":  0.25 / 1_000_000,
+        "output": 1.25 / 1_000_000,
+    },
+}
+
+def tracked_call(
+    messages: list,
+    model: str,
+    feature: str,
+    user_id: str,
+) -> str:
+    start = time.perf_counter()
+    resp = client.messages.create(
+        model=model,
+        max_tokens=1024,
+        messages=messages,
+    )
+    latency_ms = (time.perf_counter() - start) * 1000
+    prices = MODEL_PRICES.get(model, {})
+    cost = (
+        resp.usage.input_tokens  * prices.get("input", 0)
+        + resp.usage.output_tokens * prices.get("output", 0)
+    )
+    logger.info(json.dumps({
+        "event":         "completion",
+        "feature":       feature,
+        "user_id":       user_id,
+        "model":         model,
+        "input_tokens":  resp.usage.input_tokens,
+        "output_tokens": resp.usage.output_tokens,
+        "cost_usd":      round(cost, 6),
+        "latency_ms":    round(latency_ms, 1),
+    }))
+    return resp.content[0].text</code></pre>
+        </div>
+        <div class="compare-card">
+          <div class="compare-label">Grafana alert rule (YAML / Terraform)</div>
+          <pre><code># Grafana alert via Terraform
+resource "grafana_rule_group" "ai_budget" {
+  name     = "AI Budget Alerts"
+  interval = "1h"
+
+  rule {
+    name    = "Daily spend over budget"
+    condition = "A"
+
+    data {
+      ref_id = "A"
+      model {
+        datasource_type = "clickhouse"
+        expr = <<-SQL
+          SELECT SUM(cost_usd)
+          FROM completions
+          WHERE ts >= now() - INTERVAL 1 DAY
+          HAVING SUM(cost_usd) > 40
+        SQL
+      }
+    }
+
+    annotations = {
+      summary = "AI daily spend exceeded $40 budget"
+    }
+    labels = {
+      severity = "warning"
+      team     = "platform"
+    }
+    notification_settings {
+      contact_point = "slack-ai-alerts"
+    }
+  }
+}
+
+# Per-feature anomaly: 3x rolling avg
+resource "grafana_rule_group" "ai_anomaly" {
+  name     = "AI Anomaly Detection"
+  interval = "15m"
+  rule {
+    name = "Feature cost spike"
+    # fires if last hour > 3x 7-day avg
+    condition = "B"
+    ...
+  }
+}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Under the Hood -->
+    <section class="section" id="hood">
+      <h2>Under the Hood</h2>
+      <div class="hood">
+        <p>ClickHouse is ideal for cost data because it stores columnar data and can aggregate millions of log rows in milliseconds. If you're already on AWS, CloudWatch Logs Insights works without extra infrastructure — use a scheduled query to materialise daily costs into a CloudWatch metric, then alert on that metric.</p>
+      </div>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 160" style="width:100%;max-width:560px;display:block;margin:1.5rem auto" role="img" aria-label="CloudWatch Logs Insights query producing a custom metric for budget alerting">
+        <rect x="0" y="0" width="560" height="160" rx="12" fill="#0f172a"/>
+        <rect x="10" y="20" width="220" height="120" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="1"/>
+        <text x="120" y="42" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="700">CloudWatch Logs Insights</text>
+        <text x="20" y="62" fill="#86efac" font-size="9" class="mono">fields @timestamp, cost_usd,</text>
+        <text x="20" y="76" fill="#86efac" font-size="9" class="mono">  feature, user_id</text>
+        <text x="20" y="90" fill="#86efac" font-size="9" class="mono">| filter event="completion"</text>
+        <text x="20" y="104" fill="#86efac" font-size="9" class="mono">| stats sum(cost_usd)</text>
+        <text x="20" y="118" fill="#86efac" font-size="9" class="mono">    by feature</text>
+        <text x="20" y="132" fill="#86efac" font-size="9" class="mono">| sort sum_cost_usd desc</text>
+
+        <defs>
+          <marker id="hoodArr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#f59e0b"/>
+          </marker>
+        </defs>
+        <line x1="230" y1="80" x2="268" y2="80" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#hoodArr)"/>
+
+        <rect x="268" y="50" width="130" height="60" rx="8" fill="#1e293b" stroke="#22d3ee" stroke-width="1"/>
+        <text x="333" y="72" text-anchor="middle" fill="#7dd3fc" font-size="10" font-weight="700">Custom Metric</text>
+        <text x="333" y="88" text-anchor="middle" fill="#64748b" font-size="9">AIApp/DailyCost</text>
+        <text x="333" y="102" text-anchor="middle" fill="#64748b" font-size="9">pushed by Lambda</text>
+
+        <line x1="398" y1="80" x2="426" y2="80" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#hoodArr)"/>
+
+        <rect x="426" y="50" width="120" height="60" rx="8" fill="#450a0a" stroke="#f43f5e" stroke-width="1"/>
+        <text x="486" y="72" text-anchor="middle" fill="#fca5a5" font-size="10" font-weight="700">CloudWatch Alarm</text>
+        <text x="486" y="88" text-anchor="middle" fill="#64748b" font-size="9">threshold &gt; $40/day</text>
+        <text x="486" y="102" text-anchor="middle" fill="#64748b" font-size="9">→ SNS → Slack</text>
+      </svg>
+    </section>
+
+    <!-- 7. Mental Model -->
+    <section class="section" id="mental-model">
+      <h2>Mental Model</h2>
+      <div class="insight">
+        <p>Think of AI cost dashboards like a SaaS billing system — but you are both the customer and the vendor. Every LLM call is a line item. Your job is to understand which features are expensive per call, which users are outliers, and whether total spend is trending toward budget. The sooner you build visibility, the sooner you can optimise.</p>
+      </div>
+      <div class="memory-box">
+        <strong>Remember:</strong> log tokens at call time → aggregate by feature/user/day → dashboard → alert when cost exceeds budget. Cost control starts at the log line.
+      </div>
+    </section>
+
+    <!-- 8. AWS Lens -->
+    <section class="section" id="aws">
+      <h2>AWS Lens</h2>
+      <table class="table">
+        <thead>
+          <tr><th>Layer</th><th>AWS Service</th><th>Notes</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Log ingestion</td><td>CloudWatch Logs + Kinesis Firehose</td><td>Firehose → S3 or ClickHouse Cloud</td></tr>
+          <tr><td>Aggregation</td><td>CloudWatch Logs Insights / Athena</td><td>Athena on S3 for cheap ad-hoc queries</td></tr>
+          <tr><td>Custom metrics</td><td>CloudWatch custom metrics</td><td>put_metric_data from scheduled Lambda</td></tr>
+          <tr><td>Alerting</td><td>CloudWatch Alarms → SNS</td><td>SNS → Lambda → Slack webhook</td></tr>
+          <tr><td>Dashboards</td><td>CloudWatch Dashboard / Grafana OSS</td><td>Grafana has better charts for cost data</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 9. Decision Framework -->
+    <section class="section" id="decision">
+      <h2>Decision Framework</h2>
+      <div class="decision-grid">
+        <div class="decision-card">
+          <div class="decision-q">ClickHouse vs BigQuery vs CloudWatch?</div>
+          <div class="decision-a">CloudWatch Insights is cheapest if you're already on AWS — no extra infra. Use ClickHouse for sub-second aggregation over billions of rows. Use BigQuery on GCP. Avoid Elasticsearch for pure cost aggregation — it's overkill.</div>
+        </div>
+        <div class="decision-card">
+          <div class="decision-q">How often should cost metrics refresh?</div>
+          <div class="decision-a">For budget alerts, refresh every 15 minutes. For dashboards, hourly aggregation is fine. Real-time per-request dashboards are impressive but expensive — don't build them unless there's a specific need.</div>
+        </div>
+        <div class="decision-card">
+          <div class="decision-q">What dimensions should I group by?</div>
+          <div class="decision-a">Always capture: feature (which product surface), model, and day. Add user_id for per-user billing or abuse detection. Add environment (prod/staging) to avoid staging costs contaminating prod numbers.</div>
+        </div>
+        <div class="decision-card">
+          <div class="decision-q">What budget threshold should I alert on?</div>
+          <div class="decision-a">Set a soft alert at 80% of budget and a hard alert at 100%. Also add a rate-of-change alert: if spend in the last hour is 3× the 7-day hourly average, something unusual is happening even if you haven't hit the daily cap.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. Pitfalls -->
+    <section class="section" id="pitfalls">
+      <h2>Pitfalls &amp; Interview Prep</h2>
+      <div class="pitfall">
+        <strong>Pitfall: Logging costs only in the UI, not in the API.</strong> If you calculate cost client-side, you lose visibility whenever someone calls the API directly. Always log at the point of the LLM call, not in the frontend.
+      </div>
+      <div class="pitfall">
+        <strong>Pitfall: Forgetting to tag features.</strong> Without a <code>feature</code> field in every log entry, your dashboard shows only a total cost blob. You can't optimise what you can't attribute.
+      </div>
+      <div class="interview">
+        <strong>Interview question:</strong> "How would you build AI cost monitoring from scratch?"
+        <br><em>Answer:</em> Log every LLM call with token counts, model, feature, and user ID. Store logs in a columnar store (ClickHouse or CloudWatch). Write an aggregation query that computes cost_usd = tokens × price_per_token grouped by feature and day. Visualise in Grafana. Add CloudWatch alarms at 80% and 100% of budget with SNS → Slack notifications. Add an anomaly alert for 3× rolling average spikes.
+      </div>
+    </section>
+
+    <!-- 11. Practice -->
+    <section class="section" id="drill">
+      <h2>Practice</h2>
+      <div class="drill">
+        <strong>Drill:</strong> Build a minimal cost dashboard for an existing AI app.
+      </div>
+      <details>
+        <summary>Step-by-step guide</summary>
+        <ol>
+          <li>Wrap every LLM call with a <code>tracked_call()</code> function that emits a JSON log to stdout.</li>
+          <li>Configure CloudWatch Logs to ingest the container stdout.</li>
+          <li>Write a CloudWatch Logs Insights query that sums <code>cost_usd</code> by <code>feature</code> and <code>day</code>.</li>
+          <li>Create a scheduled Lambda that runs the query and calls <code>put_metric_data</code> to publish a <code>DailyCost</code> custom metric.</li>
+          <li>Create a CloudWatch Alarm on <code>DailyCost &gt; 40</code> → SNS topic → Slack webhook.</li>
+          <li>Optionally, connect Grafana to CloudWatch and build a bar chart dashboard.</li>
+        </ol>
+      </details>
+    </section>
+
+    <!-- 12. Quiz -->
+    <section class="section" id="quiz">
+      <h2>Quiz &amp; Takeaways</h2>
+      <div class="quiz">
+        <p><strong>Q1: Where should you log token counts for reliable cost tracking?</strong></p>
+        <div class="option correct">At the point of the LLM API call, inside the server-side wrapper function</div>
+        <div class="option">In the frontend after the response is displayed</div>
+        <div class="option">In the database after the chat message is saved</div>
+      </div>
+      <div class="quiz">
+        <p><strong>Q2: Which field is most important for attributing costs to product features?</strong></p>
+        <div class="option">The request timestamp</div>
+        <div class="option correct">A feature tag that identifies which product surface triggered the call</div>
+        <div class="option">The HTTP user-agent header</div>
+      </div>
+      <div class="quiz">
+        <p><strong>Q3: What does an anomaly budget alert trigger on?</strong></p>
+        <div class="option">When total monthly spend exceeds the annual budget</div>
+        <div class="option">When any single user exceeds 1 000 tokens</div>
+        <div class="option correct">When the last-hour spend is 3× the 7-day rolling hourly average, indicating an unusual spike</div>
+      </div>
+      <div class="memory-box">
+        <strong>Remember:</strong> Log tokens at call time. Tag every call with feature + user. Aggregate with SQL. Dashboard in Grafana. Alert at 80% and 100% of budget. Add spike anomaly alert.
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a href="16-eval-in-ci.html">← Byte 16: Evals in CI</a>
+      <a href="18-scaling-ai-services.html">Byte 18: Scaling AI Services →</a>
+    </nav>
+
+    <footer>
+      <p>AI Genius · Pillar 5: Deploy AI · Byte 17 of 25</p>
+    </footer>
+  </div>
+</body>
+</html>

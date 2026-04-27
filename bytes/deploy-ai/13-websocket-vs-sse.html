@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>WebSocket vs SSE — AI Genius Byte 13</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#code">Code</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 13 · Pillar 5 · Deploy AI</div>
+          <h1>WebSocket vs <span class="gradient">SSE</span></h1>
+          <p>AI streaming responses can use two protocols: Server-Sent Events (SSE) for simple one-way token streams, or WebSockets for bidirectional real-time communication. The right choice depends on your AI use case — text chat, voice, function calling, or collaborative features each have different requirements.</p>
+          <div class="formula">text streaming → SSE (simpler) | audio/bidirectional → WebSocket</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the comparison</a>
+            <a class="btn" href="#code">View the code</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="SSE one-way stream vs WebSocket bidirectional connection comparison">
+            <defs>
+              <linearGradient id="streamGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="rgba(16,185,129,0.24)"/>
+                <stop offset="100%" stop-color="rgba(16,185,129,0.06)"/>
+              </linearGradient>
+              <marker id="heroArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+              <marker id="heroArrowBack" markerWidth="8" markerHeight="6" refX="0" refY="3" orient="auto">
+                <polygon points="8,0 0,3 8,6" fill="#ec4899"/>
+              </marker>
+            </defs>
+            <rect x="18" y="22" width="344" height="256" rx="18" fill="url(#streamGrad)" stroke="#10b981" stroke-width="2"/>
+            <text x="190" y="50" text-anchor="middle" fill="#6ee7b7" font-size="13" font-weight="900">SSE vs WebSocket</text>
+            <rect x="34" y="64" width="140" height="90" rx="12" fill="rgba(34,211,238,0.15)" stroke="#22d3ee"/>
+            <text x="104" y="86" text-anchor="middle" fill="#a5f3fc" font-size="11" font-weight="700">SSE</text>
+            <text x="104" y="104" text-anchor="middle" fill="#64748b" font-size="10">HTTP — one-way</text>
+            <text x="104" y="120" text-anchor="middle" fill="#64748b" font-size="10">server → client only</text>
+            <text x="104" y="136" text-anchor="middle" fill="#64748b" font-size="10">text/event-stream</text>
+            <rect x="206" y="64" width="140" height="90" rx="12" fill="rgba(139,92,246,0.15)" stroke="#8b5cf6"/>
+            <text x="276" y="86" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="700">WebSocket</text>
+            <text x="276" y="104" text-anchor="middle" fill="#64748b" font-size="10">TCP — bidirectional</text>
+            <text x="276" y="120" text-anchor="middle" fill="#64748b" font-size="10">client ↔ server</text>
+            <text x="276" y="136" text-anchor="middle" fill="#64748b" font-size="10">binary + text frames</text>
+            <rect x="34" y="174" width="312" height="70" rx="12" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)"/>
+            <text x="190" y="196" text-anchor="middle" fill="#94a3b8" font-size="10" font-weight="700">AI Chat → SSE · Voice / Real-time → WebSocket</text>
+            <text x="190" y="214" text-anchor="middle" fill="#64748b" font-size="10">SSE: simpler, HTTP-native, works through proxies</text>
+            <text x="190" y="230" text-anchor="middle" fill="#64748b" font-size="10">WS: stateful, supports sending mid-stream, audio binary</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Choosing the wrong streaming protocol</div>
+          <p>Teams default to WebSockets because they sound "more real-time," then spend days debugging WebSocket reconnection logic, proxy timeouts, load balancer sticky session requirements, and horizontal scaling issues — for a text streaming use case that SSE would have handled perfectly with standard HTTP infrastructure. SSE is severely underused in AI applications.</p>
+        </div>
+        <table>
+          <thead>
+            <tr><th>AI use case</th><th>Better choice</th><th>Why</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>LLM text streaming (chat)</td><td>SSE</td><td>One-way, HTTP-native, proxy-friendly</td></tr>
+            <tr><td>Voice conversation (audio)</td><td>WebSocket</td><td>Binary frames, bidirectional audio</td></tr>
+            <tr><td>Collaborative AI document editing</td><td>WebSocket</td><td>Bidirectional operations from multiple users</td></tr>
+            <tr><td>Streaming search results</td><td>SSE</td><td>One-way, simple, auto-reconnect built in</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">Core idea</div>
+          <p>SSE is a one-way HTTP connection where the server streams <code>data: ...\n\n</code> events to the client. The client uses <code>EventSource</code> API or streams the response body. It uses standard HTTP — CDN caching, load balancers, and reverse proxies all handle it without special config. WebSocket upgrades a connection from HTTP to a persistent TCP channel that both sides can write to at any time.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-blue">SSE (Server-Sent Events)</div>
+            <p>Simple HTTP GET or POST response with <code>Content-Type: text/event-stream</code>. Browser EventSource API handles reconnection automatically. Works through any HTTP proxy. No upgrade handshake required.</p>
+            <div class="chips">
+              <span class="chip">HTTP native</span>
+              <span class="chip">proxy-friendly</span>
+              <span class="chip">auto-reconnect</span>
+            </div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">WebSocket</div>
+            <p>HTTP Upgrade request to ws:// or wss://. Persistent TCP connection. Both client and server can send frames at any time. Supports binary frames for audio/video. Requires special handling at proxies and load balancers.</p>
+            <div class="chips">
+              <span class="chip">bidirectional</span>
+              <span class="chip">binary support</span>
+              <span class="chip">stateful</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>The Formal Definition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p><strong>Server-Sent Events (SSE):</strong> An HTTP-based protocol where the server streams events to the client over a persistent HTTP connection. Events are text-formatted as <code>data: {payload}\n\n</code>. The EventSource API in browsers provides automatic reconnection with the <code>Last-Event-ID</code> header.</p>
+        <p><strong>WebSocket:</strong> A protocol that upgrades an HTTP connection to a full-duplex TCP channel. After the handshake (<code>GET /chat Upgrade: websocket</code>), both sides send binary or text frames independently. No request-response pattern — either side can write at any time.</p>
+        <table>
+          <thead>
+            <tr><th>Dimension</th><th>SSE</th><th>WebSocket</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Direction</td><td>Server → client only</td><td>Bidirectional</td></tr>
+            <tr><td>Protocol</td><td>HTTP/1.1, HTTP/2</td><td>ws:// or wss:// over TCP</td></tr>
+            <tr><td>Data types</td><td>Text only</td><td>Text + binary frames</td></tr>
+            <tr><td>Reconnection</td><td>Automatic (EventSource)</td><td>Manual implementation required</td></tr>
+            <tr><td>Load balancer</td><td>Standard HTTP — no config</td><td>Sticky sessions or special config</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>The Visual</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" role="img" aria-label="SSE and WebSocket flow comparison with AI use cases">
+            <defs>
+              <marker id="flowArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+              <marker id="revArrow" markerWidth="8" markerHeight="6" refX="0" refY="3" orient="auto">
+                <polygon points="8,0 0,3 8,6" fill="#ec4899"/>
+              </marker>
+            </defs>
+            <text x="380" y="28" text-anchor="middle" fill="#a5f3fc" font-size="15" font-weight="900">SSE vs WebSocket — Flow Comparison</text>
+            <rect x="30" y="50" width="330" height="240" rx="14" fill="rgba(34,211,238,0.06)" stroke="#22d3ee" stroke-width="1.5"/>
+            <text x="195" y="76" text-anchor="middle" fill="#a5f3fc" font-size="13" font-weight="700">SSE (text/event-stream)</text>
+            <rect x="50" y="90" width="80" height="40" rx="10" fill="rgba(59,130,246,0.12)" stroke="#3b82f6"/>
+            <text x="90" y="115" text-anchor="middle" fill="#93c5fd" font-size="10">Client</text>
+            <line x1="130" y1="110" x2="200" y2="110" stroke="#22d3ee" stroke-width="2" marker-end="url(#flowArrow)"/>
+            <text x="165" y="104" text-anchor="middle" fill="#64748b" font-size="9">POST /chat</text>
+            <rect x="200" y="90" width="120" height="40" rx="10" fill="rgba(16,185,129,0.12)" stroke="#10b981"/>
+            <text x="260" y="115" text-anchor="middle" fill="#6ee7b7" font-size="10">FastAPI server</text>
+            <line x1="260" y1="130" x2="260" y2="155" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#flowArrow)"/>
+            <text x="290" y="148" text-anchor="middle" fill="#64748b" font-size="9">stream Claude</text>
+            <line x1="200" y1="170" x2="130" y2="170" stroke="#22d3ee" stroke-width="2" marker-end="url(#flowArrow)"/>
+            <text x="165" y="163" text-anchor="middle" fill="#64748b" font-size="9">data: "Hello"</text>
+            <line x1="200" y1="190" x2="130" y2="190" stroke="#22d3ee" stroke-width="2" marker-end="url(#flowArrow)"/>
+            <text x="165" y="183" text-anchor="middle" fill="#64748b" font-size="9">data: " world"</text>
+            <line x1="200" y1="210" x2="130" y2="210" stroke="#22d3ee" stroke-width="2" marker-end="url(#flowArrow)"/>
+            <text x="165" y="203" text-anchor="middle" fill="#64748b" font-size="9">data: [DONE]</text>
+            <text x="195" y="255" text-anchor="middle" fill="#64748b" font-size="10">No reconnection code needed</text>
+            <text x="195" y="272" text-anchor="middle" fill="#64748b" font-size="10">Works through all proxies</text>
+            <rect x="400" y="50" width="330" height="240" rx="14" fill="rgba(139,92,246,0.06)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="565" y="76" text-anchor="middle" fill="#c4b5fd" font-size="13" font-weight="700">WebSocket (bidirectional)</text>
+            <rect x="420" y="90" width="80" height="40" rx="10" fill="rgba(59,130,246,0.12)" stroke="#3b82f6"/>
+            <text x="460" y="115" text-anchor="middle" fill="#93c5fd" font-size="10">Client</text>
+            <line x1="500" y1="110" x2="590" y2="110" stroke="#8b5cf6" stroke-width="2" marker-end="url(#flowArrow)"/>
+            <text x="545" y="104" text-anchor="middle" fill="#64748b" font-size="9">Upgrade: websocket</text>
+            <rect x="590" y="90" width="120" height="40" rx="10" fill="rgba(139,92,246,0.12)" stroke="#8b5cf6"/>
+            <text x="650" y="115" text-anchor="middle" fill="#c4b5fd" font-size="10">WS server</text>
+            <line x1="590" y1="160" x2="500" y2="160" stroke="#ec4899" stroke-width="2" marker-end="url(#revArrow)"/>
+            <text x="545" y="153" text-anchor="middle" fill="#64748b" font-size="9">audio chunk</text>
+            <line x1="500" y1="180" x2="590" y2="180" stroke="#8b5cf6" stroke-width="2" marker-end="url(#flowArrow)"/>
+            <text x="545" y="173" text-anchor="middle" fill="#64748b" font-size="9">user speech binary</text>
+            <line x1="590" y1="200" x2="500" y2="200" stroke="#ec4899" stroke-width="2" marker-end="url(#revArrow)"/>
+            <text x="545" y="193" text-anchor="middle" fill="#64748b" font-size="9">AI response stream</text>
+            <text x="565" y="255" text-anchor="middle" fill="#64748b" font-size="10">Bidirectional voice/audio</text>
+            <text x="565" y="272" text-anchor="middle" fill="#64748b" font-size="10">Needs sticky sessions or Redis pub/sub</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="code">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>The Code</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-blue">SSE streaming in FastAPI</div>
+            <div class="code"><span class="kw">from</span> fastapi.responses <span class="kw">import</span> StreamingResponse
+<span class="kw">import</span> asyncio
+
+<span class="ann">@app.post</span>(<span class="str">"/chat/stream"</span>)
+<span class="kw">async def</span> <span class="fn">chat_stream</span>(req: ChatRequest):
+    <span class="kw">async def</span> <span class="fn">event_generator</span>():
+        <span class="kw">async with</span> client.messages.<span class="fn">stream</span>(
+            model=<span class="str">"claude-3-5-sonnet-20241022"</span>,
+            max_tokens=<span class="num">1024</span>,
+            messages=[m.dict() <span class="kw">for</span> m <span class="kw">in</span> req.messages],
+        ) <span class="kw">as</span> stream:
+            <span class="kw">async for</span> text <span class="kw">in</span> stream.text_stream:
+                <span class="kw">yield</span> <span class="fn">f</span><span class="str">"data: {json.dumps({'text': text})}\n\n"</span>
+        <span class="kw">yield</span> <span class="str">"data: [DONE]\n\n"</span>
+
+    <span class="kw">return</span> <span class="fn">StreamingResponse</span>(
+        <span class="fn">event_generator</span>(),
+        media_type=<span class="str">"text/event-stream"</span>,
+        headers={<span class="str">"Cache-Control"</span>: <span class="str">"no-cache"</span>}
+    )</div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">WebSocket in FastAPI</div>
+            <div class="code"><span class="kw">from</span> fastapi <span class="kw">import</span> WebSocket
+
+<span class="ann">@app.websocket</span>(<span class="str">"/ws/voice"</span>)
+<span class="kw">async def</span> <span class="fn">voice_chat</span>(websocket: WebSocket):
+    <span class="kw">await</span> websocket.<span class="fn">accept</span>()
+    <span class="kw">try</span>:
+        <span class="kw">while</span> <span class="kw">True</span>:
+            <span class="cm"># Receive binary audio frame from client</span>
+            audio_bytes = <span class="kw">await</span> websocket.<span class="fn">receive_bytes</span>()
+            <span class="cm"># Transcribe with Whisper</span>
+            text = <span class="kw">await</span> <span class="fn">transcribe</span>(audio_bytes)
+            <span class="cm"># Stream AI response back</span>
+            <span class="kw">async with</span> client.messages.<span class="fn">stream</span>(...) <span class="kw">as</span> s:
+                <span class="kw">async for</span> chunk <span class="kw">in</span> s.text_stream:
+                    <span class="kw">await</span> websocket.<span class="fn">send_text</span>(chunk)
+    <span class="kw">except</span> WebSocketDisconnect:
+        <span class="kw">pass</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Under the Hood</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">Why SSE works through proxies and WebSocket often doesn't</div>
+          <p>SSE uses standard HTTP — the response body streams data over a keep-alive connection with no protocol upgrade. HTTP load balancers, CDNs, and reverse proxies handle this natively. WebSocket requires a protocol upgrade from HTTP to a raw TCP tunnel. Many corporate proxies and older CDN configurations strip or reject the <code>Upgrade: websocket</code> header, breaking the connection entirely.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 130" role="img" aria-label="SSE vs WebSocket proxy compatibility showing standard HTTP vs upgrade requirement">
+            <rect x="30" y="20" width="330" height="90" rx="12" fill="rgba(34,211,238,0.06)" stroke="#22d3ee"/>
+            <text x="195" y="48" text-anchor="middle" fill="#a5f3fc" font-size="12" font-weight="700">SSE through proxy</text>
+            <text x="195" y="68" text-anchor="middle" fill="#94a3b8" font-size="10">Client → Proxy → Server</text>
+            <text x="195" y="86" text-anchor="middle" fill="#64748b" font-size="10">Standard HTTP keep-alive</text>
+            <text x="195" y="102" text-anchor="middle" fill="#6ee7b7" font-size="10">Works with any HTTP proxy/CDN</text>
+            <rect x="400" y="20" width="330" height="90" rx="12" fill="rgba(139,92,246,0.06)" stroke="#8b5cf6"/>
+            <text x="565" y="48" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="700">WebSocket through proxy</text>
+            <text x="565" y="68" text-anchor="middle" fill="#94a3b8" font-size="10">Requires Upgrade: websocket header</text>
+            <text x="565" y="86" text-anchor="middle" fill="#64748b" font-size="10">Many proxies strip or reject Upgrade</text>
+            <text x="565" y="102" text-anchor="middle" fill="#fde68a" font-size="10">Needs explicit proxy/LB config (nginx upgrade)</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Mental Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>One-way pipe vs phone call</h3>
+        <p>SSE is like a one-way pipe: the client opens a request and the server continuously pours data through. Perfect for Claude typing tokens at you. WebSocket is like a phone call: both parties can speak at any time. Necessary for voice AI where the user speaks while the AI is mid-sentence, or collaborative features where multiple users send events simultaneously.</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>Default to SSE for AI text streaming — it's simpler, HTTP-native, and proxy-friendly. Upgrade to WebSocket only when you genuinely need bidirectionality: voice, multi-user real-time, or binary media streaming.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>AWS Lens</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>On AWS, SSE works through ALB and API Gateway (HTTP) with no configuration. WebSocket requires either ALB WebSocket support, API Gateway WebSocket APIs, or direct ECS/EC2 with NLB.</p>
+        <table>
+          <thead>
+            <tr><th>Protocol</th><th>AWS service</th><th>Config needed</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>SSE (text streaming)</td><td>ALB + ECS / API Gateway HTTP</td><td>None — works by default</td></tr>
+            <tr><td>WebSocket</td><td>ALB + ECS</td><td>ALB supports WS natively</td></tr>
+            <tr><td>WebSocket</td><td>API Gateway WebSocket API</td><td>Dedicated WebSocket API type</td></tr>
+            <tr><td>WebSocket</td><td>Lambda (Function URL)</td><td>Not supported — use ALB or API Gateway WS</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Decision Framework</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Choose SSE when</div>
+            <ul>
+              <li>Streaming LLM text responses to a browser.</li>
+              <li>Server pushes updates (progress, notifications) to client.</li>
+              <li>Infrastructure is HTTP-only (serverless, standard CDN).</li>
+              <li>You want auto-reconnection with Last-Event-ID.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Choose WebSocket when</div>
+            <ul>
+              <li>Real-time voice/audio — binary frames needed.</li>
+              <li>Multiple users send events simultaneously (multiplayer, collaborative).</li>
+              <li>Client needs to interrupt a server stream mid-generation.</li>
+              <li>Sub-100ms latency for interactive turn-taking is required.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — Nginx buffering SSE responses</div>
+          <p>Nginx buffers proxy responses by default. This means your SSE stream gets buffered and the client receives the entire response at once instead of token by token. Add <code>proxy_buffering off;</code> and <code>X-Accel-Buffering: no</code> headers to disable buffering for SSE routes.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — WebSocket scaling requires sticky sessions or pub/sub</div>
+          <p>WebSocket connections are stateful — a specific client is connected to a specific server process. Horizontal scaling with multiple FastAPI instances requires either sticky sessions at the load balancer (same client always goes to same instance) or a pub/sub system (Redis Pub/Sub or WebSocket-aware message bus) to fan events across instances.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — Not handling SSE client disconnections</div>
+          <p>When an SSE client disconnects mid-stream, FastAPI's <code>await request.is_disconnected()</code> or catching a <code>asyncio.CancelledError</code> in the generator lets you stop the LLM call early. Without this, Claude continues generating tokens after the client is gone, wasting tokens and money.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Interview question</div>
+          <p>"You're building a text chat interface for Claude. SSE or WebSocket?" — SSE. It's one-way server-to-client streaming over standard HTTP. Simpler to implement, works through all proxies, and has automatic reconnection. WebSocket overhead isn't justified for text chat.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Build drill</div>
+          <p>Build an SSE streaming chat endpoint with proper disconnect handling:</p>
+          <ul>
+            <li>Create a FastAPI POST /chat/stream that streams Claude responses as SSE events.</li>
+            <li>Add disconnect detection: stop the LLM stream if the client disconnects.</li>
+            <li>Add a client-side implementation using the <code>fetch</code> API with a ReadableStream parser.</li>
+            <li>Test that cancelling the browser request stops the Claude stream (check token count in logs).</li>
+          </ul>
+        </div>
+        <details>
+          <summary>Key implementation hints</summary>
+          <ul>
+            <li>In the generator, check <code>await request.is_disconnected()</code> before each <code>yield</code>.</li>
+            <li>Catch <code>asyncio.CancelledError</code> to cancel the underlying LLM stream.</li>
+            <li>Client: <code>const reader = response.body.getReader()</code> and parse SSE events manually from chunks.</li>
+            <li>Add <code>X-Accel-Buffering: no</code> header if behind nginx to disable response buffering.</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>Why is SSE preferred over WebSocket for LLM text streaming?</strong>
+              <p>LLM text streaming is one-directional (server to client). SSE is purpose-built for this — it uses standard HTTP, works through all proxies and CDNs without configuration, and provides automatic reconnection. WebSocket's bidirectionality is unnecessary overhead for this use case.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>What horizontal scaling challenge does WebSocket introduce?</strong>
+              <p>WebSocket connections are stateful — a client is bound to a specific server instance. Scaling across multiple instances requires sticky sessions at the load balancer or a pub/sub system (Redis) so messages can be routed to the correct server instance regardless of which instance the client connected to.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>When should you choose WebSocket over SSE for an AI feature?</strong>
+              <p>When the client needs to send data to the server while the server is mid-stream — for example, voice AI where the user speaks while Claude is responding, or collaborative features where multiple users send simultaneous updates that all need to be reflected in real time.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaways</div>
+          <p>SSE = simple, HTTP-native, one-way, proxy-friendly. WebSocket = bidirectional, binary support, stateful. Default to SSE for AI text streaming. Use WebSocket for voice, collaborative, and bidirectional AI features.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="12-cors.html">
+        <div>
+          <div class="dir">Previous</div>
+          <div class="title">← CORS for AI APIs</div>
+        </div>
+      </a>
+      <a class="next" href="14-tracing-prompts-in-production.html">
+        <div>
+          <div class="dir">Next</div>
+          <div class="title">Tracing Prompts in Production →</div>
+        </div>
+      </a>
+    </nav>
+
+    <footer class="footer">
+      AI Genius · Pillar 5 / Byte 13 · Deploy AI · Open locally in a browser.
+    </footer>
+  </div>
+</body>
+</html>

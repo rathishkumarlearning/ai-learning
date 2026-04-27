@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Meta-Prompting — AI Genius Byte 17</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 17 · Pillar 2 · Prompt Engineering</div>
+          <h1>Meta-<span class="gradient">Prompting</span></h1>
+          <p>Use the LLM to improve its own prompts. Give it your task description, a weak prompt, and evaluation criteria — it returns a better prompt. APE (Automatic Prompt Engineer) formalizes this into an optimization loop that can find prompts that outperform human-written ones.</p>
+          <div class="formula">bad prompt → meta-prompt → improved prompt</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the loop</a>
+            <a class="btn" href="#quiz">Test yourself</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Meta-prompting loop showing task description feeding into prompt generator producing candidates evaluated and looped back">
+            <defs>
+              <marker id="metaArrow" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto">
+                <polygon points="0,0 7,2.5 0,5" fill="#ec4899"/>
+              </marker>
+            </defs>
+            <!-- Task description input -->
+            <rect x="120" y="14" width="140" height="36" rx="12" fill="rgba(139,92,246,0.2)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="190" y="37" text-anchor="middle" fill="#e9d5ff" font-size="11" font-weight="700">Task description</text>
+            <line x1="190" y1="50" x2="190" y2="72" stroke="#ec4899" stroke-width="1.5" marker-end="url(#metaArrow)"/>
+            <!-- Meta-prompt call -->
+            <rect x="80" y="74" width="220" height="44" rx="12" fill="rgba(236,72,153,0.12)" stroke="#ec4899" stroke-width="1.5"/>
+            <text x="190" y="96" text-anchor="middle" fill="#f9a8d4" font-size="11" font-weight="700">LLM: "Write a better prompt"</text>
+            <text x="190" y="110" text-anchor="middle" fill="#f472b6" font-size="9">meta-prompt call</text>
+            <line x1="190" y1="118" x2="190" y2="140" stroke="#ec4899" stroke-width="1.5" marker-end="url(#metaArrow)"/>
+            <!-- Candidate prompts -->
+            <rect x="40" y="142" width="300" height="44" rx="12" fill="rgba(59,130,246,0.12)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="190" y="162" text-anchor="middle" fill="#bfdbfe" font-size="11">Candidate prompt v1, v2, v3</text>
+            <text x="190" y="178" text-anchor="middle" fill="#7dd3fc" font-size="9">generated alternatives</text>
+            <line x1="190" y1="186" x2="190" y2="208" stroke="#ec4899" stroke-width="1.5" marker-end="url(#metaArrow)"/>
+            <!-- Evaluation -->
+            <rect x="80" y="210" width="220" height="44" rx="12" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="190" y="230" text-anchor="middle" fill="#fde68a" font-size="11">Evaluate on test cases</text>
+            <text x="190" y="246" text-anchor="middle" fill="#fcd34d" font-size="9">score each candidate</text>
+            <line x1="190" y1="254" x2="190" y2="276" stroke="#ec4899" stroke-width="1.5" marker-end="url(#metaArrow)"/>
+            <!-- Best prompt -->
+            <rect x="100" y="278" width="180" height="22" rx="10" fill="rgba(16,185,129,0.2)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="190" y="294" text-anchor="middle" fill="#86efac" font-size="10" font-weight="700">Best prompt (deploy)</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Manual prompt iteration is slow and intuition-based</div>
+          <p>Improving a prompt manually requires expertise, patience, and often luck. You tweak wording, test on examples, observe changes — but you're searching a vast space with human intuition as the only guide. Meta-prompting systematizes this search by using the LLM itself to generate and evaluate improvements.</p>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Approach</th><th>Speed</th><th>Quality ceiling</th><th>Scalability</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Manual prompt engineering</td><td>Slow (hours/days)</td><td>Limited by human intuition</td><td>Poor — one task at a time</td></tr>
+            <tr><td>Meta-prompting (manual loop)</td><td>Medium (minutes)</td><td>Higher — model sees patterns humans miss</td><td>Good — reusable process</td></tr>
+            <tr><td>APE (automated optimization)</td><td>Fast (automated)</td><td>Highest — systematic search</td><td>Excellent — automated pipeline</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">The model knows what works</div>
+          <p>LLMs have processed millions of prompts and responses during pretraining and fine-tuning. They have implicit knowledge of which phrasings tend to elicit which kinds of responses. Meta-prompting leverages this implicit knowledge: asking the model to write prompts is using its own expertise about how to communicate with itself.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">Weak prompt (human first draft)</div>
+            <div class="code"><span class="str">"Summarize this article."</span>
+
+<span class="cm"># Vague, no format, no length,
+# no audience context,
+# no structure requirement</span></div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">After meta-prompting</div>
+            <div class="code"><span class="str">"""Summarize the following article for
+a busy executive. Structure:
+1. Key decision (1 sentence)
+2. Why it matters (2 sentences)
+3. Action required (1 sentence)
+Total: max 80 words. No jargon."""</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>The Formal Definition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p><strong>Meta-prompting</strong> is using an LLM to generate or improve prompts for another LLM call (or itself). <strong>APE (Automatic Prompt Engineer)</strong> (Zhou et al. 2022) formalizes this: generate N candidate prompts, score each on a labeled eval set, select the top performers, and iterate. The key innovation is treating prompts as a learnable parameter in the same way neural architecture search treats hyperparameters.</p>
+        <table>
+          <thead>
+            <tr><th>Variant</th><th>Process</th><th>Best for</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Single-step meta-prompt</td><td>Ask model to rewrite one weak prompt</td><td>Quick improvement of known-bad prompts</td></tr>
+            <tr><td>APE</td><td>Generate N candidates → eval → select best</td><td>Production prompts where quality matters</td></tr>
+            <tr><td>DSPy</td><td>Optimizes full prompt chains with gradient-free search</td><td>Multi-step pipelines with complex prompts</td></tr>
+            <tr><td>Prompt mutation</td><td>Systematically vary components and A/B test</td><td>When you have online feedback signal</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>The Visual</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" role="img" aria-label="APE optimization loop showing score progression across iterations">
+            <defs>
+              <marker id="apeArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- APE loop -->
+            <text x="380" y="22" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="700">APE: Automatic Prompt Engineer loop</text>
+            <!-- Step 1: Initial prompt -->
+            <rect x="20" y="40" width="140" height="60" rx="14" fill="rgba(244,63,94,0.08)" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="90" y="64" text-anchor="middle" fill="#fca5a5" font-size="11" font-weight="700">Initial</text>
+            <text x="90" y="80" text-anchor="middle" fill="#fca5a5" font-size="11" font-weight="700">Prompt</text>
+            <text x="90" y="96" text-anchor="middle" fill="#64748b" font-size="9">Score: 0.61</text>
+            <line x1="160" y1="70" x2="198" y2="70" stroke="#22d3ee" stroke-width="2" marker-end="url(#apeArrow)"/>
+            <!-- Step 2: Generate candidates -->
+            <rect x="200" y="30" width="160" height="80" rx="14" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="280" y="56" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">Generate</text>
+            <text x="280" y="72" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">N Candidates</text>
+            <text x="280" y="92" text-anchor="middle" fill="#fcd34d" font-size="9">LLM writes N variations</text>
+            <text x="280" y="104" text-anchor="middle" fill="#fcd34d" font-size="9">of the prompt</text>
+            <line x1="360" y1="70" x2="398" y2="70" stroke="#22d3ee" stroke-width="2" marker-end="url(#apeArrow)"/>
+            <!-- Step 3: Evaluate -->
+            <rect x="400" y="30" width="160" height="80" rx="14" fill="rgba(59,130,246,0.1)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="480" y="56" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="700">Evaluate</text>
+            <text x="480" y="72" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="700">on eval set</text>
+            <text x="480" y="92" text-anchor="middle" fill="#7dd3fc" font-size="9">Score each on labeled</text>
+            <text x="480" y="106" text-anchor="middle" fill="#7dd3fc" font-size="9">test cases</text>
+            <line x1="560" y1="70" x2="598" y2="70" stroke="#22d3ee" stroke-width="2" marker-end="url(#apeArrow)"/>
+            <!-- Step 4: Select best -->
+            <rect x="600" y="30" width="140" height="80" rx="14" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="670" y="56" text-anchor="middle" fill="#86efac" font-size="11" font-weight="700">Select</text>
+            <text x="670" y="72" text-anchor="middle" fill="#86efac" font-size="11" font-weight="700">Best</text>
+            <text x="670" y="92" text-anchor="middle" fill="#6ee7b7" font-size="9">Score: 0.84</text>
+            <text x="670" y="106" text-anchor="middle" fill="#6ee7b7" font-size="9">+23% improvement</text>
+            <!-- Loop back arrow -->
+            <path d="M 670 110 Q 670 160 480 160 Q 290 160 210 130" fill="none" stroke="#8b5cf6" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#apeArrow)"/>
+            <text x="430" y="178" text-anchor="middle" fill="#a78bfa" font-size="10">Iterate: use best as new starting point</text>
+
+            <!-- Score progression chart -->
+            <text x="380" y="210" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="700">Score progression over iterations</text>
+            <line x1="80" y1="280" x2="680" y2="280" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
+            <line x1="80" y1="220" x2="80" y2="280" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
+            <polyline points="80,270 180,255 280,242 380,234 480,230 580,228 680,227" fill="none" stroke="#10b981" stroke-width="2.5"/>
+            <circle cx="80" cy="270" r="4" fill="#f43f5e"/>
+            <text x="80" y="294" text-anchor="middle" fill="#64748b" font-size="9">Iter 0</text>
+            <circle cx="280" cy="242" r="4" fill="#f59e0b"/>
+            <text x="280" y="294" text-anchor="middle" fill="#64748b" font-size="9">Iter 2</text>
+            <circle cx="480" cy="230" r="4" fill="#10b981"/>
+            <text x="480" y="294" text-anchor="middle" fill="#64748b" font-size="9">Iter 4</text>
+            <circle cx="680" cy="227" r="4" fill="#8b5cf6"/>
+            <text x="680" y="294" text-anchor="middle" fill="#64748b" font-size="9">Iter 6</text>
+            <text x="56" y="270" fill="#f43f5e" font-size="9">0.61</text>
+            <text x="56" y="227" fill="#8b5cf6" font-size="9">0.87</text>
+          </svg>
+          <p style="font-size:12px;color:var(--soft);margin-top:8px;text-align:center;">APE improves prompts iteratively. Score gains are steep in early iterations and flatten as the prompt approaches optimal. Typically 3–5 iterations is sufficient.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>The Code</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>A simple meta-prompt call: give the model the task description, a weak prompt, example failures, and ask for improvements with specific criteria.</p>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-blue">Simple meta-prompt</div>
+            <div class="code">meta_prompt = <span class="str">f"""I have a task: {task_description}
+
+My current prompt:
+{current_prompt}
+
+It produces these bad outputs:
+{failure_examples}
+
+Rewrite the prompt to fix these issues.
+Return only the new prompt."""</span>
+
+improved = client.messages.create(
+  model=<span class="str">"claude-opus-4-5"</span>,
+  messages=[{<span class="str">"role"</span>: <span class="str">"user"</span>,
+    <span class="str">"content"</span>: meta_prompt}],
+  max_tokens=<span class="num">1024</span>
+)</div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">APE with evaluation</div>
+            <div class="code"><span class="kw">def</span> <span class="fn">ape_optimize</span>(task, eval_set, n_candidates=<span class="num">5</span>, iterations=<span class="num">3</span>):
+  current = generate_initial_prompt(task)
+  <span class="kw">for</span> _ <span class="kw">in</span> range(iterations):
+    <span class="cm"># Generate N candidates</span>
+    candidates = generate_prompt_variants(
+      task, current, n=n_candidates
+    )
+    <span class="cm"># Score each on eval set</span>
+    scores = [evaluate_prompt(p, eval_set)
+              <span class="kw">for</span> p <span class="kw">in</span> candidates]
+    <span class="cm"># Select best as new baseline</span>
+    current = candidates[scores.index(max(scores))]
+    print(<span class="str">f"Best score: {max(scores):.3f}"</span>)
+  <span class="kw">return</span> current</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Under the Hood</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">Why LLMs are good prompt generators</div>
+          <p>LLMs were trained on vast corpora that include prompt engineering discussions, documentation, and examples of good prompts. They have implicit knowledge of patterns like "include examples," "specify output format," "give role context." When asked to improve a prompt, they apply this meta-knowledge systematically — often finding improvements that humans miss because they're non-obvious or counterintuitive.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 160" role="img" aria-label="Meta-prompting knowledge sources showing model knows effective prompting patterns">
+            <text x="380" y="22" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="700">What the model knows about effective prompting</text>
+            <rect x="30" y="40" width="140" height="100" rx="14" fill="rgba(59,130,246,0.1)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="100" y="62" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="700">Format</text>
+            <text x="100" y="80" text-anchor="middle" fill="#7dd3fc" font-size="9">XML tags, JSON</text>
+            <text x="100" y="96" text-anchor="middle" fill="#7dd3fc" font-size="9">schemas, bullets</text>
+            <text x="100" y="112" text-anchor="middle" fill="#7dd3fc" font-size="9">vs prose</text>
+            <rect x="200" y="40" width="140" height="100" rx="14" fill="rgba(139,92,246,0.1)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="270" y="62" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="700">Role</text>
+            <text x="270" y="80" text-anchor="middle" fill="#a78bfa" font-size="9">When roles help</text>
+            <text x="270" y="96" text-anchor="middle" fill="#a78bfa" font-size="9">which roles for</text>
+            <text x="270" y="112" text-anchor="middle" fill="#a78bfa" font-size="9">which tasks</text>
+            <rect x="370" y="40" width="140" height="100" rx="14" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="440" y="62" text-anchor="middle" fill="#86efac" font-size="11" font-weight="700">Constraints</text>
+            <text x="440" y="80" text-anchor="middle" fill="#6ee7b7" font-size="9">Length, format</text>
+            <text x="440" y="96" text-anchor="middle" fill="#6ee7b7" font-size="9">negative &amp; positive</text>
+            <text x="440" y="112" text-anchor="middle" fill="#6ee7b7" font-size="9">constraints</text>
+            <rect x="540" y="40" width="200" height="100" rx="14" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="640" y="62" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">Examples</text>
+            <text x="640" y="80" text-anchor="middle" fill="#fcd34d" font-size="9">When few-shot helps</text>
+            <text x="640" y="96" text-anchor="middle" fill="#fcd34d" font-size="9">how many examples</text>
+            <text x="640" y="112" text-anchor="middle" fill="#fcd34d" font-size="9">selection criteria</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Mental Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Using a master chef to critique your recipe</h3>
+        <p>You're a decent cook, but you ask a master chef to review your recipe and suggest improvements. They spot that your timing is off, suggest different spices, and recommend a technique you'd never heard of. Meta-prompting is the same: you're using an expert (the LLM) to review your work in its own domain.</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>bad prompt → meta-prompt → improved prompt. Provide: task description, current prompt, failure examples, and specific improvement criteria. Build an eval set to measure improvement objectively.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>Meta-Prompt Patterns</h2>
+        </div>
+      </div>
+      <div class="card">
+        <table>
+          <thead>
+            <tr><th>Pattern</th><th>When to use</th><th>Key input</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Failure-driven improvement</td><td>Known bad outputs to fix</td><td>Task + bad prompt + failure examples</td></tr>
+            <tr><td>Persona generation</td><td>Need a specialized system prompt</td><td>Role description + output examples</td></tr>
+            <tr><td>Constraint extraction</td><td>Complex requirements to systematize</td><td>Business rules + edge cases</td></tr>
+            <tr><td>Format optimization</td><td>Output format needs tuning</td><td>Current output + desired output</td></tr>
+            <tr><td>APE multi-candidate</td><td>High-stakes production prompt</td><td>Task + eval set + scoring function</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Decision Framework</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Use meta-prompting when</div>
+            <ul>
+              <li>Manual prompt tuning has plateaued.</li>
+              <li>You have labeled eval examples to measure improvement.</li>
+              <li>The prompt is critical (high volume, high stakes).</li>
+              <li>You want a systematic process instead of intuition-based tweaks.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Skip meta-prompting when</div>
+            <ul>
+              <li>You have no eval set to measure improvement — you're flying blind.</li>
+              <li>The task is simple and the prompt is already working well.</li>
+              <li>Evaluation criteria are subjective and can't be automated.</li>
+              <li>You need a one-time prompt rather than a recurring production asset.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — No eval set = no objective measure</div>
+          <p>Without a labeled test set, you can't tell if the meta-prompt improved the prompt or just changed it. Always build an eval set before starting meta-prompt optimization.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — Overfitting to eval set</div>
+          <p>APE can overfit to a small eval set, producing a prompt that scores perfectly on your 20 test cases but fails on production distributions. Use a held-out test set for final evaluation.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — Meta-prompt generates longer, not better</div>
+          <p>LLMs often make prompts longer and more verbose. This doesn't improve quality and adds token cost. Explicitly include "keep the prompt concise" and measure token count alongside quality score.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Interview question</div>
+          <p>You've applied APE and the score improved from 0.61 to 0.87 on your eval set. You deploy the new prompt and quality degrades. What went wrong?</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Meta-prompt design drill</div>
+          <p>Your email classification prompt has 70% accuracy on "urgent vs non-urgent." Write a meta-prompt that will help the LLM improve it. Include: task description, current prompt, 3 failure cases, and specific improvement criteria.</p>
+        </div>
+        <details>
+          <summary>Suggested meta-prompt structure</summary>
+          <div class="code">meta = <span class="str">"""You are a prompt engineering expert.
+Improve this email classification prompt.
+
+TASK: Classify emails as URGENT or NORMAL.
+
+CURRENT PROMPT:
+"Classify this email as URGENT or NORMAL."
+
+FAILURES (where current prompt is wrong):
+1. "Update your password by tomorrow" → wrong: NORMAL (should be URGENT)
+2. "CEO requires quarterly report asap" → wrong: NORMAL (should be URGENT)
+3. "FYI: server maintenance tonight" → wrong: URGENT (should be NORMAL)
+
+IMPROVEMENT CRITERIA:
+- Capture time-sensitive keywords and seniority signals
+- Distinguish "urgent" tone from "urgent" content
+- Max 3 sentences in the improved prompt
+- Keep a clear output format (single word)
+
+Return ONLY the improved prompt."""</span></div>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>What inputs does a meta-prompt need to generate useful prompt improvements?</strong>
+              <p>Task description, the current prompt, concrete failure examples (what went wrong and why), and specific improvement criteria. Without failure examples, the model has nothing to optimize against.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>What is APE and how does it differ from single-step meta-prompting?</strong>
+              <p>APE generates N candidate prompts, evaluates each on a labeled test set, selects the best, and iterates. Single-step meta-prompting produces one improved version. APE is a systematic search over the prompt space with objective evaluation.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>What is the most important prerequisite before running APE?</strong>
+              <p>A labeled evaluation set with clear scoring function. Without it, you can't measure whether the generated prompts are actually better — just different.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaway</div>
+          <p>bad prompt → meta-prompt → improved prompt. Provide task + failures + criteria. Build an eval set before optimizing. APE = automated N-candidate search. Prevent overfitting with a held-out test set.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="16-jailbreak-mitigation.html">
+        <div>
+          <div class="dir">Previous</div>
+          <div class="title">Jailbreak Mitigation</div>
+        </div>
+      </a>
+      <a class="next" href="18-prompt-evals.html">
+        <div>
+          <div class="dir">Next</div>
+          <div class="title">Prompt Evals</div>
+        </div>
+      </a>
+    </nav>
+
+    <footer class="footer">AI Genius · Pillar 2 / Byte 17 · Meta-Prompting</footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Context Engineering — AI Genius Byte 22</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 22 · Pillar 2 · Prompt Engineering</div>
+          <h1>Context <span class="gradient">Engineering</span></h1>
+          <p>Context engineering treats everything inside the context window — retrieved docs, examples, conversation history, tool outputs — as a first-class resource to curate, not just fill. Ordering, relevance, recency, and compression all determine whether the model finds the right information at inference time.</p>
+          <div class="formula">relevant context + task + few-shots = optimal window</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See context layout</a>
+            <a class="btn" href="#quiz">Test yourself</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Context window composition showing primacy, recency, and relevance zones">
+            <text x="190" y="22" text-anchor="middle" fill="#a78bfa" font-size="11" font-weight="700">Context Window Zones</text>
+            <!-- Primacy zone -->
+            <rect x="20" y="40" width="340" height="50" rx="10" fill="rgba(16,185,129,0.2)" stroke="#10b981" stroke-width="2"/>
+            <text x="190" y="60" text-anchor="middle" fill="#86efac" font-size="11" font-weight="700">PRIMACY ZONE (start of context)</text>
+            <text x="190" y="78" text-anchor="middle" fill="#6ee7b7" font-size="9">System prompt, persona, rules, task definition · Model attention strongest here</text>
+            <!-- Middle zone -->
+            <rect x="20" y="100" width="340" height="110" rx="10" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="190" y="120" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">MIDDLE ZONE (supporting content)</text>
+            <text x="190" y="138" text-anchor="middle" fill="#fcd34d" font-size="9">Retrieved docs ranked by relevance</text>
+            <text x="190" y="154" text-anchor="middle" fill="#fcd34d" font-size="9">Few-shot examples (3–6 ordered by difficulty)</text>
+            <text x="190" y="170" text-anchor="middle" fill="#fcd34d" font-size="9">Background knowledge, constraints</text>
+            <text x="190" y="186" text-anchor="middle" fill="#f59e0b" font-size="8">Attention is weakest here — use good retrieval</text>
+            <!-- Recency zone -->
+            <rect x="20" y="220" width="340" height="50" rx="10" fill="rgba(139,92,246,0.2)" stroke="#8b5cf6" stroke-width="2"/>
+            <text x="190" y="240" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="700">RECENCY ZONE (end of context)</text>
+            <text x="190" y="258" text-anchor="middle" fill="#a78bfa" font-size="9">User message, task, question · Model attention strongest at end</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">The model ignores the most relevant document buried in the middle</div>
+          <p>You retrieve 10 documents, concatenate them, and the model gives a wrong answer. The correct answer was in document 7. LLMs are known to attend strongly to the start and end of the context (primacy and recency effects) and weakly to the middle. Context engineering is the practice of designing context layout, ordering, and composition to maximize the probability that the model attends to the right information.</p>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Without context engineering</th><th>With context engineering</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Documents in retrieval order (arbitrary)</td><td>Documents sorted: most relevant at start or end</td></tr>
+            <tr><td>All retrieved content dumped verbatim</td><td>Compressed to key facts; boilerplate stripped</td></tr>
+            <tr><td>Task buried after 50k tokens of context</td><td>Task at the end (recency zone) — attended most strongly</td></tr>
+            <tr><td>Few-shot examples mixed with background docs</td><td>Examples separated with clear delimiters in order of complexity</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">Context is a curated exhibit, not a storage dump</div>
+          <p>Imagine presenting evidence to a judge. You wouldn't dump a 1,000-page archive and hope they find the key document. You'd select the 10 most relevant exhibits, label them clearly, and present the key question last so it's fresh in their mind when they deliberate. Context engineering applies the same principles: curate, label, order, and position for maximum cognitive impact.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">Context dump (unengineered)</div>
+            <div class="code"><span class="cm"># Raw concatenation, arbitrary order</span>
+messages = [
+  {<span class="str">"role"</span>: <span class="str">"system"</span>, <span class="str">"content"</span>: system_prompt},
+  {<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>:
+    doc1 + doc2 + <span class="str">"..."</span> + doc10 + <span class="str">"\n"</span>
+    + <span class="str">"Answer: "</span> + query}  <span class="cm"># task buried</span>
+]
+<span class="cm"># Most relevant doc might be #5 → lost in middle</span></div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Context engineered</div>
+            <div class="code"><span class="cm"># Structured, ordered, task at end</span>
+docs_by_relevance = sort_by_score(retrieved_docs)
+context = <span class="str">"\n\n"</span>.join(
+  <span class="str">f"[DOC {i+1}]\n{d}"</span>
+  <span class="kw">for</span> i, d <span class="kw">in</span> enumerate(docs_by_relevance[:5])
+)
+messages = [
+  {<span class="str">"role"</span>: <span class="str">"system"</span>, <span class="str">"content"</span>: system_prompt},
+  {<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>:
+    context + <span class="str">"\n\n---\n\nQuestion: "</span> + query}
+]
+<span class="cm"># Task at end → recency effect works for you</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>The Formal Definition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p><strong>Context engineering</strong> is the systematic design of the content, composition, ordering, and compression of the context window to maximize model performance on a given task. It encompasses retrieval quality, context layout (what goes where), few-shot example design, and information density — treating the context window as the primary interface between external knowledge and the model's in-context reasoning.</p>
+        <table>
+          <thead>
+            <tr><th>Principle</th><th>What to do</th><th>Why it works</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Primacy</td><td>Put role, rules, task definition at the very start</td><td>LLMs attend strongly to the beginning of context</td></tr>
+            <tr><td>Recency</td><td>Put the actual question/task at the very end</td><td>LLMs attend strongly to the end of context; question is freshest</td></tr>
+            <tr><td>Relevance ordering</td><td>Place most relevant retrieved docs first (after system)</td><td>Reduces "lost in the middle" failures</td></tr>
+            <tr><td>Clear delimiters</td><td>Use XML tags or headings to separate context sections</td><td>Model can locate and cite specific sections</td></tr>
+            <tr><td>Compression</td><td>Summarize or extract key facts from long documents</td><td>Higher information density per token</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>The Visual</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" role="img" aria-label="Optimal context window layout with attention heatmap overlay">
+            <defs>
+              <linearGradient id="attnGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" style="stop-color:#10b981;stop-opacity:0.9"/>
+                <stop offset="30%" style="stop-color:#f59e0b;stop-opacity:0.5"/>
+                <stop offset="50%" style="stop-color:#374151;stop-opacity:0.3"/>
+                <stop offset="70%" style="stop-color:#f59e0b;stop-opacity:0.5"/>
+                <stop offset="100%" style="stop-color:#8b5cf6;stop-opacity:0.9"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Attention heatmap bar -->
+            <text x="30" y="18" fill="#94a3b8" font-size="9">Attention strength →</text>
+            <rect x="20" y="25" width="20" height="255" rx="4" fill="url(#attnGrad)"/>
+
+            <!-- Context blocks -->
+            <!-- System prompt -->
+            <rect x="55" y="25" width="685" height="42" rx="10" fill="rgba(16,185,129,0.15)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="75" y="44" fill="#86efac" font-size="10" font-weight="700">SYSTEM PROMPT</text>
+            <text x="75" y="60" fill="#6ee7b7" font-size="9">Role, persona, rules, constraints, output format spec</text>
+            <text x="700" y="52" fill="#10b981" font-size="8" text-anchor="end">STRONG ATTENTION</text>
+
+            <!-- Most relevant doc -->
+            <rect x="55" y="75" width="685" height="42" rx="10" fill="rgba(59,130,246,0.12)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="75" y="94" fill="#93c5fd" font-size="10" font-weight="700">[DOC 1] Most relevant retrieved document</text>
+            <text x="75" y="110" fill="#7dd3fc" font-size="9">Highest cosine similarity to query — place close to system prompt</text>
+            <text x="700" y="102" fill="#3b82f6" font-size="8" text-anchor="end">GOOD ATTENTION</text>
+
+            <!-- Supporting docs middle -->
+            <rect x="55" y="125" width="685" height="70" rx="10" fill="rgba(30,41,59,0.5)" stroke="#475569" stroke-width="1" stroke-dasharray="4,2"/>
+            <text x="75" y="148" fill="#94a3b8" font-size="10" font-weight="700">[DOC 2–N] Supporting documents, few-shot examples, background</text>
+            <text x="75" y="165" fill="#64748b" font-size="9">Lower-relevance docs, conversation history summaries</text>
+            <text x="75" y="182" fill="#64748b" font-size="9">Compress these — low attention means they need to be dense</text>
+            <text x="700" y="168" fill="#64748b" font-size="8" text-anchor="end">WEAK ATTENTION</text>
+
+            <!-- Second most relevant doc -->
+            <rect x="55" y="203" width="685" height="42" rx="10" fill="rgba(59,130,246,0.12)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="75" y="222" fill="#93c5fd" font-size="10" font-weight="700">[DOC 2 alt] Second-most-relevant (sandwich strategy)</text>
+            <text x="75" y="238" fill="#7dd3fc" font-size="9">Some engineers use "sandwich": best doc first AND last in content zone</text>
+
+            <!-- User question — recency -->
+            <rect x="55" y="253" width="685" height="26" rx="10" fill="rgba(139,92,246,0.2)" stroke="#8b5cf6" stroke-width="2"/>
+            <text x="75" y="270" fill="#c4b5fd" font-size="10" font-weight="700">USER QUESTION — placed LAST for maximum recency effect</text>
+            <text x="700" y="270" fill="#8b5cf6" font-size="8" text-anchor="end">STRONG ATTENTION</text>
+          </svg>
+          <p style="font-size:12px;color:var(--soft);margin-top:8px;text-align:center;">Primacy + recency are free performance gains: put system instructions first, user question last. Most relevant docs adjacent to the anchors.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>The Code</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>Context engineering for a RAG chatbot: sort by relevance, label with XML tags, task at end.</p>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-blue">Context builder with XML tagging</div>
+            <div class="code"><span class="kw">def</span> <span class="fn">build_context</span>(
+    docs: list[dict],  <span class="cm"># [{text, score, title}]</span>
+    query: str,
+    budget: int = <span class="num">40_000</span>
+) -&gt; str:
+  <span class="cm"># Sort: most relevant first</span>
+  docs = sorted(docs, key=<span class="kw">lambda</span> d: d[<span class="str">"score"</span>],
+                reverse=<span class="kw">True</span>)
+  <span class="cm"># Greedily build context with XML labels</span>
+  parts, used = [], <span class="num">0</span>
+  <span class="kw">for</span> i, doc <span class="kw">in</span> enumerate(docs):
+    block = <span class="str">f"&lt;doc id='{i+1}' title='{doc['title']}'&gt;\n{doc['text']}\n&lt;/doc&gt;"</span>
+    toks = count_tokens(block)
+    <span class="kw">if</span> used + toks &gt; budget: <span class="kw">break</span>
+    parts.append(block)
+    used += toks
+  ctx = <span class="str">"\n\n"</span>.join(parts)
+  <span class="cm"># Task at the END (recency effect)</span>
+  <span class="kw">return</span> ctx + <span class="str">f"\n\n&lt;question&gt;{query}&lt;/question&gt;"</span></div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Few-shot example ordering</div>
+            <div class="code"><span class="kw">def</span> <span class="fn">order_few_shots</span>(examples: list[dict]) -&gt; list[dict]:
+  <span class="cm">"""Order few-shots: easiest → hardest.
+  Rationale: model builds reasoning pattern
+  progressively. Hard examples last = closer
+  to task = better attended (recency)."""</span>
+  <span class="kw">return</span> sorted(examples,
+    key=<span class="kw">lambda</span> e: e.get(<span class="str">"difficulty"</span>, <span class="num">0</span>))
+
+<span class="cm"># Separate few-shots from retrieved docs</span>
+<span class="cm"># with clear structural delimiters</span>
+FEW_SHOT_BLOCK = <span class="str">"""
+&lt;examples&gt;
+{examples}
+&lt;/examples&gt;
+"""</span>
+RETRIEVED_BLOCK = <span class="str">"""
+&lt;knowledge_base&gt;
+{docs}
+&lt;/knowledge_base&gt;
+"""</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Under the Hood</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">Lost in the middle: why position matters</div>
+          <p>Liu et al. (2023) showed that LLMs perform best when relevant information appears at the very beginning or very end of the context. Performance degrades significantly for content in the middle, especially for contexts &gt;16k tokens. This is due to how attention patterns in transformer models distribute over long sequences — middle positions accumulate less attention weight. Practical fix: place your most critical content at primacy or recency positions, never in the middle.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 160" role="img" aria-label="Lost in the middle graph showing performance vs document position">
+            <text x="380" y="18" text-anchor="middle" fill="#a78bfa" font-size="10" font-weight="700">Performance vs. Relevant Document Position (Lost in the Middle, Liu et al. 2023)</text>
+            <!-- Axes -->
+            <line x1="60" y1="130" x2="720" y2="130" stroke="#334155" stroke-width="1.5"/>
+            <line x1="60" y1="30" x2="60" y2="130" stroke="#334155" stroke-width="1.5"/>
+            <text x="390" y="150" text-anchor="middle" fill="#64748b" font-size="9">Position of relevant document in context (1=first, 20=last)</text>
+            <text x="20" y="85" fill="#64748b" font-size="9" transform="rotate(-90, 20, 85)">Accuracy</text>
+            <!-- Curve: high at start, dips in middle, high at end -->
+            <polyline points="60,38 100,44 160,68 220,86 280,92 340,94 400,92 460,88 520,80 580,68 640,50 700,40 720,38"
+              fill="none" stroke="#22d3ee" stroke-width="2.5"/>
+            <!-- Labels -->
+            <circle cx="60" cy="38" r="5" fill="#10b981"/>
+            <text x="65" y="34" fill="#86efac" font-size="8">High (primacy)</text>
+            <circle cx="340" cy="94" r="5" fill="#f43f5e"/>
+            <text x="305" y="110" fill="#fca5a5" font-size="8">Low (middle)</text>
+            <circle cx="720" cy="38" r="5" fill="#10b981"/>
+            <text x="670" y="34" fill="#86efac" font-size="8">High (recency)</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Mental Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>The context window is a stage — position matters</h3>
+        <p>Imagine a theatrical production. The stage manager's directions (system prompt) go first — everyone hears them before the performance begins. The main act (user question) closes the show — audiences remember the finale best. Supporting cast (retrieved docs, examples) fills the middle, but the director makes sure the most important supporting actor is on stage first, not buried in act 3. Context engineering is stage direction for the transformer.</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>relevant context + task + few-shots = optimal window. Rule: system prompt first, task/question last. Relevance order for docs (best first or sandwich). XML tags to label sections. Compress middle content — attention is weakest there. Few-shots: easiest to hardest, hardest last = closest to task.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>Context Engineering Checklist</h2>
+        </div>
+      </div>
+      <div class="card">
+        <table>
+          <thead>
+            <tr><th>Element</th><th>Placement</th><th>Compression</th><th>Delimiter</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>System prompt + persona</td><td>First (primacy)</td><td>None — keep concise</td><td>Implicit (system role)</td></tr>
+            <tr><td>Most relevant retrieved doc</td><td>Immediately after system</td><td>Extract key facts if long</td><td>&lt;doc id="1"&gt;...&lt;/doc&gt;</td></tr>
+            <tr><td>Few-shot examples</td><td>Before task, after docs</td><td>Keep full fidelity</td><td>&lt;examples&gt;...&lt;/examples&gt;</td></tr>
+            <tr><td>Conversation history</td><td>Before task</td><td>Sliding window + summary</td><td>Role-structured messages</td></tr>
+            <tr><td>Lower-relevance docs</td><td>Middle (compressed)</td><td>Summary or key sentences</td><td>&lt;doc id="N"&gt;...&lt;/doc&gt;</td></tr>
+            <tr><td>User task / question</td><td>Last (recency)</td><td>None</td><td>&lt;question&gt;...&lt;/question&gt;</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Decision Framework</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Context engineering best practices</div>
+            <ul>
+              <li>System prompt first, user question last — always use primacy + recency.</li>
+              <li>Label every context section with XML tags for model citations.</li>
+              <li>Sort retrieved docs by relevance — never by recency or arbitrary order.</li>
+              <li>Few-shots: easiest first, hardest last — hardest is closest to the task.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Context engineering anti-patterns</div>
+            <ul>
+              <li>Burying the actual question in the middle of 50k tokens of context.</li>
+              <li>Mixing retrieved docs and few-shot examples without delimiters.</li>
+              <li>Appending documents in retrieval order (often recency of creation, not relevance).</li>
+              <li>Long verbatim documents in the middle — compress or the model loses the signal.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — Task buried in long preamble</div>
+          <p>When the actual question appears after 100k tokens of retrieved content, the model may produce an answer that ignores the question and instead describes the documents. Put the question last so it's the final thing the model "reads" before generating. This is the single highest-ROI context layout change.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — Unlabeled context sections</div>
+          <p>When the model can't distinguish between retrieved document content and few-shot examples, it may treat examples as facts or treat documents as instructions. XML delimiters (&lt;doc&gt;, &lt;examples&gt;, &lt;instructions&gt;) give the model structural landmarks to parse the context correctly.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — Retrieval quality as context quality ceiling</div>
+          <p>Context engineering can only help you use the content you retrieve. If retrieval returns irrelevant documents, no amount of ordering or compression will fix the answer quality. Context engineering and retrieval quality (embedding model, chunk size, top-k) are joint levers — improve both.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Interview question</div>
+          <p>You have a 32k context window, a system prompt of 1k, and 20 retrieved documents averaging 2k tokens each. Describe your complete context engineering strategy: what goes where, how you handle the token budget, and how you test your layout's effectiveness.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Context layout drill</div>
+          <p>You're building a legal Q&amp;A system. You have: a 2k-token system prompt, 5 retrieved clauses at 1.5k tokens each, 3 few-shot examples at 400 tokens each, user question at 120 tokens. Context limit: 16k, output reserve: 2k. Design the complete context layout, including what order sections appear and what compression you'd apply if the total exceeds the budget.</p>
+        </div>
+        <details>
+          <summary>Suggested layout</summary>
+          <ul>
+            <li><strong>Token accounting:</strong> 2k (system) + 7.5k (5 clauses) + 1.2k (3 examples) + 0.12k (question) + 2k (output) = 12.82k. Fits in 16k with 3.2k to spare.</li>
+            <li><strong>Layout order:</strong> system prompt → most relevant clause (XML tagged) → supporting clauses 2–5 → &lt;examples&gt; block (easiest to hardest) → &lt;question&gt; block last.</li>
+            <li><strong>If over budget:</strong> Compress clauses 3–5 to 3-sentence summaries (saves ~3k). Never compress clause 1 (most relevant) or examples (need full fidelity). Never compress the question.</li>
+            <li><strong>Testing:</strong> Measure citation accuracy — does the model cite the correct clause? Run eval with relevant clause in positions 1, 3, 5 to measure lost-in-middle effect on your specific model.</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>What is the "lost in the middle" problem?</strong>
+              <p>LLMs attend strongly to content at the beginning and end of the context (primacy and recency effects) but weakly to content in the middle. Relevant information placed in the middle of a long context leads to significantly lower task performance (Liu et al., 2023).</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>Where should the user's actual question be placed in the context?</strong>
+              <p>At the very end of the context — the recency zone — so it receives the strongest attention when the model begins generating. Placing the question in the middle of a long context is the most common context engineering mistake.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>Why use XML tags to delimit context sections?</strong>
+              <p>XML delimiters (&lt;doc&gt;, &lt;examples&gt;, &lt;question&gt;) give the model structural landmarks to distinguish between document content, examples, and the task. This improves citation accuracy and prevents the model from treating retrieved facts as instructions or vice versa.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaway</div>
+          <p>relevant context + task + few-shots = optimal window. System prompt first, task last. Relevance-sorted docs, XML-labeled sections, easiest-to-hardest few-shots. Compress middle content. Lost in the middle is real — put the critical signal at primacy or recency positions.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="21-token-budgeting.html">
+        <div>
+          <div class="dir">Previous</div>
+          <div class="title">Token Budgeting</div>
+        </div>
+      </a>
+      <a class="next" href="24-cost-optimization-for-prompts.html">
+        <div>
+          <div class="dir">Next</div>
+          <div class="title">Cost Optimization for Prompts</div>
+        </div>
+      </a>
+    </nav>
+
+    <footer class="footer">AI Genius · Pillar 2 / Byte 22 · Context Engineering</footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Open vs Closed Models — AI Genius Byte 15</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#tradeoffs">Tradeoffs</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 15 · Pillar 1 · AI Foundations</div>
+          <h1>Open vs <span class="gradient">Closed Models</span></h1>
+          <p>Open models (Llama, Mistral, Falcon) release model weights publicly. Closed models (GPT-4, Claude, Gemini) are accessible only via API. The choice affects cost, control, capability, privacy, and operational complexity. Neither is universally better — context determines the right choice.</p>
+          <div class="formula">open: self-host weights · closed: API call</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the comparison</a>
+            <a class="btn" href="#tradeoffs">Tradeoffs matrix</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 270" role="img" aria-label="Hero diagram contrasting open model self-hosting architecture with closed model API call architecture">
+            <rect x="20" y="20" width="320" height="230" rx="18" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.1)" stroke-width="1.5"/>
+            <text x="180" y="44" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="900">Two Access Paradigms</text>
+
+            <!-- Open model -->
+            <rect x="30" y="56" width="140" height="170" rx="14" fill="rgba(16,185,129,0.07)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="100" y="80" text-anchor="middle" fill="#6ee7b7" font-size="12" font-weight="900">Open Model</text>
+            <text x="100" y="96" text-anchor="middle" fill="#64748b" font-size="9">Llama · Mistral · Falcon</text>
+            <rect x="46" y="106" width="108" height="24" rx="6" fill="rgba(16,185,129,0.15)"/>
+            <text x="100" y="122" text-anchor="middle" fill="#6ee7b7" font-size="9">Download weights</text>
+            <rect x="46" y="136" width="108" height="24" rx="6" fill="rgba(16,185,129,0.15)"/>
+            <text x="100" y="152" text-anchor="middle" fill="#6ee7b7" font-size="9">Your GPU / cloud</text>
+            <rect x="46" y="166" width="108" height="24" rx="6" fill="rgba(16,185,129,0.15)"/>
+            <text x="100" y="182" text-anchor="middle" fill="#6ee7b7" font-size="9">Full control</text>
+            <text x="100" y="210" text-anchor="middle" fill="#fde68a" font-size="9">✓ Privacy ✓ Cost control</text>
+            <text x="100" y="222" text-anchor="middle" fill="#fda4af" font-size="9">✗ Ops burden ✗ ≤ frontier</text>
+
+            <!-- Closed model -->
+            <rect x="190" y="56" width="140" height="170" rx="14" fill="rgba(139,92,246,0.07)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="260" y="80" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="900">Closed Model</text>
+            <text x="260" y="96" text-anchor="middle" fill="#64748b" font-size="9">GPT-4 · Claude · Gemini</text>
+            <rect x="206" y="106" width="108" height="24" rx="6" fill="rgba(139,92,246,0.15)"/>
+            <text x="260" y="122" text-anchor="middle" fill="#c4b5fd" font-size="9">API call (HTTPS)</text>
+            <rect x="206" y="136" width="108" height="24" rx="6" fill="rgba(139,92,246,0.15)"/>
+            <text x="260" y="152" text-anchor="middle" fill="#c4b5fd" font-size="9">Provider's infra</text>
+            <rect x="206" y="166" width="108" height="24" rx="6" fill="rgba(139,92,246,0.15)"/>
+            <text x="260" y="182" text-anchor="middle" fill="#c4b5fd" font-size="9">No infra mgmt</text>
+            <text x="260" y="210" text-anchor="middle" fill="#fde68a" font-size="9">✓ Frontier quality ✓ Simple</text>
+            <text x="260" y="222" text-anchor="middle" fill="#fda4af" font-size="9">✗ Data leaves premises</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Why the wrong choice is expensive</div>
+          <p>A healthcare company that chooses a closed API for patient records discovers it's violating HIPAA when patient data is sent to an external API. A startup that builds on open models discovers their small team can't maintain the GPU infrastructure, model updates, and fine-tuning pipeline. Both mistakes cost months and significant money to undo.</p>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Wrong choice</th><th>Consequence</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Closed API for regulated data</td><td>Data sovereignty / compliance failure (HIPAA, GDPR)</td></tr>
+            <tr><td>Open model without ops team</td><td>Model serving latency, GPU costs, version management overhead</td></tr>
+            <tr><td>Open model for frontier tasks</td><td>Quality gap vs GPT-4/Claude on complex reasoning</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">The core idea</div>
+          <p>"Open" means the weights are publicly available — you can download and run the model yourself. "Closed" means the weights are proprietary and you access them only via API. "Open" does not mean free (inference still costs compute), and "closed" does not mean worse (frontier models are all closed).</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-green">Open (Llama, Mistral)</div>
+            <p>Download weights, run on your infrastructure. Fine-tune however you want. No data leaves your premises. But you own the ops burden, hardware costs, and model management.</p>
+            <div class="chips">
+              <span class="chip">weights public</span>
+              <span class="chip">self-host</span>
+              <span class="chip">full control</span>
+            </div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-blue">Closed (GPT-4, Claude)</div>
+            <p>Send prompt via HTTPS, get response. No infra to manage. But data goes to provider's servers, you pay per token, and you're dependent on their API availability.</p>
+            <div class="chips">
+              <span class="chip">API only</span>
+              <span class="chip">no infra</span>
+              <span class="chip">token pricing</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>The Formal Definition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p><strong>Open-weight model</strong>: Model weights are released publicly under a license (often commercial-friendly like Meta's Llama license). Anyone can download, run, fine-tune, and deploy. Training data and code may or may not be open.</p>
+        <p><strong>Closed model</strong>: Weights are proprietary. Access is only via API. Provider controls availability, pricing, updates, and terms of service.</p>
+        <p><strong>Open source AI</strong>: Strictest definition — weights, training code, training data, and evaluation code are all public. Few models meet this bar (Pythia, OLMo).</p>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>The Visual</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" role="img" aria-label="Quality vs control tradeoff matrix showing closed models higher quality closed control versus open models lower quality but full control">
+            <text x="380" y="28" text-anchor="middle" fill="#94a3b8" font-size="14" font-weight="900">Open vs Closed: Quality × Control Matrix</text>
+
+            <!-- Axes -->
+            <line x1="100" y1="260" x2="700" y2="260" stroke="rgba(255,255,255,0.15)" stroke-width="2"/>
+            <line x1="100" y1="260" x2="100" y2="50" stroke="rgba(255,255,255,0.15)" stroke-width="2"/>
+            <text x="400" y="282" text-anchor="middle" fill="#64748b" font-size="11">Control &amp; Privacy →</text>
+            <text x="40" y="155" fill="#64748b" font-size="11" transform="rotate(-90 40 155)">Model Quality →</text>
+            <text x="100" y="46" fill="#64748b" font-size="9">High</text>
+            <text x="100" y="262" fill="#64748b" font-size="9">Low</text>
+            <text x="96" y="262" fill="#64748b" font-size="9">←</text>
+            <text x="695" y="262" fill="#64748b" font-size="9">High</text>
+
+            <!-- Closed model zone -->
+            <rect x="120" y="64" width="220" height="100" rx="14" fill="rgba(139,92,246,0.1)" stroke="#8b5cf6" stroke-width="2"/>
+            <text x="230" y="106" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="900">Closed Models</text>
+            <text x="230" y="124" text-anchor="middle" fill="#94a3b8" font-size="10">GPT-4o, Claude 3.5, Gemini</text>
+            <text x="230" y="140" text-anchor="middle" fill="#64748b" font-size="10">High quality · Low control</text>
+            <text x="230" y="154" text-anchor="middle" fill="#64748b" font-size="10">Data leaves premises · Token pricing</text>
+
+            <!-- Open model zone -->
+            <rect x="440" y="130" width="240" height="110" rx="14" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="2"/>
+            <text x="560" y="170" text-anchor="middle" fill="#6ee7b7" font-size="12" font-weight="900">Open Models</text>
+            <text x="560" y="188" text-anchor="middle" fill="#94a3b8" font-size="10">Llama 3, Mistral, Falcon</text>
+            <text x="560" y="204" text-anchor="middle" fill="#64748b" font-size="10">Lower quality · Full control</text>
+            <text x="560" y="218" text-anchor="middle" fill="#64748b" font-size="10">Data stays on-prem · GPU costs</text>
+
+            <!-- Quality gap arrow -->
+            <line x1="340" y1="160" x2="440" y2="180" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="5,3"/>
+            <text x="390" y="158" text-anchor="middle" fill="#fde68a" font-size="9">Quality gap</text>
+            <text x="390" y="170" text-anchor="middle" fill="#64748b" font-size="9">shrinking in 2024–25</text>
+          </svg>
+          <p style="font-size:12px; color:var(--soft); margin-top:8px; text-align:center;">Closed models dominate frontier quality; open models provide maximum control. The quality gap is rapidly narrowing as open models improve.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="tradeoffs">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>Tradeoff Matrix</h2>
+        </div>
+      </div>
+      <div class="card">
+        <table>
+          <thead>
+            <tr><th>Dimension</th><th>Open models</th><th>Closed models</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Frontier quality</td><td>Good but behind (closing gap)</td><td>State of the art (GPT-4, Claude 3.5)</td></tr>
+            <tr><td>Cost at scale</td><td>Low per-token (own GPU) or managed API</td><td>Token pricing adds up at volume</td></tr>
+            <tr><td>Data privacy</td><td>Full — data never leaves your infra</td><td>Data sent to provider's servers</td></tr>
+            <tr><td>Customization</td><td>Full fine-tuning, architecture changes</td><td>Limited fine-tuning via API</td></tr>
+            <tr><td>Ops complexity</td><td>High — you manage serving, scaling, updates</td><td>None — provider handles all infra</td></tr>
+            <tr><td>Compliance</td><td>Easier for regulated industries</td><td>May violate HIPAA, GDPR, SOC2 requirements</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Under the Hood</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">Open weight ≠ open source</div>
+          <p>Meta's Llama 3.1 provides weights but under a custom license restricting uses above 700M monthly users. Mistral's models have various licenses. True open-source AI (OLMo, Pythia) releases everything — weights, training code, and training data. Understanding the license is essential before building a product on any "open" model.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 140" role="img" aria-label="Openness spectrum from fully proprietary closed API to open weights commercial license to full open source with training data">
+            <text x="380" y="22" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="900">The Openness Spectrum</text>
+            <line x1="60" y1="80" x2="700" y2="80" stroke="rgba(255,255,255,0.2)" stroke-width="3" stroke-linecap="round"/>
+            <!-- Points -->
+            <circle cx="120" cy="80" r="10" fill="#f43f5e"/>
+            <text x="120" y="106" text-anchor="middle" fill="#fda4af" font-size="9" font-weight="700">Fully Closed</text>
+            <text x="120" y="118" text-anchor="middle" fill="#64748b" font-size="8">GPT-4</text>
+
+            <circle cx="310" cy="80" r="10" fill="#8b5cf6"/>
+            <text x="310" y="106" text-anchor="middle" fill="#c4b5fd" font-size="9" font-weight="700">Weights + Restrict</text>
+            <text x="310" y="118" text-anchor="middle" fill="#64748b" font-size="8">Llama 3</text>
+
+            <circle cx="500" cy="80" r="10" fill="#22d3ee"/>
+            <text x="500" y="106" text-anchor="middle" fill="#67e8f9" font-size="9" font-weight="700">Weights + Apache/MIT</text>
+            <text x="500" y="118" text-anchor="middle" fill="#64748b" font-size="8">Mistral 7B</text>
+
+            <circle cx="660" cy="80" r="10" fill="#10b981"/>
+            <text x="660" y="106" text-anchor="middle" fill="#6ee7b7" font-size="9" font-weight="700">Full Open Source</text>
+            <text x="660" y="118" text-anchor="middle" fill="#64748b" font-size="8">OLMo, Pythia</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Mental Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>SaaS vs self-hosted software</h3>
+        <p>Choosing between closed and open models is exactly like choosing between SaaS (like Salesforce) and self-hosted software (like open-source CRM). SaaS: instant, no ops, vendor-managed, higher per-seat cost, data goes to vendor. Self-hosted: full control, data on-prem, lower per-use cost at scale, but you own the infra, upgrades, and reliability.</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>Open = self-host weights: privacy, control, ops burden. Closed = API: simplicity, frontier quality, data leaves premises. Default to closed for prototyping, consider open for scale, regulated data, or when you need fine-tuning flexibility. Verify the license before building a product.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>Leading Models (2025)</h2>
+        </div>
+      </div>
+      <div class="card">
+        <table>
+          <thead>
+            <tr><th>Model</th><th>Type</th><th>License</th><th>Typical use</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>GPT-4o / o3</td><td>Closed</td><td>Proprietary</td><td>Frontier reasoning, multimodal</td></tr>
+            <tr><td>Claude 3.5 Sonnet</td><td>Closed</td><td>Proprietary</td><td>Long context, enterprise safety</td></tr>
+            <tr><td>Llama 3.1 70B / 405B</td><td>Open</td><td>Llama 3 (custom)</td><td>Self-hosted, fine-tuning, high volume</td></tr>
+            <tr><td>Mistral 7B / Mixtral 8x7B</td><td>Open</td><td>Apache 2.0</td><td>Commercial deployment, EU-focused</td></tr>
+            <tr><td>Gemma 2 9B</td><td>Open</td><td>Gemma ToS</td><td>Efficient on-device / edge deployment</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Decision Framework</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Choose open when</div>
+            <ul>
+              <li>Data privacy is non-negotiable (healthcare, finance, legal).</li>
+              <li>Volume is high enough that per-token API cost exceeds GPU cost.</li>
+              <li>You need deep customization beyond API fine-tuning.</li>
+              <li>Team has AI infrastructure expertise to manage serving.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Choose closed when</div>
+            <ul>
+              <li>Prototyping — minimize time to first working demo.</li>
+              <li>Frontier task quality is required (complex reasoning, vision).</li>
+              <li>Team lacks AI infra expertise.</li>
+              <li>Data volume is low; per-token cost is manageable.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1</div>
+          <p>Assuming open = free. Running Llama 3 70B requires significant GPU compute (at least 2× A100 80GB). Managed inference APIs for open models (Groq, Together AI, Fireworks) still charge per token — often similar to or higher than closed model APIs for the same quality tier.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2</div>
+          <p>Not reading the license. "Open" models have varying licenses. Llama 3 prohibits certain commercial uses above 700M monthly users. Some "open" models prohibit military use, competing AI services, or require attribution.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3</div>
+          <p>Benchmarking closed vs open at a point in time. The quality gap changes rapidly — a 6-month-old comparison may be outdated. Llama 3.1 405B is competitive with GPT-4 on many benchmarks as of 2024. Evaluate on your specific task before making infrastructure decisions.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Architecture choice drill</div>
+          <p>Make a build vs buy recommendation for each scenario and justify it.</p>
+          <ul>
+            <li>A 5-person startup building a general-purpose writing assistant for consumers</li>
+            <li>A hospital system analyzing medical records to detect billing anomalies</li>
+            <li>A large enterprise running 50M LLM calls per day for internal search</li>
+          </ul>
+        </div>
+        <details>
+          <summary>Suggested answers</summary>
+          <ul>
+            <li>Startup writing assistant: Closed API (GPT-4o / Claude) — small team, frontier quality needed, no infra expertise required, per-token cost manageable at early scale</li>
+            <li>Hospital system: Open model self-hosted (Llama 3 70B on-prem) — HIPAA compliance requires data to stay on-premises; invest in infra or use a HIPAA-BAA-covered cloud deployment</li>
+            <li>Large enterprise 50M calls/day: Open model or hybrid — at 50M calls/day, API pricing ($1–15/1M tokens) becomes very expensive; GPU investment pays off; consider open model for high-volume standard tasks, closed for complex reasoning</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>What is the key privacy difference between open and closed models?</strong>
+              <p>With open models, you run the weights on your own infrastructure — data never leaves your premises. With closed models, your prompt and data are sent to the provider's servers for each API call.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>Why is "open = free" a misconception?</strong>
+              <p>Running large open-weight models requires significant GPU compute, which costs money. Managed API services for open models also charge per token. The "free" part is the weights — the inference compute is never free.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>When does choosing an open model over a closed API make economic sense?</strong>
+              <p>When request volume is high enough that the total per-token API cost exceeds the cost of buying/renting GPUs to self-host the model. This typically kicks in at millions of tokens per day at current pricing.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaway</div>
+          <p>Open = self-host weights: full control, data stays on-prem, ops burden, license restrictions. Closed = API: no infra, frontier quality, data leaves premises, token pricing. Choose based on privacy requirements, volume, team expertise, and task quality needs. Always read the license.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="14-foundation-models.html">
+        <span>←</span>
+        <div>
+          <div class="dir">Previous</div>
+          <div class="title">Foundation Models</div>
+        </div>
+      </a>
+      <a class="next" href="16-multimodal-ai.html">
+        <div>
+          <div class="dir">Next</div>
+          <div class="title">Multimodal AI</div>
+        </div>
+        <span>→</span>
+      </a>
+    </nav>
+
+    <footer class="footer">
+      AI Genius · Pillar 1 / Byte 15 · AI Foundations
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Conversational Memory — AI Genius Byte 13</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#code">Code</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 13 · Pillar 4 · Build AI Apps</div>
+          <h1>Conversational <span class="gradient">Memory</span></h1>
+          <p>Persistent chat memory means users pick up where they left off — even days later. The challenge: keep context relevant without hitting token limits or leaking one user's data to another. Buffer windows, token-limited history, summarization, entity extraction, and Redis/Postgres storage each solve a different piece of this puzzle.</p>
+          <div class="formula">history → token count → trim/summarize → inject as context</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the architecture</a>
+            <a class="btn" href="#code">View the code</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Conversational memory architecture hero">
+            <defs>
+              <marker id="cmArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- Session A -->
+            <rect x="14" y="20" width="160" height="50" rx="14" fill="rgba(34,211,238,0.12)" stroke="#22d3ee" stroke-width="1.5"/>
+            <text x="94" y="40" text-anchor="middle" fill="#67e8f9" font-size="10" font-weight="900">Session Today</text>
+            <text x="94" y="56" text-anchor="middle" fill="#a5f3fc" font-size="8">user types new message</text>
+
+            <!-- Memory load -->
+            <rect x="14" y="100" width="160" height="80" rx="14" fill="rgba(139,92,246,0.12)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="94" y="124" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="900">Load Memory</text>
+            <text x="94" y="142" text-anchor="middle" fill="#ddd6fe" font-size="8">summary of past sessions</text>
+            <text x="94" y="158" text-anchor="middle" fill="#ddd6fe" font-size="8">entity facts</text>
+            <text x="94" y="170" text-anchor="middle" fill="#ddd6fe" font-size="8">recent buffer (last 5)</text>
+
+            <!-- Storage -->
+            <rect x="200" y="60" width="160" height="200" rx="14" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="280" y="86" text-anchor="middle" fill="#86efac" font-size="10" font-weight="900">Persistent Store</text>
+            <rect x="216" y="100" width="128" height="24" rx="8" fill="rgba(255,255,255,0.06)"/>
+            <text x="280" y="116" text-anchor="middle" fill="#d1fae5" font-size="8">Redis: session buffer</text>
+            <rect x="216" y="132" width="128" height="24" rx="8" fill="rgba(255,255,255,0.06)"/>
+            <text x="280" y="148" text-anchor="middle" fill="#d1fae5" font-size="8">Postgres: summaries</text>
+            <rect x="216" y="164" width="128" height="24" rx="8" fill="rgba(255,255,255,0.06)"/>
+            <text x="280" y="180" text-anchor="middle" fill="#d1fae5" font-size="8">pgvector: embeddings</text>
+            <rect x="216" y="196" width="128" height="24" rx="8" fill="rgba(255,255,255,0.06)"/>
+            <text x="280" y="212" text-anchor="middle" fill="#d1fae5" font-size="8">entities: JSON facts</text>
+
+            <!-- LLM call -->
+            <rect x="60" y="220" width="110" height="50" rx="14" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="115" y="248" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="900">LLM + Context</text>
+
+            <line x1="94" y1="70" x2="94" y2="100" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#cmArrow)"/>
+            <line x1="174" y1="140" x2="200" y2="140" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#cmArrow)"/>
+            <line x1="200" y1="180" x2="174" y2="180" stroke="#ec4899" stroke-width="1.5" stroke-dasharray="3" marker-end="url(#cmArrow)"/>
+            <line x1="115" y1="180" x2="115" y2="220" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#cmArrow)"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 1</div><h2>The Pain</h2></div></div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Why session-only memory disappoints users</div>
+          <p>A user sets up their preferences, tells the assistant their name and goals, then closes the tab. The next day they return and have to start from scratch. Without persistent memory, every session feels like meeting a stranger. Persistent memory is the difference between a tool and a personal assistant.</p>
+        </div>
+        <table>
+          <thead><tr><th>Memory gap</th><th>User experience</th><th>Solution</th></tr></thead>
+          <tbody>
+            <tr><td>No cross-session memory</td><td>"You forgot my name again!"</td><td>Entity memory in Postgres</td></tr>
+            <tr><td>Context window overflow</td><td>Model ignores early conversation</td><td>Token-limited buffer + summarization</td></tr>
+            <tr><td>Slow context loading</td><td>First message has 2s latency</td><td>Redis cache for recent turns</td></tr>
+            <tr><td>Memory leaks between users</td><td>Sees another user's data</td><td>user_id scoping on all memory queries</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 2</div><h2>The Intuition</h2></div></div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">Core idea</div>
+          <p>Conversational memory has two phases: <strong>store</strong> (save each turn to a durable backend after the response is sent) and <strong>load</strong> (fetch the relevant memory before the next LLM call). The load phase must produce a context that fits the token budget. Redis is the fast cache. Postgres stores long-term summaries. pgvector enables semantic retrieval of old turns.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">In-memory only</div>
+            <p>Store messages in Python list. Fast, zero setup. But: lost on process restart, no cross-session persistence, no multi-instance support in production.</p>
+            <div class="chips"><span class="chip">ephemeral</span><span class="chip">no persistence</span><span class="chip">dev only</span></div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Tiered persistent store</div>
+            <p>Redis: recent turns (fast cache). Postgres: summaries and entity store (durable). pgvector: semantic retrieval. All keyed by user_id:session_id.</p>
+            <div class="chips"><span class="chip">persistent</span><span class="chip">multi-instance</span><span class="chip">scalable</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 3</div><h2>The Formal Definition</h2></div></div>
+      <div class="card">
+        <p><strong>Persistent conversational memory</strong> is a system that stores conversation history durably across sessions and loads the relevant subset into the context window before each LLM call. It combines: (1) <strong>buffer window</strong> from Redis for the last K turns, (2) <strong>summarization</strong> of older turns stored in Postgres, (3) <strong>entity store</strong> (key facts about the user), and (4) <strong>token budget enforcement</strong> that trims or summarizes if total exceeds the limit.</p>
+        <table>
+          <thead><tr><th>Layer</th><th>Storage</th><th>TTL / retention</th></tr></thead>
+          <tbody>
+            <tr><td>Recent buffer (5 turns)</td><td>Redis list per session_id</td><td>24h TTL, evict on overflow</td></tr>
+            <tr><td>Session summary</td><td>Postgres per session</td><td>Permanent until user deletes</td></tr>
+            <tr><td>Entity facts</td><td>Postgres JSON per user_id</td><td>Updated per turn, permanent</td></tr>
+            <tr><td>Embedded turns</td><td>pgvector per user_id</td><td>Permanent, retrieved by similarity</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head"><div><div class="section-kicker">Section 4</div><h2>The Visual</h2></div></div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" role="img" aria-label="Full conversational memory lifecycle">
+            <defs>
+              <marker id="cmFlow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- Request path -->
+            <text x="380" y="20" text-anchor="middle" fill="#64748b" font-size="11" font-weight="700">REQUEST PATH</text>
+            <rect x="14" y="30" width="80" height="50" rx="12" fill="rgba(34,211,238,0.1)" stroke="#22d3ee" stroke-width="1.5"/>
+            <text x="54" y="60" text-anchor="middle" fill="#67e8f9" font-size="10" font-weight="800">New Msg</text>
+
+            <rect x="120" y="30" width="100" height="50" rx="12" fill="rgba(139,92,246,0.1)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="170" y="52" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="800">Load Memory</text>
+            <text x="170" y="68" text-anchor="middle" fill="#ddd6fe" font-size="8">Redis + Postgres</text>
+
+            <rect x="246" y="30" width="120" height="50" rx="12" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="306" y="52" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="800">Token Budget</text>
+            <text x="306" y="68" text-anchor="middle" fill="#fef3c7" font-size="8">trim to 4000 tokens</text>
+
+            <rect x="394" y="30" width="100" height="50" rx="12" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="444" y="60" text-anchor="middle" fill="#86efac" font-size="10" font-weight="800">LLM Call</text>
+
+            <rect x="520" y="30" width="100" height="50" rx="12" fill="rgba(236,72,153,0.1)" stroke="#ec4899" stroke-width="1.5"/>
+            <text x="570" y="60" text-anchor="middle" fill="#f9a8d4" font-size="10" font-weight="800">Response</text>
+
+            <line x1="94" y1="55" x2="120" y2="55" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#cmFlow)"/>
+            <line x1="220" y1="55" x2="246" y2="55" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#cmFlow)"/>
+            <line x1="366" y1="55" x2="394" y2="55" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#cmFlow)"/>
+            <line x1="494" y1="55" x2="520" y2="55" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#cmFlow)"/>
+
+            <!-- Store path -->
+            <text x="380" y="130" text-anchor="middle" fill="#64748b" font-size="11" font-weight="700">STORE PATH (async after response)</text>
+            <rect x="80" y="140" width="100" height="50" rx="12" fill="rgba(59,130,246,0.1)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="130" y="160" text-anchor="middle" fill="#93c5fd" font-size="10" font-weight="800">Redis Push</text>
+            <text x="130" y="176" text-anchor="middle" fill="#bfdbfe" font-size="8">recent buffer</text>
+
+            <rect x="210" y="140" width="120" height="50" rx="12" fill="rgba(139,92,246,0.1)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="270" y="160" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="800">Entity Extract</text>
+            <text x="270" y="176" text-anchor="middle" fill="#ddd6fe" font-size="8">update Postgres</text>
+
+            <rect x="360" y="140" width="120" height="50" rx="12" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="420" y="160" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="800">Maybe Summarize</text>
+            <text x="420" y="176" text-anchor="middle" fill="#fef3c7" font-size="8">if buffer overflows</text>
+
+            <rect x="510" y="140" width="120" height="50" rx="12" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="570" y="160" text-anchor="middle" fill="#86efac" font-size="10" font-weight="800">Embed + Store</text>
+            <text x="570" y="176" text-anchor="middle" fill="#d1fae5" font-size="8">pgvector for recall</text>
+
+            <!-- All scoped by -->
+            <rect x="80" y="220" width="560" height="30" rx="10" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+            <text x="360" y="240" text-anchor="middle" fill="#64748b" font-size="10">All storage operations keyed by user_id:session_id — never share memory across users</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="code">
+      <div class="section-head"><div><div class="section-kicker">Section 5</div><h2>The Code</h2></div></div>
+      <div class="card">
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-blue">Redis memory manager</div>
+            <div class="code"><span class="kw">import</span> redis
+<span class="kw">import</span> tiktoken
+
+r = redis.Redis()
+enc = tiktoken.encoding_for_model(<span class="str">"gpt-4o"</span>)
+
+<span class="kw">def</span> <span class="fn">load_context</span>(user_id: str,
+                  max_tokens=<span class="num">3000</span>) -> list[dict]:
+    key = <span class="str">f"memory:{user_id}"</span>
+    raw = r.lrange(key, <span class="num">0</span>, -<span class="num">1</span>)  <span class="cm"># all messages</span>
+    messages = [json.loads(m) <span class="kw">for</span> m <span class="kw">in</span> raw]
+
+    <span class="cm"># Trim to token budget from the end</span>
+    total, kept = <span class="num">0</span>, []
+    <span class="kw">for</span> msg <span class="kw">in</span> reversed(messages):
+        tokens = len(enc.encode(msg[<span class="str">"content"</span>]))
+        <span class="kw">if</span> total + tokens &gt; max_tokens:
+            <span class="kw">break</span>
+        kept.insert(<span class="num">0</span>, msg)
+        total += tokens
+    <span class="kw">return</span> kept</div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Save turn + trigger summary</div>
+            <div class="code"><span class="kw">def</span> <span class="fn">save_turn</span>(user_id: str, role: str, content: str):
+    key = <span class="str">f"memory:{user_id}"</span>
+    msg = json.dumps({<span class="str">"role"</span>: role,
+                      <span class="str">"content"</span>: content})
+    r.rpush(key, msg)
+    r.expire(key, <span class="num">86400</span>)  <span class="cm"># 24h TTL</span>
+
+    <span class="cm"># Summarize if over 20 messages</span>
+    count = r.llen(key)
+    <span class="kw">if</span> count &gt; <span class="num">20</span>:
+        old_msgs = [json.loads(m)
+                    <span class="kw">for</span> m <span class="kw">in</span> r.lrange(key, <span class="num">0</span>, <span class="num">-11</span>)]
+        summary = <span class="fn">summarize_messages</span>(old_msgs)
+        <span class="fn">save_summary_to_postgres</span>(user_id, summary)
+        r.ltrim(key, -<span class="num">10</span>, -<span class="num">1</span>)  <span class="cm"># keep last 10</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 6</div><h2>Under the Hood</h2></div></div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">Token budget enforcement</div>
+          <p>Before every LLM call, count the tokens in your assembled context using tiktoken. If over budget: first drop the oldest buffer messages, then shorten the summary, then truncate entity facts. Reserve 20% of the context window for the current turn and the response. Never fill 100% — models need room to reason.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 140" role="img" aria-label="Token budget allocation visualization">
+            <rect x="20" y="30" width="160" height="80" rx="14" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="100" y="58" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="800">System + Entities</text>
+            <text x="100" y="78" text-anchor="middle" fill="#fef3c7" font-size="14" font-weight="900">20%</text>
+            <text x="100" y="100" text-anchor="middle" fill="#64748b" font-size="8">~1600 tokens</text>
+
+            <rect x="196" y="30" width="130" height="80" rx="14" fill="rgba(139,92,246,0.12)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="261" y="58" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="800">Past Summary</text>
+            <text x="261" y="78" text-anchor="middle" fill="#ddd6fe" font-size="14" font-weight="900">15%</text>
+            <text x="261" y="100" text-anchor="middle" fill="#64748b" font-size="8">~1200 tokens</text>
+
+            <rect x="342" y="30" width="160" height="80" rx="14" fill="rgba(59,130,246,0.12)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="422" y="58" text-anchor="middle" fill="#93c5fd" font-size="10" font-weight="800">Buffer (last 5 turns)</text>
+            <text x="422" y="78" text-anchor="middle" fill="#bfdbfe" font-size="14" font-weight="900">35%</text>
+            <text x="422" y="100" text-anchor="middle" fill="#64748b" font-size="8">~2800 tokens</text>
+
+            <rect x="518" y="30" width="222" height="80" rx="14" fill="rgba(16,185,129,0.15)" stroke="#10b981" stroke-width="2"/>
+            <text x="629" y="58" text-anchor="middle" fill="#86efac" font-size="10" font-weight="800">Current Turn + Response</text>
+            <text x="629" y="78" text-anchor="middle" fill="#d1fae5" font-size="14" font-weight="900">30%</text>
+            <text x="629" y="100" text-anchor="middle" fill="#64748b" font-size="8">~2400 tokens reserved</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 7</div><h2>Mental Model</h2></div></div>
+      <div class="card">
+        <h3>A therapist's case notes</h3>
+        <p>A good therapist keeps notes: recent session details (buffer), a running case summary (summary memory), and key patient facts (entity memory). Before each session they quickly review their notes to re-establish context. They don't re-read every word from every session — they read a curated, token-efficient summary. Your memory system should do the same.</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>Persistent memory is one of the highest-value features for user retention in AI products. Users who feel "understood" across sessions engage 3–5x more. Invest in memory architecture early — retrofitting it later means re-ingesting all user history.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 8</div><h2>Architecture Patterns</h2></div></div>
+      <div class="card">
+        <table>
+          <thead><tr><th>Scale</th><th>Recommended stack</th></tr></thead>
+          <tbody>
+            <tr><td>Prototype</td><td>JSON file per user_id (simple, no infra)</td></tr>
+            <tr><td>Small prod (&lt;10k users)</td><td>Redis + SQLite or Postgres</td></tr>
+            <tr><td>Medium prod (&lt;1M users)</td><td>Redis cluster + Postgres + pgvector</td></tr>
+            <tr><td>Large scale</td><td>Redis Cluster + Aurora + vector DB (Pinecone/Weaviate)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 9</div><h2>Decision Framework</h2></div></div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Add persistent memory when</div>
+            <ul>
+              <li>Users return across multiple sessions and expect continuity.</li>
+              <li>Product is a personal assistant, coach, or relationship-based tool.</li>
+              <li>Personalization is a key differentiator vs generic AI.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Keep session-only when</div>
+            <ul>
+              <li>Each conversation is a standalone task (code a snippet, translate text).</li>
+              <li>Data privacy regulations prohibit retaining user conversation history.</li>
+              <li>Users explicitly want fresh context each session (anonymous mode).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head"><div><div class="section-kicker">Section 10</div><h2>Pitfalls</h2></div></div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — no user_id scoping</div>
+          <p>Using a global Redis key without user_id means any user can see any other user's history. Always use user_id:session_id as the Redis key prefix. Enforce at the data layer, not just the application layer.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — growing entity store with no pruning</div>
+          <p>Entity stores grow indefinitely. A user who changes jobs, names, or preferences accumulates stale entities. Implement entity update logic: when a new value is extracted for a key, update it rather than appending.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — no memory deletion flow</div>
+          <p>GDPR and CCPA require user data deletion on request. Build a delete_user_memory(user_id) function that clears Redis, Postgres, and pgvector from day one. Retrofitting this is painful.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Senior engineer test</div>
+          <p>How do you handle a user switching devices while mid-conversation? Redis pub/sub or Redis Streams can fan out new messages to multiple consumer instances. Session state in Redis is shared across all instances — stateless backend is the prerequisite.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 11</div><h2>Practice</h2></div></div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Build it drill</div>
+          <ul>
+            <li>Implement save_turn(user_id, role, content) storing to Redis with 24h TTL.</li>
+            <li>Implement load_context(user_id) that loads from Redis and trims to 3000 tokens using tiktoken.</li>
+            <li>Run a 25-turn conversation and observe the token count staying bounded.</li>
+            <li>Implement summarize_and_evict() that fires when turn count &gt; 20 and persists summary to a dict.</li>
+          </ul>
+        </div>
+        <details>
+          <summary>Hints</summary>
+          <ul>
+            <li>pip install redis tiktoken</li>
+            <li>Use redis.Redis(decode_responses=True) to avoid byte decoding issues.</li>
+            <li>r.ltrim(key, -N, -1) keeps only the last N elements in a Redis list.</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head"><div><div class="section-kicker">Section 12</div><h2>Quiz &amp; Takeaways</h2></div></div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>Why must all memory operations be scoped by user_id?</strong>
+              <p>Without scoping, memory from one user's conversation contaminates another's context window — a privacy violation and correctness bug. Scope at the data layer as a non-negotiable invariant.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>What triggers the summarization step in buffer memory?</strong>
+              <p>When the buffer exceeds a turn count threshold (e.g., 20 turns) or when total token count approaches the context window limit. Summarize the oldest N turns and evict them from the buffer.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>Why is Redis preferred over in-memory storage for the recent buffer?</strong>
+              <p>Redis persists across process restarts, supports multi-instance backends, and enables cross-device sessions. In-memory storage is lost on every server restart and can't be shared across multiple backend instances.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaway</div>
+          <p>Persistent memory = Redis buffer + Postgres summaries + entity store. Token budget enforced before every LLM call. Always scope by user_id. Build delete_user_memory() on day one for compliance.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="nav-bottom">
+      <a class="prev" href="12-hybrid-search.html">
+        <div><div class="dir">← Previous</div><div class="title">Hybrid Search</div></div>
+      </a>
+      <a class="next" href="14-guardrails.html">
+        <div><div class="dir">Next →</div><div class="title">Guardrails</div></div>
+      </a>
+    </div>
+    <footer class="footer">AI Genius · Pillar 4 / Byte 13 · Build AI Apps</footer>
+  </div>
+</body>
+</html>

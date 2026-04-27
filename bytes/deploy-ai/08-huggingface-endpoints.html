@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>HuggingFace Inference Endpoints — AI Genius Byte 8</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#code">Code</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 8 · Pillar 5 · Deploy AI</div>
+          <h1>HuggingFace <span class="gradient">Inference Endpoints</span></h1>
+          <p>HuggingFace Inference Endpoints is the fastest path from a Model Hub model to a production HTTPS endpoint. With one click (or one API call), you get dedicated GPU or CPU endpoints, custom inference handlers, and autoscaling to zero — without managing any infrastructure.</p>
+          <div class="formula">push model → create endpoint → POST /generate → response</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the flow</a>
+            <a class="btn" href="#code">View the code</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="HuggingFace endpoint types: serverless and dedicated with autoscale to zero">
+            <defs>
+              <linearGradient id="hfGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="rgba(245,158,11,0.24)"/>
+                <stop offset="100%" stop-color="rgba(245,158,11,0.06)"/>
+              </linearGradient>
+            </defs>
+            <rect x="18" y="22" width="344" height="256" rx="18" fill="url(#hfGrad)" stroke="#f59e0b" stroke-width="2"/>
+            <text x="190" y="50" text-anchor="middle" fill="#fde68a" font-size="13" font-weight="900">HF Endpoint Types</text>
+            <rect x="34" y="66" width="148" height="96" rx="12" fill="rgba(59,130,246,0.15)" stroke="#3b82f6"/>
+            <text x="108" y="92" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="700">Serverless</text>
+            <text x="108" y="112" text-anchor="middle" fill="#64748b" font-size="10">Pay per request</text>
+            <text x="108" y="128" text-anchor="middle" fill="#64748b" font-size="10">Scales to zero</text>
+            <text x="108" y="144" text-anchor="middle" fill="#64748b" font-size="10">Cold start ~5s</text>
+            <rect x="198" y="66" width="148" height="96" rx="12" fill="rgba(16,185,129,0.15)" stroke="#10b981"/>
+            <text x="272" y="92" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="700">Dedicated</text>
+            <text x="272" y="112" text-anchor="middle" fill="#64748b" font-size="10">Reserved instance</text>
+            <text x="272" y="128" text-anchor="middle" fill="#64748b" font-size="10">Optional autoscale</text>
+            <text x="272" y="144" text-anchor="middle" fill="#64748b" font-size="10">Custom handler</text>
+            <rect x="34" y="176" width="312" height="36" rx="10" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.14)"/>
+            <text x="190" y="199" text-anchor="middle" fill="#dbeafe" font-size="10" class="mono">POST https://endpoint-name.aws.endpoints.huggingface.cloud</text>
+            <rect x="34" y="222" width="312" height="36" rx="10" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.14)"/>
+            <text x="190" y="245" text-anchor="middle" fill="#a5f3fc" font-size="10" class="mono">Authorization: Bearer hf_xxxxxxxxxxxx</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Deploying HuggingFace models the hard way</div>
+          <p>HuggingFace hosts 500,000+ models. Deploying one to production traditionally meant: pull the model, write a serving script, Dockerize it, push to ECR, create a SageMaker endpoint, configure auto-scaling — hours of work. HF Inference Endpoints compresses this to minutes with a no-code or API-driven flow.</p>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Approach</th><th>Setup time</th><th>Ops burden</th><th>Custom code</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Manual Docker + SageMaker</td><td>Hours</td><td>High</td><td>Full serving script required</td></tr>
+            <tr><td>HF Serverless API</td><td>Zero — instant</td><td>None</td><td>None — shared infrastructure</td></tr>
+            <tr><td>HF Dedicated Endpoint</td><td>Minutes</td><td>None</td><td>Optional custom handler</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">Core idea</div>
+          <p>HF Inference Endpoints wraps any model from the Hub in an opinionated serving container. The container auto-detects the model type (text generation, embeddings, image classification) and serves the appropriate API. You bring the model ID; HF handles the infrastructure. For custom logic, you write a single Python file — <code>handler.py</code> — that defines <code>EndpointHandler</code>.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">Serverless Inference API</div>
+            <p>Free tier, shared infrastructure, suitable for prototyping. Cold starts of 5–30 seconds. Rate limited. Not suitable for latency-sensitive production.</p>
+            <div class="chips">
+              <span class="chip">free</span>
+              <span class="chip">shared</span>
+              <span class="chip">slow cold start</span>
+            </div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Dedicated Inference Endpoint</div>
+            <p>Reserved GPU/CPU instance, autoscale to zero, private VPC option, custom handler support, SLA. Pay per minute of instance time. Production-ready.</p>
+            <div class="chips">
+              <span class="chip">reserved GPU</span>
+              <span class="chip">autoscale to zero</span>
+              <span class="chip">custom handler</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>The Formal Definition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p><strong>Dedicated Endpoint:</strong> A managed GPU or CPU instance serving a specific model. Created via the HF Hub UI or the Inference Endpoints API. Supports autoscaling (including to zero) and custom handlers.</p>
+        <p><strong>Custom Handler:</strong> A file named <code>handler.py</code> in your model repo (alongside <code>config.json</code>). It exports an <code>EndpointHandler</code> class with a <code>__call__(data, parameters)</code> method. Used for preprocessing, multiple model calls, or post-processing.</p>
+        <p><strong>Autoscale to zero:</strong> An endpoint that scales down to zero instances after a configurable idle period. The next request triggers a cold start (30–90 seconds to load a GPU model). Saves cost for low-traffic endpoints.</p>
+        <table>
+          <thead>
+            <tr><th>Setting</th><th>Options</th><th>Trade-off</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Instance type</td><td>CPU (x86), GPU (T4, A10G, A100)</td><td>Cost vs latency</td></tr>
+            <tr><td>Min replicas</td><td>0 (scale to zero) or 1+</td><td>Cost vs cold start</td></tr>
+            <tr><td>Max replicas</td><td>1–N</td><td>Burst capacity</td></tr>
+            <tr><td>Scale to zero timeout</td><td>Minutes of idle</td><td>Balance warmth vs cost</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>The Visual</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" role="img" aria-label="HuggingFace Inference Endpoints full architecture with custom handler and autoscaling">
+            <defs>
+              <marker id="flowArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <text x="380" y="28" text-anchor="middle" fill="#fde68a" font-size="15" font-weight="900">HuggingFace Inference Endpoint — Architecture</text>
+            <rect x="30" y="50" width="130" height="60" rx="12" fill="rgba(59,130,246,0.1)" stroke="#3b82f6"/>
+            <text x="95" y="78" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="700">HF Hub</text>
+            <text x="95" y="96" text-anchor="middle" fill="#64748b" font-size="10">model + handler.py</text>
+            <line x1="160" y1="80" x2="200" y2="80" stroke="#22d3ee" stroke-width="2" marker-end="url(#flowArrow)"/>
+            <rect x="200" y="50" width="160" height="60" rx="12" fill="rgba(245,158,11,0.1)" stroke="#f59e0b"/>
+            <text x="280" y="78" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">Endpoint Config</text>
+            <text x="280" y="96" text-anchor="middle" fill="#64748b" font-size="10">GPU type, min/max replicas</text>
+            <line x1="360" y1="80" x2="400" y2="80" stroke="#22d3ee" stroke-width="2" marker-end="url(#flowArrow)"/>
+            <rect x="400" y="50" width="320" height="60" rx="12" fill="rgba(16,185,129,0.1)" stroke="#10b981"/>
+            <text x="560" y="78" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="700">Managed GPU Instance</text>
+            <text x="560" y="96" text-anchor="middle" fill="#64748b" font-size="10">container loads model + handler</text>
+            <line x1="560" y1="110" x2="560" y2="150" stroke="#22d3ee" stroke-width="2" marker-end="url(#flowArrow)"/>
+            <rect x="400" y="150" width="320" height="60" rx="12" fill="rgba(139,92,246,0.1)" stroke="#8b5cf6"/>
+            <text x="560" y="178" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="700">HTTPS Endpoint</text>
+            <text x="560" y="196" text-anchor="middle" fill="#64748b" font-size="10">POST /generate · Bearer token auth</text>
+            <rect x="30" y="150" width="350" height="130" rx="12" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.08)"/>
+            <text x="205" y="174" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="700">Custom Handler (handler.py)</text>
+            <rect x="50" y="186" width="310" height="80" rx="10" fill="rgba(59,130,246,0.06)" stroke="rgba(59,130,246,0.15)"/>
+            <text x="205" y="210" text-anchor="middle" fill="#93c5fd" font-size="10" class="mono">class EndpointHandler:</text>
+            <text x="205" y="228" text-anchor="middle" fill="#64748b" font-size="10">def __init__(self, path=""): load model</text>
+            <text x="205" y="246" text-anchor="middle" fill="#64748b" font-size="10">def __call__(self, data, params): preprocess → infer → return</text>
+            <text x="380" y="290" text-anchor="middle" fill="#64748b" font-size="11">Autoscale: min=0 → scale to zero on idle → cold start on next request</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="code">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>The Code</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-blue">Call a dedicated endpoint (Python)</div>
+            <div class="code"><span class="kw">import</span> requests
+
+API_URL = <span class="str">"https://my-model.aws.endpoints.huggingface.cloud"</span>
+headers = {<span class="str">"Authorization"</span>: <span class="fn">f</span><span class="str">"Bearer {HF_TOKEN}"</span>}
+
+payload = {
+    <span class="str">"inputs"</span>: <span class="str">"Summarize this document: ..."</span>,
+    <span class="str">"parameters"</span>: {
+        <span class="str">"max_new_tokens"</span>: <span class="num">256</span>,
+        <span class="str">"temperature"</span>: <span class="num">0.7</span>,
+        <span class="str">"return_full_text"</span>: <span class="kw">False</span>
+    }
+}
+
+response = requests.<span class="fn">post</span>(API_URL, headers=headers, json=payload)
+result = response.<span class="fn">json</span>()
+text = result[<span class="num">0</span>][<span class="str">"generated_text"</span>]</div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Custom handler (handler.py in model repo)</div>
+            <div class="code"><span class="kw">from</span> transformers <span class="kw">import</span> pipeline
+
+<span class="kw">class</span> <span class="type">EndpointHandler</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, path=<span class="str">""</span>):
+        self.pipe = <span class="fn">pipeline</span>(
+            <span class="str">"text-generation"</span>,
+            model=path,
+            device=<span class="num">0</span>  <span class="cm"># GPU</span>
+        )
+
+    <span class="kw">def</span> <span class="fn">__call__</span>(self, data: dict, params: dict = {}):
+        inputs = data.get(<span class="str">"inputs"</span>, <span class="str">""</span>)
+        <span class="cm"># Custom pre/post processing here</span>
+        outputs = self.pipe(
+            inputs,
+            max_new_tokens=params.get(<span class="str">"max_new_tokens"</span>, <span class="num">128</span>),
+            do_sample=<span class="kw">True</span>
+        )
+        <span class="kw">return</span> outputs[<span class="num">0</span>][<span class="str">"generated_text"</span>]</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Under the Hood</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">How autoscale to zero works</div>
+          <p>When min replicas is set to 0, HF monitors request traffic. After the configured idle timeout with no requests, it terminates all instances (scale to zero — no billing). When the next request arrives, the system spins up a new instance, downloads and loads the model (30–90 seconds for large GPU models), and serves the request. The caller must handle the initial cold response latency or implement a keep-warm strategy.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 150" role="img" aria-label="Scale to zero lifecycle showing idle, cold start, warm, and scale down again">
+            <rect x="30" y="40" width="120" height="60" rx="12" fill="rgba(16,185,129,0.12)" stroke="#10b981"/>
+            <text x="90" y="68" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="700">Warm (serving)</text>
+            <text x="90" y="86" text-anchor="middle" fill="#64748b" font-size="10">billing: per minute</text>
+            <line x1="150" y1="70" x2="190" y2="70" stroke="#22d3ee" stroke-width="2" marker-end="url(#flowArrow)"/>
+            <rect x="190" y="40" width="120" height="60" rx="12" fill="rgba(244,63,94,0.12)" stroke="#f43f5e"/>
+            <text x="250" y="68" text-anchor="middle" fill="#fecdd3" font-size="11" font-weight="700">Idle timeout</text>
+            <text x="250" y="86" text-anchor="middle" fill="#64748b" font-size="10">N minutes no requests</text>
+            <line x1="310" y1="70" x2="350" y2="70" stroke="#22d3ee" stroke-width="2" marker-end="url(#flowArrow)"/>
+            <rect x="350" y="40" width="120" height="60" rx="12" fill="rgba(64,64,64,0.3)" stroke="#475569"/>
+            <text x="410" y="68" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="700">Scaled to zero</text>
+            <text x="410" y="86" text-anchor="middle" fill="#64748b" font-size="10">billing: $0</text>
+            <line x1="470" y1="70" x2="510" y2="70" stroke="#22d3ee" stroke-width="2" marker-end="url(#flowArrow)"/>
+            <rect x="510" y="40" width="120" height="60" rx="12" fill="rgba(245,158,11,0.12)" stroke="#f59e0b"/>
+            <text x="570" y="62" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">Cold Start</text>
+            <text x="570" y="78" text-anchor="middle" fill="#64748b" font-size="10">30–90s load model</text>
+            <text x="570" y="94" text-anchor="middle" fill="#64748b" font-size="9">new request arrived</text>
+            <line x1="630" y1="70" x2="670" y2="70" stroke="#22d3ee" stroke-width="2" marker-end="url(#flowArrow)"/>
+            <rect x="670" y="40" width="70" height="60" rx="12" fill="rgba(16,185,129,0.12)" stroke="#10b981"/>
+            <text x="705" y="68" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="700">Warm</text>
+            <text x="705" y="84" text-anchor="middle" fill="#64748b" font-size="9">again</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Mental Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>HF Endpoints as managed MLaaS for Hub models</h3>
+        <p>HuggingFace Inference Endpoints is to open-source models what Bedrock is to foundation models: a managed service that removes all serving infrastructure concerns. The trade-off is less control (you can't pick the exact CUDA version or OS config) in exchange for zero ops overhead. For the vast majority of embedding and generation use cases, that trade-off is worthwhile.</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>HF Dedicated Endpoint = model Hub ID + GPU type + min/max replicas. Add handler.py to the repo for custom logic. Scale to zero saves cost — but requires cold start tolerance or a keep-warm ping.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>AWS Lens</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>HF Endpoints can be deployed on AWS infrastructure (or Azure/GCP). For AWS-native control, compare with SageMaker JumpStart which also offers one-click deployment of HuggingFace models.</p>
+        <table>
+          <thead>
+            <tr><th>Option</th><th>Provider</th><th>Best for</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>HF Inference Endpoints (AWS)</td><td>HuggingFace managed on AWS</td><td>Quick deploy, HF-native workflow</td></tr>
+            <tr><td>SageMaker JumpStart</td><td>AWS managed</td><td>AWS-native; integrates with SageMaker Pipelines</td></tr>
+            <tr><td>SageMaker + HF DLC</td><td>AWS</td><td>Full control over instance, custom container</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Decision Framework</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Use HF Endpoints when</div>
+            <ul>
+              <li>Deploying an open-source model from the Hub.</li>
+              <li>You want zero infra management for serving.</li>
+              <li>You need a quick path to production (minutes, not hours).</li>
+              <li>Custom inference logic fits in a single handler.py file.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Consider SageMaker/ECS when</div>
+            <ul>
+              <li>You need full control over the serving container and OS.</li>
+              <li>Your model is not on the HuggingFace Hub.</li>
+              <li>You need to integrate with SageMaker Pipelines or MLflow.</li>
+              <li>You have strict data residency or compliance requirements.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — Not handling cold start latency</div>
+          <p>Scale-to-zero endpoints have 30–90 second cold starts for large GPU models. If your application makes a request to a scaled-down endpoint without retry logic, users see a timeout error. Implement retry with exponential backoff, or keep a warm instance with min_replicas=1 for critical paths.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — Using the Serverless API in production</div>
+          <p>The free serverless API has rate limits, is subject to model removal/changes, and provides no SLA. For any production use, create a Dedicated Endpoint — you need predictable availability and latency.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — Not pinning model revisions</div>
+          <p>Model repositories on HF Hub are updated by their owners. If you create an endpoint pointing to the main branch, it may change behaviour after an owner update. Pin to a specific commit SHA for production endpoints.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Interview question</div>
+          <p>"When would you choose HF Inference Endpoints over SageMaker for deploying an open-source LLM?" — HF Endpoints when speed of deployment and zero infra management matters; SageMaker when AWS-native integration, compliance controls, or full container control is required.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Build drill</div>
+          <p>Deploy a sentence-transformers model with a custom handler:</p>
+          <ul>
+            <li>Create a HF Hub model repo with a handler.py that accepts a list of strings and returns embeddings.</li>
+            <li>Create a Dedicated Endpoint on CPU (cheaper for embeddings) with min=0 (scale to zero).</li>
+            <li>Call the endpoint from Python with the requests library.</li>
+            <li>Implement a retry wrapper that handles the cold start delay (retry for up to 120 seconds).</li>
+          </ul>
+        </div>
+        <details>
+          <summary>Key implementation hints</summary>
+          <ul>
+            <li>In handler.py: load SentenceTransformer in __init__, return list of embeddings in __call__.</li>
+            <li>Create endpoint via UI or: <code>huggingface_hub.create_inference_endpoint(name, repository, ...)</code>.</li>
+            <li>Retry logic: loop with time.sleep(5), check <code>response.status_code == 503</code> (model loading).</li>
+            <li>A 503 with {"error": "Model is loading"} is the cold start indicator — keep retrying.</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>What is a HuggingFace custom handler?</strong>
+              <p>A handler.py file in the model repository that exports an EndpointHandler class with __init__ (model loading) and __call__ (inference logic) methods. Used to add preprocessing, postprocessing, or multi-model pipelines to a dedicated endpoint.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>What is the trade-off of setting min_replicas to 0?</strong>
+              <p>Setting min_replicas=0 eliminates billing when idle (scale to zero) but introduces a cold start latency of 30–90 seconds when the endpoint needs to load a GPU model after being idle. Must implement retry logic to handle this.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>Why should you pin a model revision for production endpoints?</strong>
+              <p>Model repositories on the Hub can be updated by their owners at any time. Pinning to a specific commit SHA ensures the endpoint always loads the exact model version you tested, preventing unexpected behaviour changes from upstream updates.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaways</div>
+          <p>HF Inference Endpoints = zero-ops serving for Hub models. Dedicated endpoints offer custom handlers and autoscale-to-zero. Pin model revisions in production. Handle 503 cold starts with retry logic.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="07-docker-for-ml.html">
+        <div>
+          <div class="dir">Previous</div>
+          <div class="title">← Docker for ML</div>
+        </div>
+      </a>
+      <a class="next" href="09-modal-and-replicate.html">
+        <div>
+          <div class="dir">Next</div>
+          <div class="title">Modal and Replicate →</div>
+        </div>
+      </a>
+    </nav>
+
+    <footer class="footer">
+      AI Genius · Pillar 5 / Byte 8 · Deploy AI · Open locally in a browser.
+    </footer>
+  </div>
+</body>
+</html>

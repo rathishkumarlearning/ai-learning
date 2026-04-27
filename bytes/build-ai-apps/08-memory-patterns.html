@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Memory Patterns — AI Genius Byte 8</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#code">Code</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 8 · Pillar 4 · Build AI Apps</div>
+          <h1>Memory <span class="gradient">Patterns</span></h1>
+          <p>LLMs have no persistent memory — every call starts fresh. Memory patterns are how you engineer persistence: buffer windows keep recent turns, summarization compresses old ones, entity memory extracts and stores key facts, and vector memory retrieves relevant history semantically.</p>
+          <div class="formula">raw history → compress/summarize → retrieve relevant → inject into context</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the patterns</a>
+            <a class="btn" href="#code">View the code</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Memory patterns hero diagram">
+            <defs>
+              <marker id="memArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- Four memory types -->
+            <rect x="14" y="20" width="160" height="60" rx="14" fill="rgba(34,211,238,0.15)" stroke="#22d3ee" stroke-width="1.5"/>
+            <text x="94" y="44" text-anchor="middle" fill="#67e8f9" font-size="10" font-weight="900">Buffer Window</text>
+            <text x="94" y="62" text-anchor="middle" fill="#a5f3fc" font-size="8">last N turns, raw</text>
+
+            <rect x="194" y="20" width="160" height="60" rx="14" fill="rgba(139,92,246,0.15)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="274" y="44" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="900">Summary Memory</text>
+            <text x="274" y="62" text-anchor="middle" fill="#ddd6fe" font-size="8">LLM compresses old turns</text>
+
+            <rect x="14" y="100" width="160" height="60" rx="14" fill="rgba(245,158,11,0.15)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="94" y="124" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="900">Entity Memory</text>
+            <text x="94" y="142" text-anchor="middle" fill="#fef3c7" font-size="8">extracts named facts</text>
+
+            <rect x="194" y="100" width="160" height="60" rx="14" fill="rgba(16,185,129,0.15)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="274" y="124" text-anchor="middle" fill="#86efac" font-size="10" font-weight="900">Vector Memory</text>
+            <text x="274" y="142" text-anchor="middle" fill="#d1fae5" font-size="8">semantic retrieval</text>
+
+            <!-- External DB -->
+            <rect x="104" y="190" width="160" height="60" rx="14" fill="rgba(59,130,246,0.15)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="184" y="214" text-anchor="middle" fill="#93c5fd" font-size="10" font-weight="900">External DB Memory</text>
+            <text x="184" y="232" text-anchor="middle" fill="#bfdbfe" font-size="8">Redis / Postgres / Supabase</text>
+
+            <!-- Inject -->
+            <rect x="104" y="268" width="160" height="26" rx="10" fill="rgba(16,185,129,0.18)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="184" y="285" text-anchor="middle" fill="#86efac" font-size="10" font-weight="900">Inject → Context</text>
+
+            <line x1="184" y1="160" x2="184" y2="190" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#memArrow)"/>
+            <line x1="184" y1="250" x2="184" y2="268" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#memArrow)"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 1</div><h2>The Pain</h2></div></div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Why context window management matters</div>
+          <p>A chat conversation that runs for an hour accumulates thousands of tokens. Without memory management, you either hit the context window limit (crashing the call) or spend 10x the necessary tokens on every request (costing 10x more). Every AI app needs a deliberate memory strategy.</p>
+        </div>
+        <table>
+          <thead><tr><th>Pattern</th><th>How it stores</th><th>Best for</th></tr></thead>
+          <tbody>
+            <tr><td>Buffer window</td><td>Last N messages verbatim</td><td>Short conversations, high precision needed</td></tr>
+            <tr><td>Summary memory</td><td>LLM summarizes old turns</td><td>Long conversations, lossy but compact</td></tr>
+            <tr><td>Entity memory</td><td>Extract key facts per entity</td><td>Personal assistants tracking user preferences</td></tr>
+            <tr><td>Vector memory</td><td>Embed turns, retrieve by similarity</td><td>Long-term memory across sessions</td></tr>
+            <tr><td>External DB</td><td>Store in Redis/Postgres, load on session start</td><td>Persistent cross-device memory</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 2</div><h2>The Intuition</h2></div></div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">Core idea</div>
+          <p>Memory is about <strong>what to inject into the context window</strong> for the next LLM call. The context window is finite and expensive. Each memory pattern answers: "given infinite conversation history, which slice of it is most valuable to include right now?"</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">No memory management</div>
+            <p>Append every message forever. After 50 turns hit context limit and crash. Or hit it gradually and pay exponentially more per turn as the context grows.</p>
+            <div class="chips"><span class="chip">context overflow</span><span class="chip">expensive</span><span class="chip">will crash</span></div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Tiered memory</div>
+            <p>Buffer: last 5 turns (precise recall). Summary: compressed older turns (cheap). Vector: retrieved relevant past turns (targeted). All injected into a fixed-size context window.</p>
+            <div class="chips"><span class="chip">bounded cost</span><span class="chip">scalable</span><span class="chip">relevant context</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 3</div><h2>The Formal Definition</h2></div></div>
+      <div class="card">
+        <p><strong>Buffer window memory</strong>: keep the last K messages verbatim. When history exceeds K, pop oldest messages.<br>
+        <strong>Summary memory</strong>: when history exceeds a token threshold, call an LLM to compress old messages into a 2–5 sentence summary. Replace old messages with the summary.<br>
+        <strong>Entity memory</strong>: after each turn, extract named entities (people, places, facts) and update a structured dict. Inject the relevant entity data at the next turn.<br>
+        <strong>Vector memory</strong>: embed each turn after it completes. At the start of each new turn, retrieve the top-k most relevant prior turns by cosine similarity.</p>
+        <table>
+          <thead><tr><th>Pattern</th><th>Token cost</th><th>Recall quality</th></tr></thead>
+          <tbody>
+            <tr><td>Buffer (K=10)</td><td>10× message size</td><td>Perfect for recent, zero for old</td></tr>
+            <tr><td>Summary</td><td>1 summary paragraph</td><td>Lossy but general</td></tr>
+            <tr><td>Entity</td><td>Structured fact list</td><td>High for tracked entities</td></tr>
+            <tr><td>Vector</td><td>Top-k retrieved turns</td><td>High for relevant turns, misses if irrelevant</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head"><div><div class="section-kicker">Section 4</div><h2>The Visual</h2></div></div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 280" role="img" aria-label="Memory tiers injected into a fixed context window">
+            <defs>
+              <marker id="memFlow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- Full history on left -->
+            <rect x="14" y="20" width="120" height="240" rx="16" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.12)" stroke-width="1.5"/>
+            <text x="74" y="44" text-anchor="middle" fill="#64748b" font-size="10" font-weight="800">Full History</text>
+            <rect x="24" y="56" width="100" height="18" rx="6" fill="rgba(64,112,255,0.2)"/><text x="74" y="70" text-anchor="middle" fill="#93c5fd" font-size="8">turn 1</text>
+            <rect x="24" y="80" width="100" height="18" rx="6" fill="rgba(64,112,255,0.2)"/><text x="74" y="94" text-anchor="middle" fill="#93c5fd" font-size="8">turn 2</text>
+            <rect x="24" y="104" width="100" height="18" rx="6" fill="rgba(64,112,255,0.2)"/><text x="74" y="118" text-anchor="middle" fill="#93c5fd" font-size="8">turn 3</text>
+            <rect x="24" y="128" width="100" height="18" rx="6" fill="rgba(64,112,255,0.2)"/><text x="74" y="142" text-anchor="middle" fill="#93c5fd" font-size="8">turn 4</text>
+            <rect x="24" y="152" width="100" height="18" rx="6" fill="rgba(59,130,246,0.35)" stroke="#3b82f6" stroke-width="1"/><text x="74" y="166" text-anchor="middle" fill="#bfdbfe" font-size="8">turn N-2</text>
+            <rect x="24" y="176" width="100" height="18" rx="6" fill="rgba(59,130,246,0.5)" stroke="#3b82f6" stroke-width="1"/><text x="74" y="190" text-anchor="middle" fill="#dbeafe" font-size="8">turn N-1</text>
+            <rect x="24" y="200" width="100" height="18" rx="6" fill="rgba(59,130,246,0.7)" stroke="#3b82f6" stroke-width="1.5"/><text x="74" y="214" text-anchor="middle" fill="#eff6ff" font-size="8">turn N (latest)</text>
+
+            <!-- Processing box -->
+            <rect x="180" y="80" width="160" height="120" rx="16" fill="rgba(245,158,11,0.08)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="260" y="108" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="800">Memory Engine</text>
+            <text x="260" y="128" text-anchor="middle" fill="#fef3c7" font-size="9">1. summarize old</text>
+            <text x="260" y="144" text-anchor="middle" fill="#fef3c7" font-size="9">2. extract entities</text>
+            <text x="260" y="160" text-anchor="middle" fill="#fef3c7" font-size="9">3. retrieve relevant</text>
+            <text x="260" y="176" text-anchor="middle" fill="#fef3c7" font-size="9">4. buffer recent</text>
+
+            <!-- Context window -->
+            <rect x="400" y="20" width="200" height="240" rx="16" fill="rgba(139,92,246,0.08)" stroke="#8b5cf6" stroke-width="2"/>
+            <text x="500" y="44" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="800">Context Window</text>
+            <rect x="416" y="56" width="168" height="28" rx="8" fill="rgba(139,92,246,0.15)" stroke="#8b5cf6" stroke-width="1"/>
+            <text x="500" y="76" text-anchor="middle" fill="#ddd6fe" font-size="9">Summary: "Alice is a nurse..."</text>
+            <rect x="416" y="92" width="168" height="28" rx="8" fill="rgba(245,158,11,0.15)" stroke="#f59e0b" stroke-width="1"/>
+            <text x="500" y="112" text-anchor="middle" fill="#fde68a" font-size="9">Entities: {name: Alice, job: nurse}</text>
+            <rect x="416" y="128" width="168" height="28" rx="8" fill="rgba(16,185,129,0.15)" stroke="#10b981" stroke-width="1"/>
+            <text x="500" y="148" text-anchor="middle" fill="#86efac" font-size="9">Retrieved: relevant old turn</text>
+            <rect x="416" y="164" width="168" height="52" rx="8" fill="rgba(59,130,246,0.2)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="500" y="184" text-anchor="middle" fill="#bfdbfe" font-size="9">Buffer: last 3 turns</text>
+            <text x="500" y="202" text-anchor="middle" fill="#bfdbfe" font-size="9">(verbatim)</text>
+
+            <!-- LLM box -->
+            <rect x="636" y="100" width="110" height="80" rx="16" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="691" y="136" text-anchor="middle" fill="#86efac" font-size="11" font-weight="800">LLM</text>
+            <text x="691" y="154" text-anchor="middle" fill="#d1fae5" font-size="9">answers with</text>
+            <text x="691" y="166" text-anchor="middle" fill="#d1fae5" font-size="9">full context</text>
+
+            <line x1="134" y1="140" x2="180" y2="140" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#memFlow)"/>
+            <line x1="340" y1="140" x2="400" y2="140" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#memFlow)"/>
+            <line x1="600" y1="140" x2="636" y2="140" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#memFlow)"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="code">
+      <div class="section-head"><div><div class="section-kicker">Section 5</div><h2>The Code</h2></div></div>
+      <div class="card">
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-blue">Buffer + summary memory</div>
+            <div class="code">MAX_TOKENS = <span class="num">2000</span>
+BUFFER_TURNS = <span class="num">5</span>
+
+<span class="kw">def</span> <span class="fn">prepare_memory</span>(history: list[dict]) -> list[dict]:
+    <span class="cm"># keep last 5 turns verbatim</span>
+    buffer = history[-BUFFER_TURNS:]
+    old = history[:-BUFFER_TURNS]
+
+    <span class="kw">if not</span> old:
+        <span class="kw">return</span> buffer
+
+    <span class="cm"># summarize everything before buffer</span>
+    summary = client.chat.completions.create(
+        model=<span class="str">"gpt-4o-mini"</span>,
+        messages=[{<span class="str">"role"</span>: <span class="str">"user"</span>,
+          <span class="str">"content"</span>: <span class="str">f"Summarize in 3 sentences:\n{old}"</span>}]
+    ).choices[<span class="num">0</span>].message.content
+
+    <span class="kw">return</span> [
+        {<span class="str">"role"</span>: <span class="str">"system"</span>,
+         <span class="str">"content"</span>: <span class="str">f"Earlier: {summary}"</span>},
+        *buffer
+    ]</div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Entity memory</div>
+            <div class="code">entity_store = {}
+
+<span class="kw">def</span> <span class="fn">update_entities</span>(turn: str):
+    result = client.chat.completions.create(
+        model=<span class="str">"gpt-4o-mini"</span>,
+        response_format={<span class="str">"type"</span>: <span class="str">"json_object"</span>},
+        messages=[{<span class="str">"role"</span>: <span class="str">"user"</span>,
+          <span class="str">"content"</span>: <span class="str">f"Extract entities from:\n{turn}\n"</span>
+                     <span class="str">"Output: {{name: value, ...}}"</span>}]
+    ).choices[<span class="num">0</span>].message.content
+    entity_store.update(json.loads(result))
+
+<span class="kw">def</span> <span class="fn">inject_entities</span>(messages: list) -> list:
+    entity_msg = {
+        <span class="str">"role"</span>: <span class="str">"system"</span>,
+        <span class="str">"content"</span>: <span class="str">f"Known facts: {entity_store}"</span>
+    }
+    <span class="kw">return</span> [entity_msg] + messages</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 6</div><h2>Under the Hood</h2></div></div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">Token budget management</div>
+          <p>Each memory type consumes tokens in the context window. A practical allocation: 30% system + entities (stable facts), 20% summary (compressed history), 10% vector-retrieved memories (relevant past), 40% recent buffer + current turn. Track token counts using tiktoken and adjust dynamically.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 140" role="img" aria-label="Token budget allocation across memory types">
+            <rect x="20" y="30" width="175" height="80" rx="14" fill="rgba(245,158,11,0.15)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="107" y="58" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="800">System + Entities</text>
+            <text x="107" y="82" text-anchor="middle" fill="#fef3c7" font-size="14" font-weight="900">30%</text>
+            <text x="107" y="100" text-anchor="middle" fill="#64748b" font-size="9">~1200 tokens</text>
+
+            <rect x="207" y="30" width="130" height="80" rx="14" fill="rgba(139,92,246,0.15)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="272" y="58" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="800">Summary</text>
+            <text x="272" y="82" text-anchor="middle" fill="#ddd6fe" font-size="14" font-weight="900">20%</text>
+            <text x="272" y="100" text-anchor="middle" fill="#64748b" font-size="9">~800 tokens</text>
+
+            <rect x="349" y="30" width="130" height="80" rx="14" fill="rgba(16,185,129,0.15)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="414" y="58" text-anchor="middle" fill="#86efac" font-size="11" font-weight="800">Retrieved</text>
+            <text x="414" y="82" text-anchor="middle" fill="#d1fae5" font-size="14" font-weight="900">10%</text>
+            <text x="414" y="100" text-anchor="middle" fill="#64748b" font-size="9">~400 tokens</text>
+
+            <rect x="491" y="30" width="249" height="80" rx="14" fill="rgba(59,130,246,0.15)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="615" y="58" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="800">Recent Buffer + Current</text>
+            <text x="615" y="82" text-anchor="middle" fill="#bfdbfe" font-size="14" font-weight="900">40%</text>
+            <text x="615" y="100" text-anchor="middle" fill="#64748b" font-size="9">~1600 tokens</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 7</div><h2>Mental Model</h2></div></div>
+      <div class="card">
+        <h3>Human memory tiers</h3>
+        <p>Humans have working memory (buffer — last few minutes), episodic memory (summary — key events from long ago), semantic memory (entity — facts you know about people), and associative memory (vector — "that reminds me of..."). AI memory patterns are engineering approximations of these same tiers. Match the tier to how the information needs to be recalled.</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>No single memory pattern fits all apps. Personal assistants need entity memory. Long chat sessions need summary memory. Cross-session recall needs vector + external DB. Most production apps combine 2–3 patterns in layers.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 8</div><h2>Architecture Patterns</h2></div></div>
+      <div class="card">
+        <table>
+          <thead><tr><th>App type</th><th>Recommended memory stack</th></tr></thead>
+          <tbody>
+            <tr><td>Single-session chatbot</td><td>Buffer window (last 10 turns)</td></tr>
+            <tr><td>Long-session assistant</td><td>Buffer + summary memory</td></tr>
+            <tr><td>Personal AI assistant</td><td>Entity memory + buffer + external DB</td></tr>
+            <tr><td>Enterprise knowledge bot</td><td>RAG (vector) + session buffer</td></tr>
+            <tr><td>Long-term relationship agent</td><td>All four + external Postgres/Redis</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 9</div><h2>Decision Framework</h2></div></div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Use summary memory when</div>
+            <ul>
+              <li>Sessions can run for 30+ turns.</li>
+              <li>Exact verbatim recall of old turns isn't required.</li>
+              <li>Cost is a constraint — summaries are much cheaper than full history.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Use vector memory when</div>
+            <ul>
+              <li>Users return across multiple sessions and need recall of past facts.</li>
+              <li>The relevant memory is hard to predict upfront — semantic retrieval finds it.</li>
+              <li>You have the infra to embed + store per-turn asynchronously.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head"><div><div class="section-kicker">Section 10</div><h2>Pitfalls</h2></div></div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — summary lossy at wrong threshold</div>
+          <p>Summarizing too aggressively (e.g., after 3 turns) loses important nuance. Summarize only when you approach the context window limit, not eagerly.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — entity memory grows unbounded</div>
+          <p>An entity store with 500 facts is too large to inject. Use a relevance filter: only inject entities related to the current topic. Keep a secondary store for less relevant facts.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — no session isolation</div>
+          <p>If multiple users share a memory store, their data leaks across conversations. Always scope memory keys by user_id + session_id. Never use global memory in multi-user apps.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Senior engineer test</div>
+          <p>How do you handle a user who says "forget everything I told you about my job"? Your memory system must support selective deletion — not just clear-all. Implement entity-level and turn-level delete operations.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 11</div><h2>Practice</h2></div></div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Build it drill</div>
+          <ul>
+            <li>Build a chatbot with buffer + summary memory.</li>
+            <li>Run a 20-turn conversation, triggering summarization at turn 10.</li>
+            <li>Verify: at turn 15, ask about something from turn 3 — it should still be accessible via the summary.</li>
+            <li>Add entity memory: after each turn, extract {name, job, city} if mentioned.</li>
+          </ul>
+        </div>
+        <details>
+          <summary>Hints</summary>
+          <ul>
+            <li>Use tiktoken to count tokens: len(encoding.encode(text)).</li>
+            <li>Trigger summarization when total token count exceeds 80% of your context window.</li>
+            <li>Use LangChain's ConversationSummaryBufferMemory if you want a pre-built implementation to study.</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head"><div><div class="section-kicker">Section 12</div><h2>Quiz &amp; Takeaways</h2></div></div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>What is the key difference between buffer and summary memory?</strong>
+              <p>Buffer keeps verbatim recent messages (high precision, bounded turns). Summary compresses old turns with an LLM (lossy but compact). Summary trades fidelity for token efficiency.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>When is vector memory preferable to summary memory?</strong>
+              <p>When you need to retrieve specific past conversations semantically across multiple sessions, and you can't predict upfront which past turn will be relevant to a new query.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>Why must memory always be scoped by user_id?</strong>
+              <p>Without scoping, memory from one user's session contaminates another's. This is both a privacy violation and a correctness bug — the LLM would mix up facts from different users.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaway</div>
+          <p>Memory = inject the right history into a bounded context window. Match the pattern to the need: buffer for recency, summary for cost, entity for facts, vector for cross-session recall. Always scope by user_id.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="nav-bottom">
+      <a class="prev" href="07-multi-agent-orchestration.html">
+        <div><div class="dir">← Previous</div><div class="title">Multi-Agent Orchestration</div></div>
+      </a>
+      <a class="next" href="09-structured-tool-calling.html">
+        <div><div class="dir">Next →</div><div class="title">Structured Tool Calling</div></div>
+      </a>
+    </div>
+    <footer class="footer">AI Genius · Pillar 4 / Byte 8 · Build AI Apps</footer>
+  </div>
+</body>
+</html>

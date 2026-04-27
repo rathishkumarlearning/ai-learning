@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Agents: ReAct & Planner-Executor — AI Genius Byte 6</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#code">Code</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 6 · Pillar 4 · Build AI Apps</div>
+          <h1>Agents: ReAct &amp; <span class="gradient">Planner-Executor</span></h1>
+          <p>An agent is an LLM that loops: it observes its environment, reasons about what to do, calls a tool, observes the result, and loops again until done. ReAct fuses reasoning and acting in one loop. Planner-Executor separates "what to do" from "how to do it" for complex tasks.</p>
+          <div class="formula">observe → reason → tool_call → observe → ... → final answer</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the loop</a>
+            <a class="btn" href="#code">View the code</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="ReAct agent loop hero diagram">
+            <defs>
+              <marker id="agentArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- ReAct loop circle -->
+            <circle cx="190" cy="150" r="100" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1.5"/>
+            <!-- Observe -->
+            <rect x="130" y="22" width="120" height="36" rx="12" fill="rgba(34,211,238,0.15)" stroke="#22d3ee" stroke-width="1.5"/>
+            <text x="190" y="45" text-anchor="middle" fill="#67e8f9" font-size="11" font-weight="900">Observe</text>
+            <!-- Reason -->
+            <rect x="256" y="122" width="110" height="36" rx="12" fill="rgba(139,92,246,0.15)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="311" y="145" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="900">Reason</text>
+            <!-- Act -->
+            <rect x="130" y="242" width="120" height="36" rx="12" fill="rgba(245,158,11,0.15)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="190" y="265" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="900">Act (Tool Call)</text>
+            <!-- Tool result -->
+            <rect x="14" y="122" width="110" height="36" rx="12" fill="rgba(16,185,129,0.15)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="69" y="145" text-anchor="middle" fill="#86efac" font-size="11" font-weight="900">Tool Result</text>
+
+            <!-- Arrows around circle -->
+            <path d="M 250 40 Q 310 80 311 122" fill="none" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#agentArrow)"/>
+            <path d="M 311 158 Q 310 220 250 258" fill="none" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#agentArrow)"/>
+            <path d="M 130 258 Q 70 220 69 158" fill="none" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#agentArrow)"/>
+            <path d="M 69 122 Q 70 80 130 40" fill="none" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#agentArrow)"/>
+
+            <!-- Final answer in center -->
+            <circle cx="190" cy="150" r="40" fill="rgba(16,185,129,0.15)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="190" y="146" text-anchor="middle" fill="#86efac" font-size="9" font-weight="800">DONE</text>
+            <text x="190" y="160" text-anchor="middle" fill="#86efac" font-size="8">final answer</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 1</div><h2>The Pain</h2></div></div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Why single LLM calls can't handle complex tasks</div>
+          <p>A single LLM call answers in one shot — it can't look up current data, run calculations, or take sequential actions that depend on prior results. Complex tasks require the model to decide what tool to use, use it, see the result, and decide what to do next. That requires a loop, not a one-shot call.</p>
+        </div>
+        <table>
+          <thead><tr><th>Task</th><th>Why single call fails</th><th>Agent approach</th></tr></thead>
+          <tbody>
+            <tr><td>"Book a flight after checking weather"</td><td>Can't actually check weather or book</td><td>ReAct: call weather API → decide → call booking API</td></tr>
+            <tr><td>"Research competitors and write report"</td><td>No real-time search, output too long</td><td>Planner: plan 5 steps → executor runs each</td></tr>
+            <tr><td>"Debug failing test by reading logs"</td><td>Can't read files or run commands</td><td>ReAct with file_read + shell_exec tools</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 2</div><h2>The Intuition</h2></div></div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">Core idea</div>
+          <p>An agent is a <strong>while loop where the LLM is the controller</strong>. Each iteration the LLM sees the current state and chooses: call a tool (and loop) or emit the final answer (and stop). The tools are your extension of the LLM into the real world — search, code execution, databases, APIs.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-blue">ReAct (simple, fast)</div>
+            <p>Interleaves reasoning tokens and tool calls in one stream. The model thinks "I need X", calls X, sees result, thinks "now I need Y", etc. Best for tasks that flow sequentially and don't need upfront planning.</p>
+            <div class="chips"><span class="chip">sequential</span><span class="chip">flexible</span><span class="chip">lower latency</span></div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Planner-Executor (structured)</div>
+            <p>Planner creates a full task list first. Executor runs each task, possibly in parallel. Better for long tasks where replanning is expensive and the sequence is mostly known upfront.</p>
+            <div class="chips"><span class="chip">upfront plan</span><span class="chip">parallelizable</span><span class="chip">auditable steps</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 3</div><h2>The Formal Definition</h2></div></div>
+      <div class="card">
+        <p><strong>ReAct</strong> (Reasoning + Acting): the agent prompt includes the current scratchpad, available tools, and the goal. The model generates a Thought, then an Action (tool call), receives the Observation, appends it, and loops until it generates a Final Answer token.</p>
+        <p><strong>Planner-Executor</strong>: a planner LLM call generates a JSON list of subtasks. An executor loop runs each subtask, possibly calling different tools, and aggregates results. The planner can be re-invoked if a subtask fails.</p>
+        <table>
+          <thead><tr><th>Dimension</th><th>ReAct</th><th>Planner-Executor</th></tr></thead>
+          <tbody>
+            <tr><td>Planning</td><td>Implicit, per step</td><td>Explicit, upfront</td></tr>
+            <tr><td>Parallelism</td><td>Sequential only</td><td>Executor can parallelize</td></tr>
+            <tr><td>Transparency</td><td>Scratchpad visible</td><td>Plan JSON visible</td></tr>
+            <tr><td>Best for</td><td>Open-ended exploration</td><td>Known multi-step workflows</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head"><div><div class="section-kicker">Section 4</div><h2>The Visual</h2></div></div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" role="img" aria-label="ReAct loop vs planner-executor side by side">
+            <defs>
+              <marker id="agFlow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+              <marker id="agBack" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#ec4899"/>
+              </marker>
+            </defs>
+
+            <!-- ReAct panel -->
+            <rect x="14" y="14" width="340" height="272" rx="20" fill="rgba(34,211,238,0.05)" stroke="#22d3ee" stroke-width="1.5"/>
+            <text x="184" y="42" text-anchor="middle" fill="#67e8f9" font-size="14" font-weight="900">ReAct Loop</text>
+
+            <rect x="90" y="58" width="200" height="32" rx="10" fill="rgba(34,211,238,0.12)" stroke="#22d3ee" stroke-width="1"/>
+            <text x="190" y="79" text-anchor="middle" fill="#a5f3fc" font-size="10" class="mono">Thought: I need to search X</text>
+            <line x1="190" y1="90" x2="190" y2="110" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#agFlow)"/>
+
+            <rect x="90" y="110" width="200" height="32" rx="10" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="1"/>
+            <text x="190" y="131" text-anchor="middle" fill="#fde68a" font-size="10" class="mono">Action: search("X")</text>
+            <line x1="190" y1="142" x2="190" y2="162" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#agFlow)"/>
+
+            <rect x="90" y="162" width="200" height="32" rx="10" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="1"/>
+            <text x="190" y="183" text-anchor="middle" fill="#86efac" font-size="10" class="mono">Observation: "result..."</text>
+
+            <path d="M 90 178 Q 40 178 40 126 Q 40 74 90 74" fill="none" stroke="#ec4899" stroke-width="1.5" stroke-dasharray="4" marker-end="url(#agBack)"/>
+            <text x="38" y="130" fill="#f9a8d4" font-size="8" transform="rotate(-90 38 130)">loop</text>
+
+            <rect x="90" y="226" width="200" height="32" rx="10" fill="rgba(139,92,246,0.12)" stroke="#8b5cf6" stroke-width="1"/>
+            <text x="190" y="247" text-anchor="middle" fill="#c4b5fd" font-size="10" class="mono">Final Answer: "..."</text>
+            <line x1="190" y1="194" x2="190" y2="226" stroke="#22d3ee" stroke-width="1.5" stroke-dasharray="4"/>
+
+            <!-- Planner-Executor panel -->
+            <rect x="406" y="14" width="340" height="272" rx="20" fill="rgba(139,92,246,0.05)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="576" y="42" text-anchor="middle" fill="#c4b5fd" font-size="14" font-weight="900">Planner-Executor</text>
+
+            <rect x="450" y="58" width="252" height="40" rx="10" fill="rgba(139,92,246,0.12)" stroke="#8b5cf6" stroke-width="1"/>
+            <text x="576" y="75" text-anchor="middle" fill="#ddd6fe" font-size="9" class="mono">Planner: [step1, step2, step3]</text>
+            <text x="576" y="91" text-anchor="middle" fill="#ddd6fe" font-size="9" class="mono">→ JSON task list</text>
+            <line x1="576" y1="98" x2="576" y2="118" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#agFlow)"/>
+
+            <rect x="450" y="118" width="116" height="36" rx="10" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="1"/>
+            <text x="508" y="141" text-anchor="middle" fill="#fde68a" font-size="9">Task 1 executor</text>
+
+            <rect x="582" y="118" width="116" height="36" rx="10" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="1"/>
+            <text x="640" y="141" text-anchor="middle" fill="#fde68a" font-size="9">Task 2 executor</text>
+            <line x1="508" y1="154" x2="576" y2="186" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#agFlow)"/>
+            <line x1="640" y1="154" x2="576" y2="186" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#agFlow)"/>
+
+            <rect x="470" y="186" width="212" height="36" rx="10" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="1"/>
+            <text x="576" y="209" text-anchor="middle" fill="#86efac" font-size="9">Aggregate results</text>
+            <line x1="576" y1="222" x2="576" y2="242" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#agFlow)"/>
+
+            <rect x="470" y="242" width="212" height="32" rx="10" fill="rgba(139,92,246,0.12)" stroke="#8b5cf6" stroke-width="1"/>
+            <text x="576" y="263" text-anchor="middle" fill="#c4b5fd" font-size="9">Final synthesized answer</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="code">
+      <div class="section-head"><div><div class="section-kicker">Section 5</div><h2>The Code</h2></div></div>
+      <div class="card">
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-blue">ReAct agent (minimal)</div>
+            <div class="code"><span class="kw">from</span> openai <span class="kw">import</span> OpenAI
+
+tools = [{
+    <span class="str">"type"</span>: <span class="str">"function"</span>,
+    <span class="str">"function"</span>: {<span class="str">"name"</span>: <span class="str">"search"</span>,
+      <span class="str">"description"</span>: <span class="str">"Search the web"</span>,
+      <span class="str">"parameters"</span>: {<span class="str">"type"</span>: <span class="str">"object"</span>,
+        <span class="str">"properties"</span>: {<span class="str">"query"</span>: {<span class="str">"type"</span>: <span class="str">"string"</span>}},
+        <span class="str">"required"</span>: [<span class="str">"query"</span>]}}
+}]
+
+messages = [{<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: goal}]
+<span class="kw">for</span> _ <span class="kw">in</span> <span class="fn">range</span>(<span class="num">10</span>):  <span class="cm"># max iterations</span>
+    resp = client.chat.completions.create(
+        model=<span class="str">"gpt-4o"</span>, messages=messages,
+        tools=tools)
+    msg = resp.choices[<span class="num">0</span>].message
+    messages.append(msg)
+    <span class="kw">if not</span> msg.tool_calls: <span class="kw">break</span>  <span class="cm"># done</span>
+    <span class="kw">for</span> tc <span class="kw">in</span> msg.tool_calls:
+        result = <span class="fn">dispatch_tool</span>(tc)
+        messages.append({<span class="str">"role"</span>: <span class="str">"tool"</span>,
+            <span class="str">"tool_call_id"</span>: tc.id, <span class="str">"content"</span>: result})</div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Planner-Executor</div>
+            <div class="code"><span class="kw">def</span> <span class="fn">plan</span>(goal: str) -> list[dict]:
+    <span class="cm"># planner generates structured plan</span>
+    result = client.chat.completions.create(
+        model=<span class="str">"gpt-4o"</span>,
+        response_format={<span class="str">"type"</span>: <span class="str">"json_object"</span>},
+        messages=[{<span class="str">"role"</span>: <span class="str">"user"</span>,
+          <span class="str">"content"</span>: <span class="str">f"Break this goal into 3-5 steps: {goal}"</span>}]
+    )
+    <span class="kw">return</span> json.loads(
+        result.choices[<span class="num">0</span>].message.content)[<span class="str">"steps"</span>]
+
+<span class="kw">async def</span> <span class="fn">execute</span>(goal: str) -> str:
+    steps = <span class="fn">plan</span>(goal)
+    <span class="cm"># execute steps, some in parallel</span>
+    results = <span class="kw">await</span> asyncio.gather(*[
+        <span class="fn">run_step</span>(s) <span class="kw">for</span> s <span class="kw">in</span> steps
+        <span class="kw">if not</span> s.get(<span class="str">"depends_on"</span>)
+    ])
+    <span class="kw">return</span> <span class="fn">synthesize</span>(results)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 6</div><h2>Under the Hood</h2></div></div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">Tool registry and dispatch</div>
+          <p>Tools are functions registered with a JSON schema description. The LLM outputs a tool call with name + arguments. Your dispatch function maps name → function, validates arguments, calls the function, and returns the result as a tool message. The result becomes part of the context for the next iteration.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 160" role="img" aria-label="Tool registry and dispatch mechanism">
+            <rect x="20" y="20" width="200" height="120" rx="16" fill="rgba(245,158,11,0.08)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="120" y="48" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="800">Tool Registry</text>
+            <text x="120" y="68" text-anchor="middle" fill="#fef3c7" font-size="9" class="mono">search → fn, schema</text>
+            <text x="120" y="84" text-anchor="middle" fill="#fef3c7" font-size="9" class="mono">calc → fn, schema</text>
+            <text x="120" y="100" text-anchor="middle" fill="#fef3c7" font-size="9" class="mono">file_read → fn, schema</text>
+            <text x="120" y="116" text-anchor="middle" fill="#fef3c7" font-size="9" class="mono">send_email → fn, schema</text>
+
+            <rect x="268" y="40" width="200" height="80" rx="16" fill="rgba(139,92,246,0.08)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="368" y="66" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="800">LLM Tool Call</text>
+            <text x="368" y="88" text-anchor="middle" fill="#ddd6fe" font-size="9" class="mono">{"name":"search",</text>
+            <text x="368" y="104" text-anchor="middle" fill="#ddd6fe" font-size="9" class="mono"> "args":{"query":"X"}}</text>
+
+            <rect x="516" y="20" width="220" height="120" rx="16" fill="rgba(16,185,129,0.08)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="626" y="48" text-anchor="middle" fill="#86efac" font-size="12" font-weight="800">Dispatcher</text>
+            <text x="626" y="68" text-anchor="middle" fill="#d1fae5" font-size="9">1. lookup name in registry</text>
+            <text x="626" y="84" text-anchor="middle" fill="#d1fae5" font-size="9">2. validate args with schema</text>
+            <text x="626" y="100" text-anchor="middle" fill="#d1fae5" font-size="9">3. call function(args)</text>
+            <text x="626" y="116" text-anchor="middle" fill="#d1fae5" font-size="9">4. return result string</text>
+
+            <defs><marker id="disp" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><polygon points="0,0 7,2.5 0,5" fill="#22d3ee"/></marker></defs>
+            <line x1="220" y1="80" x2="268" y2="80" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#disp)"/>
+            <line x1="468" y1="80" x2="516" y2="80" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#disp)"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 7</div><h2>Mental Model</h2></div></div>
+      <div class="card">
+        <h3>The LLM is the controller, tools are actuators</h3>
+        <p>Think of it as a control system. The LLM is the brain deciding what action to take. The tool registry is the set of muscles and sensors. The messages array is the short-term memory. The goal is the objective function. The loop runs until the brain decides the objective is satisfied.</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>Always set a max_iterations limit. Without it, a confused agent loops forever and burns your API budget. 10–15 iterations covers 95% of real tasks. Add logging at each iteration to diagnose stuck agents.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 8</div><h2>Architecture Patterns</h2></div></div>
+      <div class="card">
+        <table>
+          <thead><tr><th>Pattern</th><th>Description</th><th>Best for</th></tr></thead>
+          <tbody>
+            <tr><td>Simple ReAct</td><td>One agent, sequential tool calls</td><td>Single-user tasks, research, coding</td></tr>
+            <tr><td>Planner-Executor</td><td>Plan then execute, some parallel</td><td>Multi-step workflows with known structure</td></tr>
+            <tr><td>Tool-augmented chain</td><td>Fixed sequence, tool calls at decision points</td><td>Document processing pipelines</td></tr>
+            <tr><td>Agentic RAG</td><td>Agent decides when to retrieve and what to query</td><td>Complex multi-hop QA</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 9</div><h2>Decision Framework</h2></div></div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Use ReAct when</div>
+            <ul>
+              <li>Task sequence is not fully predictable upfront.</li>
+              <li>You need to branch based on intermediate results.</li>
+              <li>Task is short-to-medium complexity (under 10 steps).</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Use Planner-Executor when</div>
+            <ul>
+              <li>Task can be planned fully before execution begins.</li>
+              <li>Steps can run in parallel to reduce latency.</li>
+              <li>You need a human-readable plan before the agent acts (for review).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head"><div><div class="section-kicker">Section 10</div><h2>Pitfalls</h2></div></div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — infinite loops</div>
+          <p>Without a hard iteration limit, an agent can loop indefinitely. Always enforce max_iterations=N and surface an error message when the limit is hit instead of silently failing.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — tool errors not handled</div>
+          <p>If a tool call raises an exception, return a structured error string to the agent (not a Python exception). The agent must see "Error: file not found" in its observation to decide how to recover.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — over-large tool results</div>
+          <p>A search result returning 10,000 characters per call fills the context window after a few iterations. Truncate tool outputs to a sensible max (500–1000 tokens) and let the agent request more if needed.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Senior engineer test</div>
+          <p>How do you prevent an agent from calling destructive tools (delete files, send emails) without confirmation? Answer: add a requires_approval=True flag in the tool schema and intercept those calls for human approval before execution.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 11</div><h2>Practice</h2></div></div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Build it drill</div>
+          <ul>
+            <li>Build a ReAct agent with 3 tools: search (mock), calculator, and final_answer.</li>
+            <li>Give it the goal: "What is the population of France multiplied by 2?" — it should call search then calculator.</li>
+            <li>Log each Thought/Action/Observation to the console.</li>
+            <li>Set max_iterations=5 and verify it stops gracefully if it exceeds that.</li>
+          </ul>
+        </div>
+        <details>
+          <summary>Hints</summary>
+          <ul>
+            <li>Use OpenAI tool calling — it handles the ReAct loop for you when you check for tool_calls in the response.</li>
+            <li>Keep a simple tools dict: {"search": my_search_fn, "calculator": my_calc_fn}</li>
+            <li>The final_answer tool signals done — no more loop iterations after it's called.</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head"><div><div class="section-kicker">Section 12</div><h2>Quiz &amp; Takeaways</h2></div></div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>What is the fundamental structure of any LLM agent?</strong>
+              <p>A loop: observe current state → reason → call a tool → observe result → loop until the LLM decides to emit a final answer instead of another tool call.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>What is the key difference between ReAct and Planner-Executor?</strong>
+              <p>ReAct decides each step on-the-fly based on observations. Planner-Executor generates the full task list upfront, enabling parallelism and human review before execution begins.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>Why must you set a max_iterations limit?</strong>
+              <p>Without it a confused or stuck agent loops forever, burning API tokens and budget. A limit forces the agent to surface failure gracefully so you can debug it.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaway</div>
+          <p>ReAct = observe → think → act → loop. Planner-Executor = plan upfront → execute (possibly parallel). Always enforce max_iterations. Handle tool errors as observations, not exceptions.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="nav-bottom">
+      <a class="prev" href="05-evaluate-rag.html">
+        <div><div class="dir">← Previous</div><div class="title">Evaluate RAG</div></div>
+      </a>
+      <a class="next" href="07-multi-agent-orchestration.html">
+        <div><div class="dir">Next →</div><div class="title">Multi-Agent Orchestration</div></div>
+      </a>
+    </div>
+    <footer class="footer">AI Genius · Pillar 4 / Byte 6 · Build AI Apps</footer>
+  </div>
+</body>
+</html>

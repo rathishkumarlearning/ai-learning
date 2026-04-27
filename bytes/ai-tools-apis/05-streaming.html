@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Streaming — AI Genius Byte 5</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#code">Code</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 5 · Pillar 3 · AI Tools &amp; APIs</div>
+          <h1>LLM API <span class="gradient">Streaming</span></h1>
+          <p>Without streaming, the user stares at a blank screen until the full response is generated. With streaming, tokens arrive as they are generated via Server-Sent Events — making your app feel instant. TTFT (time to first token) drops dramatically.</p>
+          <div class="formula">stream=True → iterate chunks → accumulate delta → display live</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the flow</a>
+            <a class="btn" href="#code">Jump to code</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Streaming vs non-streaming timeline comparison">
+            <defs>
+              <marker id="sArr" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto">
+                <polygon points="0,0 7,2.5 0,5" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- Non-streaming -->
+            <text x="190" y="36" text-anchor="middle" fill="#64748b" font-size="11" font-weight="700">Non-Streaming</text>
+            <rect x="20" y="48" width="200" height="24" rx="8" fill="rgba(244,63,94,0.15)" stroke="#f43f5e" stroke-width="1"/>
+            <text x="120" y="64" text-anchor="middle" fill="#fca5a5" font-size="10">Waiting... (3–20s)</text>
+            <rect x="222" y="48" width="138" height="24" rx="8" fill="rgba(16,185,129,0.2)" stroke="#10b981" stroke-width="1"/>
+            <text x="291" y="64" text-anchor="middle" fill="#86efac" font-size="10">Full response</text>
+            <!-- Streaming -->
+            <text x="190" y="110" text-anchor="middle" fill="#64748b" font-size="11" font-weight="700">Streaming (SSE)</text>
+            <rect x="20" y="122" width="30" height="24" rx="8" fill="rgba(16,185,129,0.2)" stroke="#10b981" stroke-width="1"/>
+            <text x="35" y="138" text-anchor="middle" fill="#86efac" font-size="9">t1</text>
+            <rect x="54" y="122" width="30" height="24" rx="8" fill="rgba(16,185,129,0.2)" stroke="#10b981" stroke-width="1"/>
+            <text x="69" y="138" text-anchor="middle" fill="#86efac" font-size="9">t2</text>
+            <rect x="88" y="122" width="30" height="24" rx="8" fill="rgba(16,185,129,0.2)" stroke="#10b981" stroke-width="1"/>
+            <text x="103" y="138" text-anchor="middle" fill="#86efac" font-size="9">t3</text>
+            <rect x="122" y="122" width="30" height="24" rx="8" fill="rgba(16,185,129,0.2)" stroke="#10b981" stroke-width="1"/>
+            <text x="137" y="138" text-anchor="middle" fill="#86efac" font-size="9">t4</text>
+            <text x="172" y="138" fill="#64748b" font-size="18" font-weight="900">···</text>
+            <rect x="310" y="122" width="50" height="24" rx="8" fill="rgba(16,185,129,0.35)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="335" y="138" text-anchor="middle" fill="#86efac" font-size="9" font-weight="700">done</text>
+            <!-- TTFT annotation -->
+            <line x1="20" y1="168" x2="50" y2="168" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#sArr)"/>
+            <text x="60" y="172" fill="#22d3ee" font-size="10" font-weight="700">TTFT = time to first token</text>
+            <text x="30" y="206" fill="#64748b" font-size="11">Streaming TTFT: ~200ms</text>
+            <text x="30" y="224" fill="#64748b" font-size="11">Non-streaming wait: 3–20s</text>
+            <text x="30" y="260" text-anchor="start" fill="#fde68a" font-size="11" font-weight="700">UX difference: huge</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 1</div><h2>The Pain</h2></div></div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">The blank-screen problem</div>
+          <p>LLMs generating 500-word responses can take 10–30 seconds without streaming. Users see nothing and abandon the interaction. Streaming solves this by sending each token as it is generated, so users start reading immediately. The total generation time is the same — but perceived latency collapses to near-zero.</p>
+        </div>
+        <table>
+          <thead><tr><th>Metric</th><th>Non-streaming</th><th>Streaming</th></tr></thead>
+          <tbody>
+            <tr><td>Time to first token (TTFT)</td><td>Same as total generation time</td><td>~200–400ms</td></tr>
+            <tr><td>Perceived wait</td><td>Full generation time (can be 20s+)</td><td>Near-zero</td></tr>
+            <tr><td>User experience</td><td>Stare at blank screen</td><td>Progressive, readable output</td></tr>
+            <tr><td>Complexity</td><td>Simple request-response</td><td>Requires event loop or callback</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 2</div><h2>The Intuition</h2></div></div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">The core idea</div>
+          <p>The API keeps the HTTP connection open and sends small <strong>chunks</strong> as the model generates each token batch. Each chunk has a <code>delta</code> field containing the new text fragment. You accumulate deltas into the full response. SSE (Server-Sent Events) is the underlying protocol — each event is a JSON line prefixed with <code>data: </code>.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">Non-streaming</div>
+            <p>Single HTTP request. Server generates entire response, then sends one big JSON blob. Connection is held open silently during generation.</p>
+            <div class="chips"><span class="chip">simple</span><span class="chip">high latency UX</span></div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Streaming (SSE)</div>
+            <p>HTTP connection stays open. Server sends token chunks as they are generated. Client reads and renders each chunk immediately.</p>
+            <div class="chips"><span class="chip">SSE protocol</span><span class="chip">low TTFT</span><span class="chip">progressive UI</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 3</div><h2>The Formal Definition</h2></div></div>
+      <div class="card">
+        <p><strong>Server-Sent Events (SSE)</strong> is a unidirectional HTTP streaming protocol. The server holds the connection and pushes <code>data: {json}\n\n</code> lines. For LLM streaming, each event contains a <code>delta</code> with the new text fragment. The stream ends with <code>data: [DONE]</code>. The Python SDK abstracts this into an iterator you can loop over.</p>
+        <table>
+          <thead><tr><th>Concept</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td>TTFT</td><td>Time To First Token — delay before first character appears</td></tr>
+            <tr><td>Delta</td><td>The incremental text in each SSE event chunk</td></tr>
+            <tr><td>Accumulation</td><td>Appending all deltas to reconstruct the full response</td></tr>
+            <tr><td>[DONE]</td><td>Terminal SSE event signaling stream completion</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head"><div><div class="section-kicker">Section 4</div><h2>The Visual</h2></div></div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" role="img" aria-label="SSE streaming pipeline from LLM to browser showing chunk flow and accumulation">
+            <defs>
+              <marker id="ssArr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- LLM -->
+            <rect x="20" y="100" width="140" height="100" rx="18" fill="rgba(139,92,246,0.12)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="90" y="143" text-anchor="middle" fill="#c4b5fd" font-size="13" font-weight="700">LLM</text>
+            <text x="90" y="163" text-anchor="middle" fill="#64748b" font-size="10">generates tokens</text>
+            <text x="90" y="178" text-anchor="middle" fill="#64748b" font-size="10">one by one</text>
+            <!-- Chunks -->
+            <line x1="162" y1="150" x2="220" y2="120" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#ssArr)"/>
+            <line x1="162" y1="150" x2="220" y2="150" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#ssArr)"/>
+            <line x1="162" y1="150" x2="220" y2="180" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#ssArr)"/>
+            <rect x="222" y="100" width="130" height="100" rx="14" fill="rgba(59,130,246,0.12)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="287" y="138" text-anchor="middle" fill="#93c5fd" font-size="12" font-weight="700">SSE Stream</text>
+            <text x="287" y="156" text-anchor="middle" fill="#64748b" font-size="10" class="mono">data: {"delta":"The"}</text>
+            <text x="287" y="172" text-anchor="middle" fill="#64748b" font-size="10" class="mono">data: {"delta":" sky"}</text>
+            <text x="287" y="188" text-anchor="middle" fill="#64748b" font-size="10" class="mono">data: [DONE]</text>
+            <!-- Accumulator -->
+            <line x1="354" y1="150" x2="412" y2="150" stroke="#22d3ee" stroke-width="2" marker-end="url(#ssArr)"/>
+            <rect x="414" y="100" width="150" height="100" rx="14" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="489" y="138" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">Accumulator</text>
+            <text x="489" y="158" text-anchor="middle" fill="#64748b" font-size="10">full_text += delta</text>
+            <text x="489" y="176" text-anchor="middle" fill="#64748b" font-size="10">render each chunk</text>
+            <!-- UI -->
+            <line x1="566" y1="150" x2="614" y2="150" stroke="#22d3ee" stroke-width="2" marker-end="url(#ssArr)"/>
+            <rect x="616" y="100" width="124" height="100" rx="14" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="678" y="138" text-anchor="middle" fill="#86efac" font-size="12" font-weight="700">UI / Terminal</text>
+            <text x="678" y="158" text-anchor="middle" fill="#64748b" font-size="10">progressive render</text>
+            <text x="678" y="176" text-anchor="middle" fill="#64748b" font-size="10">low TTFT</text>
+          </svg>
+          <p style="font-size:12px;color:var(--soft);margin-top:8px;text-align:center;">LLM pushes token chunks as SSE events. Accumulate deltas and render each chunk for instant-feeling UX.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="code">
+      <div class="section-head"><div><div class="section-kicker">Section 5</div><h2>The Code</h2></div></div>
+      <div class="card">
+        <p>Both OpenAI and Anthropic SDKs expose streaming via simple iterators or context managers.</p>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-blue">OpenAI streaming</div>
+            <div class="code">stream = client.chat.completions.create(
+    model=<span class="str">"gpt-4o-mini"</span>,
+    messages=[{<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: <span class="str">"Write a haiku."</span>}],
+    stream=<span class="kw">True</span>
+)
+full_text = <span class="str">""</span>
+<span class="kw">for</span> chunk <span class="kw">in</span> stream:
+    delta = chunk.choices[<span class="num">0</span>].delta.content <span class="kw">or</span> <span class="str">""</span>
+    full_text += delta
+    <span class="kw">print</span>(delta, end=<span class="str">""</span>, flush=<span class="kw">True</span>)</div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Anthropic streaming</div>
+            <div class="code"><span class="kw">with</span> client.messages.stream(
+    model=<span class="str">"claude-3-5-sonnet-20241022"</span>,
+    max_tokens=<span class="num">256</span>,
+    messages=[{<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: <span class="str">"Write a haiku."</span>}]
+) <span class="kw">as</span> stream:
+    <span class="kw">for</span> text <span class="kw">in</span> stream.text_stream:
+        <span class="kw">print</span>(text, end=<span class="str">""</span>, flush=<span class="kw">True</span>)
+<span class="cm"># full response available after loop:</span>
+final = stream.get_final_message()</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 6</div><h2>Under the Hood</h2></div></div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">What SSE events look like on the wire</div>
+          <p>Each SSE event is a text line prefixed with <code>data: </code> followed by a JSON payload. The SDK parses these internally. Knowing the raw format helps when debugging network issues or building custom clients in languages without an official SDK.</p>
+        </div>
+        <div class="code"><span class="cm"># Raw SSE wire format (OpenAI)</span>
+data: {"id":"chatcmpl-abc","choices":[{"delta":{"content":"The"},"index":0}]}
+data: {"id":"chatcmpl-abc","choices":[{"delta":{"content":" sky"},"index":0}]}
+data: {"id":"chatcmpl-abc","choices":[{"delta":{"content":" is"},"index":0}]}
+data: {"id":"chatcmpl-abc","choices":[{"delta":{"content":" blue"},"index":0}]}
+data: {"id":"chatcmpl-abc","choices":[{"delta":{},"finish_reason":"stop","index":0}]}
+data: [DONE]</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 7</div><h2>Mental Model</h2></div></div>
+      <div class="card">
+        <h3>Streaming is like watching someone type in real time</h3>
+        <p>Imagine the model is typing the response character by character in a shared document. You see each keystroke live instead of waiting for them to finish typing and press "send." Your app simply renders each incoming chunk to the UI immediately — the total work is the same, but the user experience is transformative.</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>stream=True opens SSE connection. Iterate chunks, read delta, accumulate. TTFT drops to ~200ms. Always flush your output buffer when printing live. Use context managers for clean stream teardown.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 8</div><h2>Streaming in Web Apps</h2></div></div>
+      <div class="card">
+        <p>In web applications, you pipe the LLM stream to the HTTP response stream. Frameworks like FastAPI and Next.js have built-in support for streaming responses.</p>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 160" role="img" aria-label="Web app streaming architecture: LLM to backend stream to browser SSE">
+            <defs><marker id="wArr" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><polygon points="0,0 7,2.5 0,5" fill="#22d3ee"/></marker></defs>
+            <rect x="20" y="50" width="130" height="60" rx="14" fill="rgba(139,92,246,0.1)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="85" y="78" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="700">OpenAI/Claude</text>
+            <text x="85" y="96" text-anchor="middle" fill="#64748b" font-size="10">SSE stream</text>
+            <line x1="152" y1="80" x2="210" y2="80" stroke="#22d3ee" stroke-width="2" marker-end="url(#wArr)"/>
+            <rect x="212" y="50" width="200" height="60" rx="14" fill="rgba(59,130,246,0.1)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="312" y="78" text-anchor="middle" fill="#93c5fd" font-size="12" font-weight="700">FastAPI / Next.js</text>
+            <text x="312" y="96" text-anchor="middle" fill="#64748b" font-size="10">StreamingResponse</text>
+            <line x1="414" y1="80" x2="472" y2="80" stroke="#22d3ee" stroke-width="2" marker-end="url(#wArr)"/>
+            <rect x="474" y="50" width="260" height="60" rx="14" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="604" y="78" text-anchor="middle" fill="#86efac" font-size="12" font-weight="700">Browser (EventSource / fetch)</text>
+            <text x="604" y="96" text-anchor="middle" fill="#64748b" font-size="10">render tokens as they arrive</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 9</div><h2>Decision Framework</h2></div></div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Use streaming when</div>
+            <ul>
+              <li>Responses are long (100+ tokens).</li>
+              <li>Real-time UX is important (chat interfaces).</li>
+              <li>You want to cancel early if the answer starts badly.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Skip streaming when</div>
+            <ul>
+              <li>You process the full text before showing anything (e.g. JSON parsing).</li>
+              <li>The response is very short — overhead isn't worth it.</li>
+              <li>Running in a batch pipeline — no user waiting.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head"><div><div class="section-kicker">Section 10</div><h2>Pitfalls</h2></div></div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — Not handling empty deltas</div>
+          <p>Some chunks have <code>delta.content = None</code> (e.g., the final chunk). Always guard with <code>delta or ""</code> before concatenating to avoid TypeError.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — Trying to parse JSON from a partial stream</div>
+          <p>If you ask the model to return JSON and stream it, you will receive partial JSON chunks. You cannot parse JSON until the stream is complete — buffer first, then parse.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — Not closing the stream on early exit</div>
+          <p>If the user cancels the request, close the stream explicitly. Leaving it open wastes tokens and API costs.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Interview insight</div>
+          <p>Describe the SSE protocol, explain TTFT, and mention the delta accumulation pattern. Bonus: explain how you'd pipe an LLM stream through a FastAPI StreamingResponse to the browser.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 11</div><h2>Practice</h2></div></div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Coding drill</div>
+          <p>Write a function that streams a GPT-4o-mini response, accumulates the full text, and returns it once streaming is complete.</p>
+        </div>
+        <details>
+          <summary>Suggested answer</summary>
+          <div class="code"><span class="kw">def</span> <span class="fn">stream_and_collect</span>(prompt: str) -&gt; str:
+    full_text = <span class="str">""</span>
+    stream = client.chat.completions.create(
+        model=<span class="str">"gpt-4o-mini"</span>,
+        messages=[{<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: prompt}],
+        stream=<span class="kw">True</span>
+    )
+    <span class="kw">for</span> chunk <span class="kw">in</span> stream:
+        delta = chunk.choices[<span class="num">0</span>].delta.content <span class="kw">or</span> <span class="str">""</span>
+        full_text += delta
+        <span class="kw">print</span>(delta, end=<span class="str">""</span>, flush=<span class="kw">True</span>)
+    <span class="kw">print</span>()  <span class="cm"># newline after stream</span>
+    <span class="kw">return</span> full_text</div>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head"><div><div class="section-kicker">Section 12</div><h2>Quiz &amp; Takeaways</h2></div></div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>What protocol does LLM streaming use?</strong>
+              <p>Server-Sent Events (SSE) — the server holds the HTTP connection open and pushes <code>data: {json}</code> lines as tokens are generated.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>What is TTFT and why does streaming improve it?</strong>
+              <p>Time To First Token — the delay before the first character appears. Streaming exposes the first token immediately, reducing perceived wait from seconds to milliseconds.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>Why should you avoid parsing JSON from a streaming response mid-stream?</strong>
+              <p>Partial JSON is not valid JSON. Buffer all deltas until the stream completes, then parse the accumulated string.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaways</div>
+          <p>Streaming = SSE protocol + delta accumulation. Set stream=True, iterate chunks, concatenate delta.content, flush output. TTFT drops dramatically. Don't parse JSON mid-stream. Close streams on cancellation to save tokens.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="04-tool-use-function-calling.html">
+        <div><div class="dir">Previous</div><div class="title">← Tool Use &amp; Function Calling</div></div>
+      </a>
+      <a class="next" href="06-embeddings-api.html">
+        <div><div class="dir">Next</div><div class="title">Embeddings API →</div></div>
+      </a>
+    </nav>
+    <footer class="footer">AI Genius · Pillar 3 / Byte 5 · AI Tools &amp; APIs</footer>
+  </div>
+</body>
+</html>

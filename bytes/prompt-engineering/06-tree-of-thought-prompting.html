@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tree-of-Thought Prompting — AI Genius Byte 6</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 6 · Pillar 2 · Prompt Engineering</div>
+          <h1>Tree-of-Thought <span class="gradient">Prompting</span></h1>
+          <p>ToT extends chain-of-thought by exploring multiple reasoning branches simultaneously, evaluating each, and backtracking from dead ends. It turns the linear CoT chain into a search tree — enabling the model to solve problems that require planning, hypothesis testing, and strategic backtracking.</p>
+          <div class="formula">problem → branch → evaluate → prune → best path</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the tree</a>
+            <a class="btn" href="#quiz">Test yourself</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Tree structure showing branching thoughts with pruning and best path selection">
+            <defs>
+              <marker id="totArrow" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto">
+                <polygon points="0,0 7,2.5 0,5" fill="#22d3ee"/>
+              </marker>
+              <marker id="pruneArrow" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto">
+                <polygon points="0,0 7,2.5 0,5" fill="#f43f5e"/>
+              </marker>
+            </defs>
+            <!-- Root -->
+            <rect x="155" y="10" width="70" height="32" rx="10" fill="rgba(139,92,246,0.25)" stroke="#8b5cf6" stroke-width="2"/>
+            <text x="190" y="31" text-anchor="middle" fill="#e9d5ff" font-size="11" font-weight="700">Problem</text>
+            <!-- Level 1 branches -->
+            <line x1="170" y1="42" x2="80" y2="90" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#totArrow)"/>
+            <line x1="190" y1="42" x2="190" y2="90" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#totArrow)"/>
+            <line x1="210" y1="42" x2="300" y2="90" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#totArrow)"/>
+            <rect x="42" y="92" width="74" height="32" rx="10" fill="rgba(59,130,246,0.2)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="79" y="112" text-anchor="middle" fill="#bfdbfe" font-size="10">Thought A</text>
+            <rect x="153" y="92" width="74" height="32" rx="10" fill="rgba(59,130,246,0.2)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="190" y="112" text-anchor="middle" fill="#bfdbfe" font-size="10">Thought B</text>
+            <rect x="264" y="92" width="74" height="32" rx="10" fill="rgba(59,130,246,0.2)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="301" y="112" text-anchor="middle" fill="#bfdbfe" font-size="10">Thought C</text>
+            <!-- Evaluations -->
+            <text x="79" y="142" text-anchor="middle" fill="#f59e0b" font-size="9">Score: 3/5</text>
+            <text x="190" y="142" text-anchor="middle" fill="#10b981" font-size="9">Score: 5/5 ✓</text>
+            <text x="301" y="142" text-anchor="middle" fill="#f43f5e" font-size="9">Score: 1/5 ✗</text>
+            <!-- Level 2 - only B continues -->
+            <line x1="190" y1="150" x2="150" y2="190" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#totArrow)"/>
+            <line x1="190" y1="150" x2="230" y2="190" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#totArrow)"/>
+            <!-- Prune C -->
+            <line x1="301" y1="150" x2="301" y2="175" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="301" y="188" text-anchor="middle" fill="#f43f5e" font-size="9">✗ Pruned</text>
+            <rect x="112" y="192" width="74" height="32" rx="10" fill="rgba(16,185,129,0.15)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="149" y="212" text-anchor="middle" fill="#d1fae5" font-size="10">B1: expand</text>
+            <rect x="192" y="192" width="74" height="32" rx="10" fill="rgba(16,185,129,0.15)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="229" y="212" text-anchor="middle" fill="#d1fae5" font-size="10">B2: expand</text>
+            <!-- Best path -->
+            <line x1="229" y1="224" x2="229" y2="252" stroke="#10b981" stroke-width="2" marker-end="url(#totArrow)"/>
+            <rect x="154" y="254" width="152" height="34" rx="12" fill="rgba(16,185,129,0.3)" stroke="#10b981" stroke-width="2"/>
+            <text x="230" y="276" text-anchor="middle" fill="#86efac" font-size="12" font-weight="900">Best answer</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Linear thinking fails on search problems</div>
+          <p>CoT is a single path — it can't backtrack. For problems that require exploring multiple options (strategy games, planning, complex writing decisions), a wrong early choice in the CoT chain cascades to a wrong answer with no recovery. ToT solves this by branching and backtracking.</p>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Problem type</th><th>CoT limitation</th><th>ToT advantage</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>24 game (make 24 from 4 numbers)</td><td>First attempt is wrong, no backtrack</td><td>Explores all arithmetic paths, finds one that works</td></tr>
+            <tr><td>Creative writing with constraints</td><td>Stuck with first plot idea</td><td>Evaluates multiple story directions</td></tr>
+            <tr><td>Strategic planning</td><td>Linear plan ignores contingencies</td><td>Branches on key decision points</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">Search over thought space</div>
+          <p>ToT frames problem-solving as a search problem over a tree of partial solutions. At each node, the model generates multiple candidate "thoughts," evaluates each with a scoring step, expands the most promising ones, and prunes dead ends. This mirrors how humans solve puzzles: try an approach, evaluate it, backtrack if it fails.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-blue">Chain-of-Thought (linear)</div>
+            <p>One path from problem to answer. If an early step is wrong, the error propagates. No recovery mechanism.</p>
+            <div class="chips">
+              <span class="chip">linear</span>
+              <span class="chip">no backtrack</span>
+              <span class="chip">fast</span>
+            </div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Tree-of-Thought (search)</div>
+            <p>Multiple branches explored, scored, and pruned. Best path found through search. Error recovery by abandoning low-score branches.</p>
+            <div class="chips">
+              <span class="chip">branching</span>
+              <span class="chip">backtracking</span>
+              <span class="chip">higher quality</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>The Formal Definition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p><strong>Tree-of-Thought (ToT)</strong> prompting, introduced by Yao et al. (2023), models problem-solving as a search over a tree of intermediate "thoughts." Each thought is a coherent language sequence that serves as a step toward a solution. The algorithm selects which thoughts to expand using heuristic evaluation (self-evaluation or verifier).</p>
+        <table>
+          <thead>
+            <tr><th>Component</th><th>Description</th><th>Implementation</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Thought generator</td><td>Produces k candidate thoughts at each node</td><td>Sample k completions from model</td></tr>
+            <tr><td>State evaluator</td><td>Scores each thought as sure/likely/impossible</td><td>Ask model to rate: "Is this promising? 1-5"</td></tr>
+            <tr><td>Search algorithm</td><td>BFS (breadth-first) or DFS (depth-first)</td><td>Expand best nodes; prune low scores</td></tr>
+            <tr><td>Backtracking</td><td>Return to parent node when branch is dead</td><td>Maintain search state across API calls</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>The Visual</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" role="img" aria-label="BFS search through thought tree with evaluation scores and pruning">
+            <defs>
+              <marker id="bfsArrow" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto">
+                <polygon points="0,0 7,2.5 0,5" fill="#8b5cf6"/>
+              </marker>
+            </defs>
+            <!-- Root level -->
+            <text x="380" y="22" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="700">BFS through thought tree — "The 24 Game: use 4,6,6,2 to make 24"</text>
+            <rect x="310" y="34" width="140" height="38" rx="12" fill="rgba(139,92,246,0.2)" stroke="#8b5cf6" stroke-width="2"/>
+            <text x="380" y="57" text-anchor="middle" fill="#e9d5ff" font-size="12">4, 6, 6, 2 → 24</text>
+
+            <!-- Level 1 -->
+            <line x1="325" y1="72" x2="100" y2="118" stroke="#8b5cf6" stroke-width="1" marker-end="url(#bfsArrow)"/>
+            <line x1="365" y1="72" x2="260" y2="118" stroke="#8b5cf6" stroke-width="1" marker-end="url(#bfsArrow)"/>
+            <line x1="395" y1="72" x2="480" y2="118" stroke="#8b5cf6" stroke-width="1" marker-end="url(#bfsArrow)"/>
+            <line x1="435" y1="72" x2="660" y2="118" stroke="#8b5cf6" stroke-width="1" marker-end="url(#bfsArrow)"/>
+
+            <rect x="40" y="120" width="120" height="44" rx="12" fill="rgba(59,130,246,0.15)" stroke="#3b82f6"/>
+            <text x="100" y="140" text-anchor="middle" fill="#bfdbfe" font-size="10">4+6=10</text>
+            <text x="100" y="156" text-anchor="middle" fill="#fde68a" font-size="9">Score: 3 ⚡</text>
+
+            <rect x="200" y="120" width="120" height="44" rx="12" fill="rgba(59,130,246,0.15)" stroke="#3b82f6"/>
+            <text x="260" y="140" text-anchor="middle" fill="#bfdbfe" font-size="10">6×6=36</text>
+            <text x="260" y="156" text-anchor="middle" fill="#10b981" font-size="9">Score: 4 ✓</text>
+
+            <rect x="420" y="120" width="120" height="44" rx="12" fill="rgba(59,130,246,0.15)" stroke="#3b82f6"/>
+            <text x="480" y="140" text-anchor="middle" fill="#bfdbfe" font-size="10">6-4=2</text>
+            <text x="480" y="156" text-anchor="middle" fill="#fde68a" font-size="9">Score: 3 ⚡</text>
+
+            <rect x="600" y="120" width="120" height="44" rx="12" fill="rgba(244,63,94,0.12)" stroke="#f43f5e"/>
+            <text x="660" y="140" text-anchor="middle" fill="#fecdd3" font-size="10">2-6=-4</text>
+            <text x="660" y="156" text-anchor="middle" fill="#f43f5e" font-size="9">Score: 1 ✗ prune</text>
+
+            <!-- Level 2 — expand Score 4 only (6×6=36, then 36-2×6) -->
+            <text x="260" y="184" text-anchor="middle" fill="#64748b" font-size="10">↓ expand best</text>
+            <line x1="230" y1="190" x2="180" y2="218" stroke="#10b981" stroke-width="1.5" marker-end="url(#bfsArrow)"/>
+            <line x1="290" y1="190" x2="340" y2="218" stroke="#10b981" stroke-width="1.5" marker-end="url(#bfsArrow)"/>
+
+            <rect x="110" y="220" width="140" height="44" rx="12" fill="rgba(16,185,129,0.15)" stroke="#10b981"/>
+            <text x="180" y="240" text-anchor="middle" fill="#d1fae5" font-size="10">36-4=32, ×? </text>
+            <text x="180" y="256" text-anchor="middle" fill="#fde68a" font-size="9">Score: 2</text>
+
+            <rect x="270" y="220" width="140" height="44" rx="12" fill="rgba(16,185,129,0.2)" stroke="#10b981" stroke-width="2"/>
+            <text x="340" y="240" text-anchor="middle" fill="#86efac" font-size="10">36-2×6=24 ✓</text>
+            <text x="340" y="256" text-anchor="middle" fill="#10b981" font-size="9">Score: 5 → SOLUTION</text>
+
+            <!-- Solution path -->
+            <line x1="340" y1="264" x2="340" y2="285" stroke="#10b981" stroke-width="2" marker-end="url(#bfsArrow)"/>
+            <rect x="230" y="287" width="220" height="26" rx="10" fill="rgba(16,185,129,0.3)" stroke="#10b981" stroke-width="2"/>
+            <text x="340" y="305" text-anchor="middle" fill="#86efac" font-size="12" font-weight="700">6×6 - 2×6 = 36-12 = 24 ✓</text>
+          </svg>
+          <p style="font-size:12px;color:var(--soft);margin-top:8px;text-align:center;">BFS explores best-first. Scores guide expansion. Low-score branches pruned early. Only the winning path shown in full.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>The Code</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>ToT requires an orchestration loop — it's not a single prompt. You alternate between a thought-generation call and an evaluation call, maintaining a priority queue of nodes to expand.</p>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-blue">Thought generation call</div>
+            <div class="code"><span class="kw">def</span> <span class="fn">generate_thoughts</span>(state, k=<span class="num">3</span>):
+  prompt = <span class="str">f"""Current state: {state}
+Generate {k} different next steps.
+List each on its own line."""</span>
+  response = client.messages.create(
+    model=<span class="str">"claude-opus-4-5"</span>,
+    system=<span class="str">"You are a problem-solving assistant."</span>,
+    messages=[{<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: prompt}],
+    max_tokens=<span class="num">512</span>
+  )
+  <span class="kw">return</span> response.content[<span class="num">0</span>].text.split(<span class="str">"\n"</span>)</div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Evaluation call</div>
+            <div class="code"><span class="kw">def</span> <span class="fn">evaluate_thought</span>(state, thought):
+  prompt = <span class="str">f"""Problem: {state}
+Proposed step: {thought}
+
+Rate this step 1-5:
+5=definitely leads to solution
+1=clearly wrong/dead end
+Return only the integer."""</span>
+  response = client.messages.create(
+    model=<span class="str">"claude-opus-4-5"</span>,
+    messages=[{<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: prompt}],
+    max_tokens=<span class="num">4</span>
+  )
+  <span class="kw">return</span> int(response.content[<span class="num">0</span>].text.strip())</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Under the Hood</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">ToT as classical AI search</div>
+          <p>ToT reconnects modern LLMs to classical AI search algorithms. The "thoughts" are states in a search space. The evaluator is a heuristic function (h). The search strategy is BFS (breadth-first), DFS (depth-first), or best-first (A*). The key insight: LLMs can serve as both the state transition function AND the heuristic evaluator.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 160" role="img" aria-label="Classical search components mapped to ToT implementation">
+            <rect x="30" y="30" width="160" height="100" rx="16" fill="rgba(139,92,246,0.1)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="110" y="56" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="700">State space</text>
+            <text x="110" y="76" text-anchor="middle" fill="#a78bfa" font-size="10">= partial solutions</text>
+            <text x="110" y="96" text-anchor="middle" fill="#7c3aed" font-size="10">(reasoning steps)</text>
+            <rect x="220" y="30" width="160" height="100" rx="16" fill="rgba(59,130,246,0.1)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="300" y="56" text-anchor="middle" fill="#93c5fd" font-size="12" font-weight="700">State transition</text>
+            <text x="300" y="76" text-anchor="middle" fill="#7dd3fc" font-size="10">= LLM thought</text>
+            <text x="300" y="96" text-anchor="middle" fill="#3b82f6" font-size="10">generation call</text>
+            <rect x="410" y="30" width="160" height="100" rx="16" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="490" y="56" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">Heuristic (h)</text>
+            <text x="490" y="76" text-anchor="middle" fill="#fcd34d" font-size="10">= LLM evaluation</text>
+            <text x="490" y="96" text-anchor="middle" fill="#f59e0b" font-size="10">score 1–5</text>
+            <rect x="600" y="30" width="140" height="100" rx="16" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="670" y="56" text-anchor="middle" fill="#86efac" font-size="12" font-weight="700">Search algo</text>
+            <text x="670" y="76" text-anchor="middle" fill="#6ee7b7" font-size="10">BFS / DFS /</text>
+            <text x="670" y="96" text-anchor="middle" fill="#6ee7b7" font-size="10">Best-first (A*)</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Mental Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Chess grandmaster thinking</h3>
+        <p>A chess grandmaster doesn't just calculate one move sequence — they explore multiple candidate moves, evaluate each position, and abandon lines that look losing. ToT gives LLMs the same ability: explore, evaluate, backtrack. CoT is a amateur playing one line. ToT is a grandmaster running multiple analyses.</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>problem → branch → evaluate → prune → best path. ToT requires multiple LLM calls and an orchestration loop. Use it only when CoT's linear reasoning provably fails — it's 5–20x more expensive.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>When ToT Beats CoT</h2>
+        </div>
+      </div>
+      <div class="card">
+        <table>
+          <thead>
+            <tr><th>Task</th><th>CoT performance</th><th>ToT improvement</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>24 game (math puzzle)</td><td>~4% success</td><td>~74% success (Yao et al. 2023)</td></tr>
+            <tr><td>Creative writing with constraints</td><td>Moderate coherence</td><td>Better constraint satisfaction</td></tr>
+            <tr><td>Crossword solving</td><td>~16% correct words</td><td>~60% correct words</td></tr>
+            <tr><td>Simple Q&amp;A</td><td>Already high</td><td>No improvement, higher cost</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Decision Framework</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Use ToT when</div>
+            <ul>
+              <li>CoT fails due to early wrong choices.</li>
+              <li>Problem has multiple valid intermediate paths to explore.</li>
+              <li>Cost is acceptable for a high-value task.</li>
+              <li>You need strategic planning with contingencies.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Use CoT instead when</div>
+            <ul>
+              <li>One clear reasoning path exists.</li>
+              <li>Latency matters (ToT is 5–20x slower).</li>
+              <li>Cost budget is tight.</li>
+              <li>Task is already well-handled by CoT or few-shot.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — Using ToT for simple tasks</div>
+          <p>ToT uses 10–50 LLM calls for a problem CoT solves in 1. For tasks where CoT works, ToT adds cost and latency with no benefit.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — Inconsistent evaluation scoring</div>
+          <p>The evaluation step ("rate this 1–5") is itself an LLM call and can be noisy. Use the model as an evaluator only with clear scoring rubrics and consider averaging over multiple evaluations.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — Exponential cost with deep trees</div>
+          <p>A tree of depth 3 with branching factor 3 = 27 leaf nodes. With evaluation calls, that's ~50+ LLM calls per problem. Set a max_depth and beam width to bound cost.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Interview question</div>
+          <p>For a business planning tool, would you use CoT or ToT? Justify your choice considering: task complexity, acceptable latency, and cost per query.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Search design drill</div>
+          <p>You're building a ToT system to plan a 5-day marketing campaign. Design: (1) what a "thought" is at each node, (2) the evaluation rubric, (3) the search algorithm choice and why.</p>
+        </div>
+        <details>
+          <summary>Suggested design</summary>
+          <ul>
+            <li><strong>Thought:</strong> A single day's campaign plan including channel, message, and target audience.</li>
+            <li><strong>Evaluation rubric:</strong> "Rate 1–5: Does this day's plan (a) fit the overall goal, (b) differentiate from previous days, (c) reach the right audience? Average these."</li>
+            <li><strong>Search algorithm:</strong> BFS with beam width 2 — explore the top 2 plans at each day, giving 2^5 = 32 candidate paths max. DFS would risk committing to an early bad day 1 plan.</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>What is the key difference between CoT and ToT?</strong>
+              <p>CoT generates one linear reasoning chain. ToT generates multiple branches, evaluates each, and backtracks from dead ends — enabling search over the reasoning space.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>What are the three components of a ToT system?</strong>
+              <p>A thought generator (produces candidate next steps), a state evaluator (scores each thought's promise), and a search algorithm (BFS, DFS, or best-first) to decide which branches to expand.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>Why is ToT expensive and when is the cost justified?</strong>
+              <p>ToT makes 10–50x more LLM calls than CoT. The cost is justified only for high-value problems where early wrong choices in a linear chain cause complete failure — like complex planning or combinatorial puzzles.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaway</div>
+          <p>problem → branch → evaluate → prune → best path. ToT = LLM as search. Only use when CoT fails due to search-space complexity. Bound cost with max_depth and beam width.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="05-chain-of-thought-prompting.html">
+        <div>
+          <div class="dir">Previous</div>
+          <div class="title">Chain-of-Thought Prompting</div>
+        </div>
+      </a>
+      <a class="next" href="07-self-consistency.html">
+        <div>
+          <div class="dir">Next</div>
+          <div class="title">Self-Consistency</div>
+        </div>
+      </a>
+    </nav>
+
+    <footer class="footer">AI Genius · Pillar 2 / Byte 6 · Tree-of-Thought Prompting</footer>
+  </div>
+</body>
+</html>

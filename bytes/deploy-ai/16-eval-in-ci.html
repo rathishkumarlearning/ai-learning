@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Evals in CI/CD — AI Genius Byte 16</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#code">Code</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 16 · Pillar 5 · Deploy AI</div>
+          <h1>Evals in <span class="gradient">CI/CD</span></h1>
+          <p>Running evaluations in your CI pipeline catches prompt regressions before they reach users. On every PR, run your eval suite against a golden dataset, compare scores to the main branch baseline, and block the merge if quality drops. Evals in CI turn AI quality from a subjective guess into an objective gate.</p>
+          <div class="formula">PR → run eval suite → compare to main → block merge if regression</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the pipeline</a>
+            <a class="btn" href="#code">View the code</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="CI/CD eval pipeline from PR to merge gate">
+            <defs>
+              <linearGradient id="heroGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="rgba(139,92,246,0.22)"/>
+                <stop offset="100%" stop-color="rgba(236,72,153,0.12)"/>
+              </linearGradient>
+              <marker id="heroArrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L8,3 z" fill="#8b5cf6"/>
+              </marker>
+            </defs>
+            <rect x="10" y="10" width="360" height="280" rx="16" fill="url(#heroGrad)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <!-- PR node -->
+            <rect x="20" y="30" width="70" height="34" rx="8" fill="#4c1d95" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="55" y="52" text-anchor="middle" fill="#e9d5ff" font-size="11" font-weight="700">Open PR</text>
+            <!-- arrow -->
+            <line x1="90" y1="47" x2="118" y2="47" stroke="#8b5cf6" stroke-width="1.5" marker-end="url(#heroArrow)"/>
+            <!-- eval suite -->
+            <rect x="118" y="30" width="90" height="34" rx="8" fill="#1e1b4b" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="163" y="45" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="700">Run Eval</text>
+            <text x="163" y="57" text-anchor="middle" fill="#c4b5fd" font-size="9">Suite (pytest)</text>
+            <!-- arrow -->
+            <line x1="208" y1="47" x2="236" y2="47" stroke="#8b5cf6" stroke-width="1.5" marker-end="url(#heroArrow)"/>
+            <!-- compare -->
+            <rect x="236" y="30" width="90" height="34" rx="8" fill="#1e1b4b" stroke="#ec4899" stroke-width="1.5"/>
+            <text x="281" y="45" text-anchor="middle" fill="#fbcfe8" font-size="10" font-weight="700">Compare</text>
+            <text x="281" y="57" text-anchor="middle" fill="#fbcfe8" font-size="9">vs baseline</text>
+
+            <!-- vertical arrow down -->
+            <line x1="281" y1="64" x2="281" y2="92" stroke="#ec4899" stroke-width="1.5" marker-end="url(#heroArrow)"/>
+
+            <!-- decision diamond -->
+            <polygon points="281,92 330,120 281,148 232,120" fill="#1e1b4b" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="281" y="116" text-anchor="middle" fill="#fde68a" font-size="9" font-weight="700">Score</text>
+            <text x="281" y="128" text-anchor="middle" fill="#fde68a" font-size="9">dropped?</text>
+
+            <!-- yes → block -->
+            <line x1="281" y1="148" x2="281" y2="185" stroke="#f43f5e" stroke-width="1.5" marker-end="url(#heroArrow)"/>
+            <text x="288" y="170" fill="#fca5a5" font-size="9">yes</text>
+            <rect x="236" y="185" width="90" height="32" rx="8" fill="#450a0a" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="281" y="205" text-anchor="middle" fill="#fca5a5" font-size="10" font-weight="700">Block Merge ✗</text>
+
+            <!-- no → merge -->
+            <line x1="330" y1="120" x2="360" y2="120" stroke="#10b981" stroke-width="1.5"/>
+            <line x1="360" y1="120" x2="360" y2="205" stroke="#10b981" stroke-width="1.5" marker-end="url(#heroArrow)"/>
+            <text x="348" y="115" fill="#6ee7b7" font-size="9">no</text>
+            <rect x="315" y="205" width="80" height="32" rx="8" fill="#064e3b" stroke="#10b981" stroke-width="1.5"/>
+            <text x="355" y="225" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="700">Merge ✓</text>
+
+            <!-- score bars -->
+            <text x="30" y="105" fill="#94a3b8" font-size="9">Main: 87%</text>
+            <rect x="30" y="110" width="87" height="8" rx="3" fill="#334155"/>
+            <rect x="30" y="110" width="75" height="8" rx="3" fill="#8b5cf6"/>
+            <text x="30" y="132" fill="#94a3b8" font-size="9">PR:   72%</text>
+            <rect x="30" y="137" width="87" height="8" rx="3" fill="#334155"/>
+            <rect x="30" y="137" width="63" height="8" rx="3" fill="#f43f5e"/>
+
+            <text x="190" y="270" text-anchor="middle" fill="#64748b" font-size="9">Regression threshold: –5 pp</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. Pain -->
+    <section class="section" id="pain">
+      <h2>The Problem</h2>
+      <div class="pain">
+        <p>You merge a "small prompt tweak" on Friday. By Monday, support tickets are up 40% because the model started giving shorter answers that miss key details. Manual review caught nothing. There was no eval gate. The regression shipped silently.</p>
+      </div>
+    </section>
+
+    <!-- 2. Intuition -->
+    <section class="section" id="intuition">
+      <h2>The Intuition</h2>
+      <div class="insight">
+        <p>Think of evals as unit tests for your prompts. Just as a failing unit test blocks a PR from merging, a failing eval should block a prompt change from shipping. The only difference is that LLM outputs are probabilistic — so you score them instead of asserting exact equality.</p>
+      </div>
+    </section>
+
+    <!-- 3. Formal Definition -->
+    <section class="section" id="definition">
+      <h2>What Is an Eval?</h2>
+      <p>An <strong>eval</strong> is a function that takes a model output and returns a score in [0, 1]. A <strong>golden dataset</strong> is a curated set of (input, expected_output) pairs. Your CI job runs every input through the current prompt, scores each output, averages the scores, and compares the result to the last known-good score on <code>main</code>.</p>
+      <div class="card">
+        <p><strong>Common eval types:</strong></p>
+        <ul>
+          <li><strong>Exact match</strong> — output equals expected (good for classification)</li>
+          <li><strong>Substring / regex</strong> — output contains required keywords</li>
+          <li><strong>LLM-as-judge</strong> — a second LLM rates relevance / correctness 1–5</li>
+          <li><strong>Embedding similarity</strong> — cosine similarity between output and reference embedding ≥ threshold</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 4. Visual -->
+    <section class="section" id="visual">
+      <h2>Eval Architecture</h2>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 340" style="width:100%;max-width:700px;display:block;margin:0 auto" role="img" aria-label="Full eval architecture: golden dataset feeds into eval runner which calls the LLM and scores outputs">
+        <defs>
+          <marker id="flowArrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#8b5cf6"/>
+          </marker>
+        </defs>
+        <rect x="0" y="0" width="700" height="340" rx="16" fill="#0f172a"/>
+
+        <!-- Golden Dataset -->
+        <rect x="20" y="130" width="120" height="60" rx="10" fill="#1e1b4b" stroke="#8b5cf6" stroke-width="1.5"/>
+        <text x="80" y="156" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="700">Golden</text>
+        <text x="80" y="171" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="700">Dataset</text>
+        <text x="80" y="186" text-anchor="middle" fill="#64748b" font-size="9">N test cases</text>
+
+        <line x1="140" y1="160" x2="178" y2="160" stroke="#8b5cf6" stroke-width="1.5" marker-end="url(#flowArrow)"/>
+
+        <!-- Eval Runner -->
+        <rect x="178" y="110" width="130" height="100" rx="10" fill="#172554" stroke="#3b82f6" stroke-width="1.5"/>
+        <text x="243" y="138" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="700">Eval Runner</text>
+        <text x="243" y="155" text-anchor="middle" fill="#64748b" font-size="9">pytest-based</text>
+        <text x="243" y="170" text-anchor="middle" fill="#64748b" font-size="9">parallel workers</text>
+        <text x="243" y="185" text-anchor="middle" fill="#64748b" font-size="9">score accumulator</text>
+        <text x="243" y="200" text-anchor="middle" fill="#64748b" font-size="9">result reporter</text>
+
+        <line x1="308" y1="160" x2="346" y2="160" stroke="#3b82f6" stroke-width="1.5" marker-end="url(#flowArrow)"/>
+
+        <!-- LLM API -->
+        <rect x="346" y="130" width="110" height="60" rx="10" fill="#0c4a6e" stroke="#22d3ee" stroke-width="1.5"/>
+        <text x="401" y="156" text-anchor="middle" fill="#7dd3fc" font-size="11" font-weight="700">LLM API</text>
+        <text x="401" y="171" text-anchor="middle" fill="#7dd3fc" font-size="10">Claude / GPT</text>
+        <text x="401" y="186" text-anchor="middle" fill="#64748b" font-size="9">current prompt</text>
+
+        <line x1="456" y1="160" x2="494" y2="160" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#flowArrow)"/>
+
+        <!-- Scorer -->
+        <rect x="494" y="130" width="100" height="60" rx="10" fill="#1c1917" stroke="#f59e0b" stroke-width="1.5"/>
+        <text x="544" y="156" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">Scorer</text>
+        <text x="544" y="171" text-anchor="middle" fill="#64748b" font-size="9">exact / regex /</text>
+        <text x="544" y="184" text-anchor="middle" fill="#64748b" font-size="9">LLM-as-judge</text>
+
+        <line x1="594" y1="160" x2="622" y2="160" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#flowArrow)"/>
+
+        <!-- Result -->
+        <rect x="622" y="130" width="64" height="60" rx="10" fill="#0f172a" stroke="#10b981" stroke-width="1.5"/>
+        <text x="654" y="156" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="700">Score</text>
+        <text x="654" y="170" text-anchor="middle" fill="#34d399" font-size="14" font-weight="900">87%</text>
+
+        <!-- Baseline comparison -->
+        <rect x="178" y="250" width="508" height="50" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+        <text x="250" y="272" fill="#94a3b8" font-size="10">main baseline: 87%</text>
+        <rect x="350" y="262" width="80" height="10" rx="3" fill="#334155"/>
+        <rect x="350" y="262" width="80" height="10" rx="3" fill="#8b5cf6"/>
+        <text x="440" y="272" fill="#94a3b8" font-size="10">PR score: 87%</text>
+        <rect x="530" y="262" width="80" height="10" rx="3" fill="#334155"/>
+        <rect x="530" y="262" width="80" height="10" rx="3" fill="#10b981"/>
+        <text x="624" y="272" fill="#10b981" font-size="9" font-weight="700">✓ PASS</text>
+
+        <text x="350" y="16" text-anchor="middle" fill="#475569" font-size="10">Eval architecture — runs on every PR</text>
+      </svg>
+    </section>
+
+    <!-- 5. Code -->
+    <section class="section" id="code">
+      <h2>Code: Evals in GitHub Actions</h2>
+      <div class="compare">
+        <div class="compare-card">
+          <div class="compare-label">pytest eval suite (evals/test_chat.py)</div>
+          <pre><code>import pytest, hashlib, json, os
+from openai import OpenAI
+
+client = OpenAI()
+THRESHOLD = 0.80   # minimum acceptable score
+
+GOLDEN = [
+    {
+        "input": "What is RAG?",
+        "must_contain": ["retrieval", "augmented"],
+    },
+    {
+        "input": "Explain embeddings in one sentence.",
+        "must_contain": ["vector", "semantic"],
+    },
+    {
+        "input": "What does temperature control?",
+        "must_contain": ["randomness", "diversity"],
+    },
+]
+
+def score_response(resp: str, must_contain: list) -> float:
+    hits = sum(1 for kw in must_contain
+               if kw.lower() in resp.lower())
+    return hits / len(must_contain)
+
+@pytest.mark.parametrize("case", GOLDEN)
+def test_chat_quality(case):
+    resp = client.chat.completions.create(
+        model="gpt-4o-mini",
+        messages=[{"role": "user",
+                   "content": case["input"]}],
+        max_tokens=200,
+    )
+    text = resp.choices[0].message.content
+    s = score_response(text, case["must_contain"])
+    assert s >= THRESHOLD, (
+        f"Score {s:.2f} &lt; {THRESHOLD} "
+        f"for input: {case['input']!r}"
+    )</code></pre>
+        </div>
+        <div class="compare-card">
+          <div class="compare-label">GitHub Actions workflow (.github/workflows/evals.yml)</div>
+          <pre><code>name: AI Evals
+
+on:
+  pull_request:
+    paths:
+      - 'prompts/**'
+      - 'app/ai/**'
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install pytest openai
+
+      - name: Run eval suite
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          pytest evals/ \
+            --tb=short \
+            -v \
+            --json-report \
+            --json-report-file=eval-results.json
+
+      - name: Compare to baseline
+        run: python scripts/compare_baseline.py
+
+      - name: Upload eval report
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-results
+          path: eval-results.json</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Under the Hood -->
+    <section class="section" id="hood">
+      <h2>Under the Hood</h2>
+      <div class="hood">
+        <p>The <strong>baseline comparison</strong> script reads the last eval score from a <code>scores.json</code> file committed to the repo (or stored in S3/Artifacts). It computes the delta and exits with code 1 if the drop exceeds your regression threshold, which causes the CI job to fail and blocks the PR merge.</p>
+      </div>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 180" style="width:100%;max-width:560px;display:block;margin:1.5rem auto" role="img" aria-label="Baseline comparison logic: load scores.json, compute delta, exit 1 if regression">
+        <defs>
+          <marker id="hoodArrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#22d3ee"/>
+          </marker>
+        </defs>
+        <rect x="0" y="0" width="560" height="180" rx="12" fill="#0f172a"/>
+        <rect x="10" y="30" width="120" height="50" rx="8" fill="#1e293b" stroke="#22d3ee" stroke-width="1.5"/>
+        <text x="70" y="53" text-anchor="middle" fill="#7dd3fc" font-size="10" font-weight="700">Load scores.json</text>
+        <text x="70" y="68" text-anchor="middle" fill="#64748b" font-size="9">baseline_score</text>
+        <line x1="130" y1="55" x2="158" y2="55" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#hoodArrow)"/>
+        <rect x="158" y="30" width="120" height="50" rx="8" fill="#1e293b" stroke="#22d3ee" stroke-width="1.5"/>
+        <text x="218" y="53" text-anchor="middle" fill="#7dd3fc" font-size="10" font-weight="700">Read PR score</text>
+        <text x="218" y="68" text-anchor="middle" fill="#64748b" font-size="9">from eval output</text>
+        <line x1="278" y1="55" x2="306" y2="55" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#hoodArrow)"/>
+        <rect x="306" y="30" width="120" height="50" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
+        <text x="366" y="53" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="700">delta = pr − base</text>
+        <text x="366" y="68" text-anchor="middle" fill="#64748b" font-size="9">threshold: −0.05</text>
+        <line x1="426" y1="55" x2="454" y2="55" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#hoodArrow)"/>
+        <!-- pass/fail -->
+        <rect x="454" y="20" width="90" height="30" rx="8" fill="#064e3b" stroke="#10b981" stroke-width="1.5"/>
+        <text x="499" y="40" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="700">exit 0  ✓</text>
+        <rect x="454" y="60" width="90" height="30" rx="8" fill="#450a0a" stroke="#f43f5e" stroke-width="1.5"/>
+        <text x="499" y="80" text-anchor="middle" fill="#fca5a5" font-size="10" font-weight="700">exit 1  ✗</text>
+        <text x="438" y="50" fill="#10b981" font-size="9">≥ −5pp</text>
+        <text x="438" y="70" fill="#f43f5e" font-size="9">&lt; −5pp</text>
+
+        <text x="280" y="140" text-anchor="middle" fill="#475569" font-size="10">compare_baseline.py exits 1 to fail the CI job</text>
+        <text x="280" y="158" text-anchor="middle" fill="#475569" font-size="10">On merge to main, update scores.json with new baseline</text>
+      </svg>
+    </section>
+
+    <!-- 7. Mental Model -->
+    <section class="section" id="mental-model">
+      <h2>Mental Model</h2>
+      <div class="insight">
+        <p>Treat evals exactly like unit tests: they live in the repo, run on every PR, and a failure blocks the merge. The only conceptual addition is that LLM outputs are scored (0–1) rather than binary pass/fail, so you need a threshold instead of an exact assertion.</p>
+      </div>
+      <div class="memory-box">
+        <strong>Key insight:</strong> Evals in CI = unit tests for prompts. Score &lt; threshold = PR blocked. Merge to main = update baseline.
+      </div>
+    </section>
+
+    <!-- 8. AWS Lens -->
+    <section class="section" id="aws">
+      <h2>AWS Lens</h2>
+      <table class="table">
+        <thead>
+          <tr><th>Concern</th><th>AWS Solution</th><th>Notes</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Run evals in CI</td><td>GitHub Actions → AWS CodeBuild</td><td>CodeBuild project as CI runner</td></tr>
+          <tr><td>Store baselines</td><td>S3 (scores.json)</td><td>Versioned, accessible from any env</td></tr>
+          <tr><td>LLM calls during eval</td><td>Amazon Bedrock</td><td>No key rotation, IAM auth</td></tr>
+          <tr><td>Eval cost control</td><td>Bedrock model tiers</td><td>Use Haiku for evals, not Opus</td></tr>
+          <tr><td>Parallel eval workers</td><td>AWS Batch / Lambda</td><td>Fan-out N test cases in parallel</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 9. Decision Framework -->
+    <section class="section" id="decision">
+      <h2>Decision Framework</h2>
+      <div class="decision-grid">
+        <div class="decision-card">
+          <div class="decision-q">How big should the golden dataset be?</div>
+          <div class="decision-a">Start with 50–100 cases. Cover edge cases, common inputs, and known failure modes. More is better, but even 20 cases is infinitely better than zero.</div>
+        </div>
+        <div class="decision-card">
+          <div class="decision-q">What threshold is reasonable?</div>
+          <div class="decision-a">Block if score drops more than 5 percentage points from baseline. Tighten to 2pp for production-critical prompts. Too tight → noisy CI. Too loose → regressions slip through.</div>
+        </div>
+        <div class="decision-card">
+          <div class="decision-q">Exact match vs LLM-as-judge?</div>
+          <div class="decision-a">Use exact/regex match for classification tasks and structured outputs. Use LLM-as-judge for open-ended generation. LLM-as-judge is slower and costs money — run it on a smaller subset.</div>
+        </div>
+        <div class="decision-card">
+          <div class="decision-q">What triggers the eval run?</div>
+          <div class="decision-a">Trigger on changes to prompt files, AI module code, and model config. Skip for pure UI changes. This keeps the CI fast and focused.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. Pitfalls -->
+    <section class="section" id="pitfalls">
+      <h2>Pitfalls &amp; Interview Prep</h2>
+      <div class="pitfall">
+        <strong>Pitfall: Overfitting your golden dataset.</strong> If your test cases only cover scenarios you've already fixed, you'll have a high score that means nothing. Include inputs you haven't seen yet — adversarial, ambiguous, and edge-case prompts.
+      </div>
+      <div class="pitfall">
+        <strong>Pitfall: Treating evals as a one-time setup.</strong> Add new test cases every time you find a production failure. Your golden dataset should grow over time like a regression test suite.
+      </div>
+      <div class="interview">
+        <strong>Interview question:</strong> "How do you prevent prompt regressions in production?"
+        <br><em>Answer:</em> Run a pytest-based eval suite on every PR that changes prompts or AI logic. Score outputs against a golden dataset. Block the merge if the score drops more than 5pp below the main-branch baseline. On successful merge, update the baseline. This turns AI quality from a manual review into an automated gate.
+      </div>
+    </section>
+
+    <!-- 11. Practice -->
+    <section class="section" id="drill">
+      <h2>Practice</h2>
+      <div class="drill">
+        <strong>Drill:</strong> Add an eval CI gate to an existing project.
+      </div>
+      <details>
+        <summary>Step-by-step guide</summary>
+        <ol>
+          <li>Create <code>evals/golden.json</code> with 20+ test cases (input + expected keywords).</li>
+          <li>Write <code>evals/test_quality.py</code> with a pytest parametrize loop that scores each response.</li>
+          <li>Commit a <code>scores.json</code> with the current baseline score on <code>main</code>.</li>
+          <li>Write <code>scripts/compare_baseline.py</code> that reads both scores and exits 1 if delta &lt; −0.05.</li>
+          <li>Add <code>.github/workflows/evals.yml</code> that runs pytest + compare_baseline on PRs touching prompt files.</li>
+          <li>Open a test PR with a deliberately worse prompt and verify the CI fails.</li>
+          <li>Fix the prompt, verify CI passes, merge, and update <code>scores.json</code>.</li>
+        </ol>
+      </details>
+    </section>
+
+    <!-- 12. Quiz -->
+    <section class="section" id="quiz">
+      <h2>Quiz &amp; Takeaways</h2>
+      <div class="quiz">
+        <p><strong>Q1: What does an eval runner compare to decide if a PR passes?</strong></p>
+        <div class="option correct">The PR's eval score vs the main-branch baseline score</div>
+        <div class="option">The prompt length before and after the change</div>
+        <div class="option">Whether the LLM output is identical to the expected output</div>
+      </div>
+      <div class="quiz">
+        <p><strong>Q2: When should you use LLM-as-judge instead of exact match scoring?</strong></p>
+        <div class="option">For classification tasks with a fixed set of labels</div>
+        <div class="option correct">For open-ended generation where output phrasing varies but quality is what matters</div>
+        <div class="option">Whenever you want faster CI</div>
+      </div>
+      <div class="quiz">
+        <p><strong>Q3: What exit code should compare_baseline.py return to fail the CI job?</strong></p>
+        <div class="option">0 — which signals success and unblocks the merge</div>
+        <div class="option">2 — the standard error code for argument problems</div>
+        <div class="option correct">1 — a non-zero exit code that marks the CI step as failed</div>
+      </div>
+      <div class="memory-box">
+        <strong>Remember:</strong> Evals in CI = automated quality gate. Golden dataset + scorer + threshold + exit code = the full pattern. Add new test cases from every production failure.
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a href="15-logging-completions.html">← Byte 15: Logging Completions</a>
+      <a href="17-cost-dashboards.html">Byte 17: Cost Dashboards →</a>
+    </nav>
+
+    <footer>
+      <p>AI Genius · Pillar 5: Deploy AI · Byte 16 of 25</p>
+    </footer>
+  </div>
+</body>
+</html>

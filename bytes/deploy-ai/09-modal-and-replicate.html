@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Modal and Replicate — AI Genius Byte 9</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#code">Code</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 9 · Pillar 5 · Deploy AI</div>
+          <h1>Modal &amp; <span class="gradient">Replicate</span></h1>
+          <p>Modal and Replicate are serverless GPU compute platforms designed specifically for AI workloads. Modal uses a Python decorator-based API to run GPU functions on demand. Replicate wraps AI models behind a simple HTTP API. Both scale to zero between calls and bill per second of actual GPU use.</p>
+          <div class="formula">@modal.function(gpu="A100") → scale to zero → per-second billing</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">Compare the platforms</a>
+            <a class="btn" href="#code">View the code</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Modal and Replicate platform comparison showing decorator API vs HTTP API">
+            <defs>
+              <linearGradient id="gpuGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="rgba(139,92,246,0.24)"/>
+                <stop offset="100%" stop-color="rgba(139,92,246,0.06)"/>
+              </linearGradient>
+            </defs>
+            <rect x="18" y="22" width="344" height="256" rx="18" fill="url(#gpuGrad)" stroke="#8b5cf6" stroke-width="2"/>
+            <text x="190" y="50" text-anchor="middle" fill="#c4b5fd" font-size="13" font-weight="900">Serverless GPU Platforms</text>
+            <rect x="34" y="64" width="148" height="110" rx="12" fill="rgba(59,130,246,0.15)" stroke="#3b82f6"/>
+            <text x="108" y="88" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="700">Modal</text>
+            <text x="108" y="108" text-anchor="middle" fill="#64748b" font-size="10">@modal.function(gpu=)</text>
+            <text x="108" y="124" text-anchor="middle" fill="#64748b" font-size="10">Python-native API</text>
+            <text x="108" y="140" text-anchor="middle" fill="#64748b" font-size="10">Custom containers</text>
+            <text x="108" y="156" text-anchor="middle" fill="#64748b" font-size="10">Per-second billing</text>
+            <rect x="198" y="64" width="148" height="110" rx="12" fill="rgba(236,72,153,0.15)" stroke="#ec4899"/>
+            <text x="272" y="88" text-anchor="middle" fill="#fbcfe8" font-size="11" font-weight="700">Replicate</text>
+            <text x="272" y="108" text-anchor="middle" fill="#64748b" font-size="10">HTTP API for models</text>
+            <text x="272" y="124" text-anchor="middle" fill="#64748b" font-size="10">Cog container format</text>
+            <text x="272" y="140" text-anchor="middle" fill="#64748b" font-size="10">Model marketplace</text>
+            <text x="272" y="156" text-anchor="middle" fill="#64748b" font-size="10">Per-second billing</text>
+            <rect x="34" y="190" width="312" height="60" rx="10" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.1)"/>
+            <text x="190" y="214" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="700">Both: Scale to zero • Per-second GPU billing</text>
+            <text x="190" y="232" text-anchor="middle" fill="#64748b" font-size="10">No always-on instances — pay only for actual compute time</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">GPU infrastructure cost before serverless GPU</div>
+          <p>Traditional GPU options: rent an EC2 p3.2xlarge 24/7 (~$3/hour = $2,200/month) whether you use it or not, or navigate complex SageMaker endpoint pricing. For AI apps with bursty or infrequent GPU workloads, you paid for idle GPU time. Modal and Replicate changed this — you pay only for the seconds your GPU code is actually running.</p>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Option</th><th>Billing model</th><th>Cost for 1 hr/day usage</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>EC2 p3.2xlarge (on-demand)</td><td>Per hour, always-on</td><td>~$2,200/month</td></tr>
+            <tr><td>Modal A100 (80GB)</td><td>Per second used</td><td>~$90/month (1 hr/day × $3/hr)</td></tr>
+            <tr><td>Replicate (GPU)</td><td>Per second used</td><td>Varies by model; ~similar</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">Core idea</div>
+          <p>Modal treats GPU functions as first-class Python objects. Decorate a function with <code>@app.function(gpu="A100")</code> and call it from anywhere — Modal spins up a container, runs the function on a real A100, and returns the result. If no calls come in, there's nothing running and nothing billing. Replicate wraps pre-built models (Stable Diffusion, Llama, Whisper) behind a simple REST API with the same scale-to-zero economics.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-blue">Modal — custom GPU functions</div>
+            <p>You define the function, the GPU type, the container dependencies, and the logic. Full control. Build anything — custom training, fine-tuning, novel inference pipelines.</p>
+            <div class="chips">
+              <span class="chip">custom code</span>
+              <span class="chip">any GPU</span>
+              <span class="chip">Python-native</span>
+            </div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Replicate — pre-built model API</div>
+            <p>Browse the Replicate model marketplace. One line of Python calls any model. No GPU setup, no container, no code. Ideal for prototyping with Stable Diffusion, Whisper, or Llama.</p>
+            <div class="chips">
+              <span class="chip">zero setup</span>
+              <span class="chip">marketplace models</span>
+              <span class="chip">REST API</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>The Formal Definition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p><strong>Modal @app.function:</strong> A decorator that registers a Python function to run on Modal's infrastructure. Parameters: <code>gpu</code> (GPU type), <code>image</code> (container definition), <code>timeout</code>, <code>concurrency_limit</code>. The function is called remotely via <code>.remote()</code> or locally via <code>.local()</code>.</p>
+        <p><strong>Cold start vs warm pool:</strong> When Modal receives a call for a function with no running containers, it spins up a new one (cold start — 5–30s). Modal maintains a warm pool — containers that stay alive for a short period after a call completes, ready to serve the next request without cold start overhead.</p>
+        <p><strong>Replicate Prediction:</strong> A Replicate run. Create one via <code>replicate.run(model, input={})</code>. For async workflows, use <code>replicate.predictions.create()</code> and poll or use webhooks for completion.</p>
+        <table>
+          <thead>
+            <tr><th>Concept</th><th>Modal</th><th>Replicate</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Entry point</td><td>@app.function decorator</td><td>REST API / Python SDK</td></tr>
+            <tr><td>Custom code</td><td>Full Python function</td><td>Cog model format (Dockerfile + predict.py)</td></tr>
+            <tr><td>GPU types</td><td>T4, A10G, A100, H100</td><td>T4, A40, A100 (model-dependent)</td></tr>
+            <tr><td>Billing unit</td><td>Per second of container runtime</td><td>Per second of GPU runtime</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>The Visual</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" role="img" aria-label="Modal and Replicate call flow with cold start, warm pool, and billing timeline">
+            <defs>
+              <marker id="flowArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <text x="380" y="28" text-anchor="middle" fill="#c4b5fd" font-size="15" font-weight="900">Serverless GPU — Cold vs Warm Execution</text>
+            <rect x="30" y="50" width="690" height="110" rx="14" fill="rgba(59,130,246,0.06)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="375" y="74" text-anchor="middle" fill="#93c5fd" font-size="12" font-weight="700">Cold Start (first request)</text>
+            <rect x="50" y="86" width="120" height="56" rx="10" fill="rgba(244,63,94,0.12)" stroke="#f43f5e"/>
+            <text x="110" y="112" text-anchor="middle" fill="#fecdd3" font-size="10" font-weight="700">Container Init</text>
+            <text x="110" y="128" text-anchor="middle" fill="#64748b" font-size="9">5–30s (pull image, load libs)</text>
+            <rect x="190" y="86" width="120" height="56" rx="10" fill="rgba(245,158,11,0.12)" stroke="#f59e0b"/>
+            <text x="250" y="112" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="700">Model Load</text>
+            <text x="250" y="128" text-anchor="middle" fill="#64748b" font-size="9">load weights into GPU VRAM</text>
+            <rect x="330" y="86" width="120" height="56" rx="10" fill="rgba(16,185,129,0.12)" stroke="#10b981"/>
+            <text x="390" y="112" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="700">Inference</text>
+            <text x="390" y="128" text-anchor="middle" fill="#64748b" font-size="9">actual GPU computation</text>
+            <rect x="470" y="86" width="120" height="56" rx="10" fill="rgba(139,92,246,0.12)" stroke="#8b5cf6"/>
+            <text x="530" y="112" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="700">Warm Pool</text>
+            <text x="530" y="128" text-anchor="middle" fill="#64748b" font-size="9">stays alive 60–120s idle</text>
+            <rect x="610" y="86" width="100" height="56" rx="10" fill="rgba(64,64,64,0.2)" stroke="#475569"/>
+            <text x="660" y="112" text-anchor="middle" fill="#94a3b8" font-size="10" font-weight="700">Scale to Zero</text>
+            <text x="660" y="128" text-anchor="middle" fill="#64748b" font-size="9">no billing</text>
+            <rect x="30" y="186" width="690" height="110" rx="14" fill="rgba(16,185,129,0.06)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="375" y="210" text-anchor="middle" fill="#6ee7b7" font-size="12" font-weight="700">Warm Request (within warm pool window)</text>
+            <rect x="50" y="222" width="170" height="56" rx="10" fill="rgba(16,185,129,0.12)" stroke="#10b981"/>
+            <text x="135" y="248" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="700">Inference Immediately</text>
+            <text x="135" y="264" text-anchor="middle" fill="#64748b" font-size="9">model already in VRAM — no init cost</text>
+            <rect x="240" y="222" width="460" height="56" rx="10" fill="rgba(34,211,238,0.06)" stroke="rgba(34,211,238,0.2)"/>
+            <text x="470" y="248" text-anchor="middle" fill="#a5f3fc" font-size="11" font-weight="700">Billing: only GPU seconds of actual inference</text>
+            <text x="470" y="264" text-anchor="middle" fill="#64748b" font-size="9">cold start time often billed too — check platform docs</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="code">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>The Code</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-blue">Modal GPU function</div>
+            <div class="code"><span class="kw">import</span> modal
+
+app = modal.<span class="fn">App</span>(<span class="str">"ai-inference"</span>)
+
+image = (
+    modal.Image.<span class="fn">debian_slim</span>(python_version=<span class="str">"3.12"</span>)
+    .<span class="fn">pip_install</span>(<span class="str">"transformers"</span>, <span class="str">"torch"</span>, <span class="str">"accelerate"</span>)
+)
+
+<span class="ann">@app.function</span>(
+    gpu=<span class="str">"A10G"</span>,
+    image=image,
+    timeout=<span class="num">300</span>,
+)
+<span class="kw">def</span> <span class="fn">generate</span>(prompt: <span class="type">str</span>) -&gt; <span class="type">str</span>:
+    <span class="kw">from</span> transformers <span class="kw">import</span> pipeline
+    pipe = <span class="fn">pipeline</span>(<span class="str">"text-generation"</span>, model=<span class="str">"mistralai/Mistral-7B-v0.1"</span>)
+    output = <span class="fn">pipe</span>(prompt, max_new_tokens=<span class="num">200</span>)
+    <span class="kw">return</span> output[<span class="num">0</span>][<span class="str">"generated_text"</span>]
+
+<span class="cm"># Call remotely from any Python process</span>
+result = generate.<span class="fn">remote</span>(<span class="str">"Explain quantum entanglement"</span>)</div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Replicate Python SDK</div>
+            <div class="code"><span class="kw">import</span> replicate
+
+<span class="cm"># Call any model from the Replicate marketplace</span>
+output = replicate.<span class="fn">run</span>(
+    <span class="str">"meta/llama-3.1-405b-instruct"</span>,
+    input={
+        <span class="str">"prompt"</span>: <span class="str">"Explain quantum entanglement"</span>,
+        <span class="str">"max_tokens"</span>: <span class="num">512</span>,
+        <span class="str">"temperature"</span>: <span class="num">0.7</span>,
+    }
+)
+<span class="cm"># output is a generator (streaming)</span>
+full_text = <span class="str">""</span>.<span class="fn">join</span>(output)
+
+<span class="cm"># Async prediction (webhook on completion)</span>
+prediction = replicate.predictions.<span class="fn">create</span>(
+    version=<span class="str">"meta/llama-3.1-405b-instruct:abc123"</span>,
+    input={<span class="str">"prompt"</span>: <span class="str">"..."</span>},
+    webhook=<span class="str">"https://myapp.com/webhooks/replicate"</span>
+)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Under the Hood</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">Modal's container class system</div>
+          <p>Modal doesn't use Dockerfiles directly. Instead you build an <code>Image</code> object in Python: start from a base (<code>debian_slim</code>, <code>from_dockerfile</code>, <code>from_registry</code>), chain <code>pip_install()</code>, <code>apt_install()</code>, <code>run_commands()</code> calls. Modal snapshots this image, caches it in its own registry, and reuses it across function invocations — so the second cold start skips the package install step.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 140" role="img" aria-label="Modal image build chain showing base image, pip install, and caching">
+            <rect x="30" y="30" width="130" height="80" rx="12" fill="rgba(59,130,246,0.1)" stroke="#3b82f6"/>
+            <text x="95" y="68" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="700">debian_slim()</text>
+            <text x="95" y="86" text-anchor="middle" fill="#64748b" font-size="10">base OS layer</text>
+            <line x1="160" y1="70" x2="190" y2="70" stroke="#22d3ee" stroke-width="2" marker-end="url(#flowArrow)"/>
+            <rect x="190" y="30" width="160" height="80" rx="12" fill="rgba(139,92,246,0.1)" stroke="#8b5cf6"/>
+            <text x="270" y="62" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="700">.pip_install()</text>
+            <text x="270" y="80" text-anchor="middle" fill="#64748b" font-size="10">torch, transformers</text>
+            <text x="270" y="96" text-anchor="middle" fill="#64748b" font-size="9">cached in Modal registry</text>
+            <line x1="350" y1="70" x2="390" y2="70" stroke="#22d3ee" stroke-width="2" marker-end="url(#flowArrow)"/>
+            <rect x="390" y="30" width="160" height="80" rx="12" fill="rgba(245,158,11,0.1)" stroke="#f59e0b"/>
+            <text x="470" y="62" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">.run_commands()</text>
+            <text x="470" y="80" text-anchor="middle" fill="#64748b" font-size="10">custom setup</text>
+            <text x="470" y="96" text-anchor="middle" fill="#64748b" font-size="9">optional</text>
+            <line x1="550" y1="70" x2="590" y2="70" stroke="#22d3ee" stroke-width="2" marker-end="url(#flowArrow)"/>
+            <rect x="590" y="30" width="150" height="80" rx="12" fill="rgba(16,185,129,0.1)" stroke="#10b981"/>
+            <text x="665" y="62" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="700">GPU Container</text>
+            <text x="665" y="80" text-anchor="middle" fill="#64748b" font-size="10">ready to run function</text>
+            <text x="665" y="96" text-anchor="middle" fill="#64748b" font-size="9">image reused across calls</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Mental Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Lambda for GPUs</h3>
+        <p>Modal is essentially AWS Lambda but for GPU workloads that don't fit Lambda's constraints (no GPU, small memory, 15-minute timeout). You write a Python function, decorate it with GPU requirements, and call it remotely. The serverless model means you never pay for idle GPU time — perfect for AI workloads that need expensive GPU compute but don't run continuously.</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>Modal = Lambda for GPUs. Replicate = API marketplace for pre-built models. Both scale to zero. Use Modal when you need custom code; Replicate when an existing model API is enough.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>AWS Lens</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>Modal and Replicate are third-party platforms, not AWS services. For AWS-native serverless GPU, the closest equivalent is SageMaker Serverless Inference (CPU only) or Lambda (no GPU). For GPU workloads on AWS you need EC2 GPU instances or SageMaker real-time endpoints.</p>
+        <table>
+          <thead>
+            <tr><th>Platform</th><th>GPU support</th><th>Scale to zero</th><th>Notes</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Modal</td><td>Yes (T4, A10G, A100, H100)</td><td>Yes</td><td>Third-party; not AWS-native</td></tr>
+            <tr><td>Replicate</td><td>Yes</td><td>Yes</td><td>Third-party; model marketplace</td></tr>
+            <tr><td>SageMaker Serverless</td><td>No (CPU only)</td><td>Yes</td><td>AWS-native; limited to CPU inference</td></tr>
+            <tr><td>SageMaker Real-time</td><td>Yes</td><td>With auto-scaling to 0</td><td>AWS-native; more configuration required</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Decision Framework</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Choose Modal when</div>
+            <ul>
+              <li>You need to run custom Python code on GPU.</li>
+              <li>You're doing fine-tuning, custom training, or novel pipelines.</li>
+              <li>You want Python-native orchestration without writing APIs.</li>
+              <li>GPU usage is bursty — pay only for what you use.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Choose Replicate when</div>
+            <ul>
+              <li>The model you need already exists in the Replicate marketplace.</li>
+              <li>You want zero setup — just an API call.</li>
+              <li>You're prototyping with Stable Diffusion, Whisper, or Llama variants.</li>
+              <li>You need webhook-based async prediction flow.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — Loading model on every function call</div>
+          <p>If you load model weights inside the function body, every call re-downloads and re-loads the model — even in warm containers. Use Modal's <code>@app.cls</code> pattern or Python module-level loading with the <code>enter()</code> lifecycle hook to load the model once per container.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — Not setting concurrency_limit</div>
+          <p>Modal can spin up many parallel containers simultaneously. Without <code>concurrency_limit</code>, a traffic spike can launch 100 GPU containers, leading to unexpected cost spikes. Set a sensible limit based on your budget.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — Replicate model version pinning</div>
+          <p>Replicate model IDs without version hashes (e.g., <code>"meta/llama-3.1"</code> without a version) can change behaviour when the owner updates the model. Always pin to a specific version hash for production use.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Interview question</div>
+          <p>"What is the main cost advantage of serverless GPU platforms like Modal over EC2 GPU instances?" — You pay per second of actual GPU compute versus per hour for always-on EC2. For bursty AI workloads with idle time, serverless GPU can be 10–100x cheaper.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Build drill</div>
+          <p>Build a Modal batch inference pipeline:</p>
+          <ul>
+            <li>Create a Modal app with a GPU function that takes a list of prompts.</li>
+            <li>Use the <code>@app.cls</code> pattern to load the model once per container lifecycle.</li>
+            <li>Use <code>function.map()</code> to process 100 prompts in parallel across multiple containers.</li>
+            <li>Add a keep-warm decorator to maintain at least 1 warm container.</li>
+          </ul>
+        </div>
+        <details>
+          <summary>Key implementation hints</summary>
+          <ul>
+            <li>Use <code>@app.cls(gpu="A10G", image=image)</code> with <code>@modal.enter()</code> for model loading.</li>
+            <li>Call <code>MyClass().generate.remote(prompt)</code> for single calls or <code>MyClass().generate.map(prompts)</code> for batch.</li>
+            <li>Use <code>keep_warm=1</code> parameter on the app.function or app.cls decorator.</li>
+            <li>Result is a generator — iterate with <code>for result in function.map(items)</code>.</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>What is the key difference between Modal and Replicate?</strong>
+              <p>Modal runs custom Python GPU functions you write — you have full control over the container and logic. Replicate provides pre-built models as HTTP API endpoints from a marketplace — zero code required but you're limited to existing models.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>Why should model weights be loaded outside the Modal function body?</strong>
+              <p>Loading weights inside the function body re-loads them on every call. Using @modal.enter() or module-level loading, the weights load once when the container starts and are reused across all warm calls to that container, saving 10–60 seconds per call.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>What does "scale to zero" mean for GPU costs?</strong>
+              <p>When no requests are active, all containers are terminated and billing stops completely. The next request triggers a cold start. Compared to always-on GPU instances, scale-to-zero eliminates idle GPU costs — critical for applications with intermittent usage patterns.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaways</div>
+          <p>Modal = serverless GPU for custom code. Replicate = API for pre-built models. Both scale to zero and bill per second. Load models once per container. Cap concurrency to avoid cost spikes.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="08-huggingface-endpoints.html">
+        <div>
+          <div class="dir">Previous</div>
+          <div class="title">← HuggingFace Endpoints</div>
+        </div>
+      </a>
+      <a class="next" href="10-secrets-management.html">
+        <div>
+          <div class="dir">Next</div>
+          <div class="title">Secrets Management →</div>
+        </div>
+      </a>
+    </nav>
+
+    <footer class="footer">
+      AI Genius · Pillar 5 / Byte 9 · Deploy AI · Open locally in a browser.
+    </footer>
+  </div>
+</body>
+</html>

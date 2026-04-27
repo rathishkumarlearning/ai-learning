@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>How LLMs Are Trained — AI Genius Byte 3</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#compute">Compute</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 3 · Pillar 1 · AI Foundations</div>
+          <h1>How LLMs Are <span class="gradient">Trained</span></h1>
+          <p>Training a frontier LLM requires curating trillions of tokens, running billions of gradient updates across thousands of GPUs for months, and spending millions of dollars. Understanding this pipeline explains cost, capability, and limitations.</p>
+          <div class="formula">data + compute + architecture → model weights</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the pipeline</a>
+            <a class="btn" href="#compute">Compute requirements</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 280" role="img" aria-label="Training pipeline showing data curation, compute cluster, and resulting model weights">
+            <defs>
+              <marker id="trainArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#f59e0b"/>
+              </marker>
+            </defs>
+            <rect x="20" y="30" width="320" height="220" rx="20" fill="rgba(245,158,11,0.05)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="180" y="58" text-anchor="middle" fill="#fde68a" font-size="13" font-weight="900">Pre-Training Pipeline</text>
+
+            <rect x="40" y="76" width="90" height="48" rx="12" fill="rgba(59,130,246,0.15)" stroke="#3b82f6"/>
+            <text x="85" y="104" text-anchor="middle" fill="#93c5fd" font-size="10" font-weight="700">Raw Data</text>
+            <text x="85" y="116" text-anchor="middle" fill="#64748b" font-size="9">~15T tokens</text>
+
+            <line x1="132" y1="100" x2="152" y2="100" stroke="#f59e0b" stroke-width="2" marker-end="url(#trainArrow)"/>
+
+            <rect x="154" y="76" width="90" height="48" rx="12" fill="rgba(16,185,129,0.15)" stroke="#10b981"/>
+            <text x="199" y="104" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="700">Curated</text>
+            <text x="199" y="116" text-anchor="middle" fill="#64748b" font-size="9">Filtered tokens</text>
+
+            <line x1="246" y1="100" x2="266" y2="100" stroke="#f59e0b" stroke-width="2" marker-end="url(#trainArrow)"/>
+
+            <rect x="268" y="76" width="64" height="48" rx="12" fill="rgba(139,92,246,0.15)" stroke="#8b5cf6"/>
+            <text x="300" y="103" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="700">Tokenize</text>
+            <text x="300" y="116" text-anchor="middle" fill="#64748b" font-size="9">IDs</text>
+
+            <line x1="180" y1="126" x2="180" y2="148" stroke="#f59e0b" stroke-width="2" marker-end="url(#trainArrow)"/>
+
+            <rect x="60" y="150" width="240" height="48" rx="12" fill="rgba(245,158,11,0.15)" stroke="#f59e0b"/>
+            <text x="180" y="176" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="900">GPU Cluster · Gradient Descent</text>
+            <text x="180" y="190" text-anchor="middle" fill="#64748b" font-size="9">8192 H100s · ~3 months · ~$50M</text>
+
+            <line x1="180" y1="200" x2="180" y2="218" stroke="#f59e0b" stroke-width="2" marker-end="url(#trainArrow)"/>
+
+            <rect x="108" y="220" width="144" height="22" rx="10" fill="rgba(16,185,129,0.2)" stroke="#10b981"/>
+            <text x="180" y="235" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="900">Model Weights</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Why training complexity matters for practitioners</div>
+          <p>Most engineers will never train a frontier LLM, but understanding the training process is essential for: choosing the right model (pre-trained vs fine-tuned), understanding capability limits, reasoning about data contamination, and explaining why model outputs have a knowledge cutoff.</p>
+        </div>
+        <table>
+          <thead>
+            <tr><th>What you don't know about training</th><th>The mistake it causes</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Knowledge cutoff exists</td><td>Expecting the model to know recent events without RAG</td></tr>
+            <tr><td>Data quality determines behavior</td><td>Not auditing training data for bias or contamination</td></tr>
+            <tr><td>Fine-tuning is much cheaper</td><td>Re-training from scratch when fine-tuning would suffice</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">The core idea</div>
+          <p>LLM training is one giant optimization: start with random weights, show the model a sequence, ask it to predict the next token, measure how wrong it was (loss), and nudge the weights slightly to be less wrong. Repeat this billions of times across trillions of tokens.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-blue">The input</div>
+            <p>Trillions of tokens from web crawls, books, code, and papers — curated and deduplicated. The data determines what the model "knows".</p>
+            <div class="chips">
+              <span class="chip">CommonCrawl</span>
+              <span class="chip">GitHub</span>
+              <span class="chip">Wikipedia</span>
+            </div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">The output</div>
+            <p>Billions of learned weights encoding statistical patterns from all that text — the "compressed knowledge" that powers inference.</p>
+            <div class="chips">
+              <span class="chip">model weights</span>
+              <span class="chip">~100–800GB</span>
+              <span class="chip">frozen after training</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>The Formal Definition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p><strong>Pre-training</strong> is the initial phase where the model learns from web-scale data via the autoregressive language modeling objective: minimize cross-entropy loss on next-token prediction across the corpus.</p>
+        <p><strong>FLOPS</strong> (floating-point operations) measure compute. A GPT-3-scale training run requires ~3.1 × 10²³ FLOPS — roughly equivalent to running a modern GPU at full capacity for 355 GPU-years.</p>
+        <table>
+          <thead>
+            <tr><th>Phase</th><th>What happens</th><th>Typical cost</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Data curation</td><td>Crawl, filter, deduplicate, tokenize trillions of tokens</td><td>Engineering months</td></tr>
+            <tr><td>Pre-training</td><td>Forward + backward pass across full corpus, update weights</td><td>$2M–$100M+</td></tr>
+            <tr><td>Fine-tuning</td><td>Smaller supervised dataset, adjust weights for task</td><td>$1K–$100K</td></tr>
+            <tr><td>RLHF</td><td>Human preferences used to align outputs</td><td>$500K–$5M</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>The Visual</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" role="img" aria-label="Full training cycle showing forward pass loss computation backward pass and weight update loop">
+            <defs>
+              <marker id="cycleArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#ec4899"/>
+              </marker>
+            </defs>
+            <!-- Forward pass -->
+            <rect x="30" y="60" width="140" height="56" rx="14" fill="rgba(59,130,246,0.1)" stroke="#3b82f6" stroke-width="2"/>
+            <text x="100" y="88" text-anchor="middle" fill="#93c5fd" font-size="12" font-weight="900">Token Batch</text>
+            <text x="100" y="104" text-anchor="middle" fill="#64748b" font-size="10">2048 tokens × 2048 batch</text>
+            <line x1="172" y1="88" x2="200" y2="88" stroke="#ec4899" stroke-width="2" marker-end="url(#cycleArrow)"/>
+
+            <rect x="202" y="60" width="140" height="56" rx="14" fill="rgba(139,92,246,0.1)" stroke="#8b5cf6" stroke-width="2"/>
+            <text x="272" y="88" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="900">Forward Pass</text>
+            <text x="272" y="104" text-anchor="middle" fill="#64748b" font-size="10">predict next token</text>
+            <line x1="344" y1="88" x2="372" y2="88" stroke="#ec4899" stroke-width="2" marker-end="url(#cycleArrow)"/>
+
+            <rect x="374" y="60" width="140" height="56" rx="14" fill="rgba(244,63,94,0.1)" stroke="#f43f5e" stroke-width="2"/>
+            <text x="444" y="88" text-anchor="middle" fill="#fecdd3" font-size="12" font-weight="900">Loss</text>
+            <text x="444" y="104" text-anchor="middle" fill="#64748b" font-size="10">cross-entropy vs label</text>
+            <line x1="516" y1="88" x2="544" y2="88" stroke="#ec4899" stroke-width="2" marker-end="url(#cycleArrow)"/>
+
+            <rect x="546" y="60" width="180" height="56" rx="14" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="2"/>
+            <text x="636" y="88" text-anchor="middle" fill="#6ee7b7" font-size="12" font-weight="900">Backprop + Update</text>
+            <text x="636" y="104" text-anchor="middle" fill="#64748b" font-size="10">gradient descent · AdamW</text>
+
+            <!-- Feedback loop -->
+            <path d="M636 118 Q636 170 100 170 Q100 120 100 118" fill="none" stroke="#ec4899" stroke-width="2" stroke-dasharray="6,3" marker-end="url(#cycleArrow)"/>
+            <text x="368" y="192" text-anchor="middle" fill="#f9a8d4" font-size="11" font-weight="700">Repeat ~1 trillion times</text>
+
+            <!-- Scale bar -->
+            <rect x="100" y="220" width="560" height="56" rx="14" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.1)"/>
+            <text x="380" y="248" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="900">Compute requirements for frontier models</text>
+            <text x="380" y="266" text-anchor="middle" fill="#64748b" font-size="11">GPT-3: ~3.1×10²³ FLOPS · Llama-3 405B: ~3.8×10²⁴ FLOPS · GPT-4: ~2×10²⁵ FLOPS (est)</text>
+          </svg>
+          <p style="font-size:12px; color:var(--soft); margin-top:8px; text-align:center;">Each training step runs a forward pass, computes loss, runs backpropagation, then updates weights. This cycle repeats trillions of times.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>Data Curation</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>Data quality matters more than quantity beyond a threshold. The Chinchilla paper (DeepMind, 2022) showed that many models were overtrained on too few tokens. Optimal scaling: match compute to data size proportionally.</p>
+        <table>
+          <thead>
+            <tr><th>Curation step</th><th>Why it matters</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>URL filtering</td><td>Remove adult content, spam, low-quality sites</td></tr>
+            <tr><td>Language detection</td><td>Balance across languages intentionally</td></tr>
+            <tr><td>Deduplication</td><td>Repeated content causes memorization and bloated training</td></tr>
+            <tr><td>Quality filtering</td><td>Heuristics (punctuation density, token/word ratio) remove garbage</td></tr>
+            <tr><td>PII scrubbing</td><td>Remove email addresses, phone numbers, SSNs from training data</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="compute">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Under the Hood</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">GPU-months and distributed training</div>
+          <p>No single GPU can hold a 70B+ parameter model. Training uses <strong>model parallelism</strong> (layers split across GPUs), <strong>data parallelism</strong> (same model, different data shards), and <strong>pipeline parallelism</strong> (stages run concurrently). Coordination overhead is significant — network bandwidth between GPUs is a key bottleneck.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" role="img" aria-label="Distributed training topology with data parallelism and model parallelism across GPU nodes">
+            <rect x="20" y="30" width="340" height="120" rx="16" fill="rgba(59,130,246,0.07)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="190" y="56" text-anchor="middle" fill="#93c5fd" font-size="12" font-weight="900">Data Parallelism</text>
+            <rect x="40" y="70" width="60" height="32" rx="8" fill="rgba(255,255,255,0.06)" stroke="#3b82f6"/>
+            <text x="70" y="90" text-anchor="middle" fill="#dbeafe" font-size="10">GPU 1</text>
+            <rect x="116" y="70" width="60" height="32" rx="8" fill="rgba(255,255,255,0.06)" stroke="#3b82f6"/>
+            <text x="146" y="90" text-anchor="middle" fill="#dbeafe" font-size="10">GPU 2</text>
+            <rect x="192" y="70" width="60" height="32" rx="8" fill="rgba(255,255,255,0.06)" stroke="#3b82f6"/>
+            <text x="222" y="90" text-anchor="middle" fill="#dbeafe" font-size="10">GPU 3</text>
+            <rect x="268" y="70" width="60" height="32" rx="8" fill="rgba(255,255,255,0.06)" stroke="#3b82f6"/>
+            <text x="298" y="90" text-anchor="middle" fill="#dbeafe" font-size="10">GPU 4</text>
+            <text x="190" y="136" text-anchor="middle" fill="#64748b" font-size="10">Same model weights, different data shards → gradient all-reduce</text>
+
+            <rect x="400" y="30" width="340" height="120" rx="16" fill="rgba(139,92,246,0.07)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="570" y="56" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="900">Model Parallelism</text>
+            <rect x="420" y="70" width="60" height="32" rx="8" fill="rgba(255,255,255,0.06)" stroke="#8b5cf6"/>
+            <text x="450" y="86" text-anchor="middle" fill="#e9d5ff" font-size="9">Layers 1-24</text>
+            <rect x="496" y="70" width="60" height="32" rx="8" fill="rgba(255,255,255,0.06)" stroke="#8b5cf6"/>
+            <text x="526" y="86" text-anchor="middle" fill="#e9d5ff" font-size="9">Layers 25-48</text>
+            <rect x="572" y="70" width="60" height="32" rx="8" fill="rgba(255,255,255,0.06)" stroke="#8b5cf6"/>
+            <text x="602" y="86" text-anchor="middle" fill="#e9d5ff" font-size="9">Layers 49-72</text>
+            <rect x="648" y="70" width="64" height="32" rx="8" fill="rgba(255,255,255,0.06)" stroke="#8b5cf6"/>
+            <text x="680" y="86" text-anchor="middle" fill="#e9d5ff" font-size="9">Layers 73-96</text>
+            <text x="570" y="136" text-anchor="middle" fill="#64748b" font-size="10">Different model layers on different GPUs → pipeline stages</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Mental Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>The student reading all of Wikipedia</h3>
+        <p>Pre-training is like a student reading every book, article, and web page ever written — but instead of remembering the text, they compress patterns into intuitions. Fine-tuning is a follow-up course in a specific domain. RLHF is a tutor correcting behavior based on feedback. The student cannot unlearn their initial reading without starting over.</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>Training = data + compute + architecture → frozen weights. The knowledge cutoff is when data collection stopped. You cannot update weights after training without re-training or fine-tuning.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>Training vs Fine-Tuning vs Inference Cost</h2>
+        </div>
+      </div>
+      <div class="card">
+        <table>
+          <thead>
+            <tr><th>Stage</th><th>Compute intensity</th><th>Typical duration</th><th>Who does it</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Pre-training</td><td>Extremely high (10²³–10²⁵ FLOPS)</td><td>1–6 months on 1000s of GPUs</td><td>OpenAI, Anthropic, Google, Meta</td></tr>
+            <tr><td>Fine-tuning (full)</td><td>High (1–10% of pre-training)</td><td>Days to weeks</td><td>Large enterprises with GPU budget</td></tr>
+            <tr><td>Fine-tuning (LoRA)</td><td>Low (1–5 GPU-days)</td><td>Hours to days</td><td>Any team with cloud access</td></tr>
+            <tr><td>Inference</td><td>Moderate (per-request)</td><td>Milliseconds to seconds</td><td>Every API call you make</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Decision Framework</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">When to fine-tune</div>
+            <ul>
+              <li>You need consistent tone or domain-specific vocabulary.</li>
+              <li>Prompt engineering is not achieving target quality.</li>
+              <li>You have 100+ labeled examples of desired behavior.</li>
+              <li>Inference latency can be reduced with a smaller fine-tuned model.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">When NOT to pre-train</div>
+            <ul>
+              <li>You lack $1M+ budget and 1000s of GPUs.</li>
+              <li>A foundation model already covers your domain.</li>
+              <li>Your task can be handled by prompting or RAG.</li>
+              <li>You cannot curate and deduplicate trillions of tokens.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1</div>
+          <p>Treating all training data as clean. Web crawls contain toxic content, misinformation, and PII. Data curation quality directly determines model safety and bias characteristics.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2</div>
+          <p>Conflating training cost with inference cost. Training a model costs millions. Inference costs cents per request. They are entirely different cost categories.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3</div>
+          <p>Ignoring the Chinchilla scaling law. More compute should be split between larger model AND more data. Many early LLMs were undertrained on data relative to their parameter count.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Estimation drill</div>
+          <p>Reason through each question without looking it up first.</p>
+          <ul>
+            <li>If GPT-3 training cost ~$4.6M in 2020, what would it cost today with cheaper H100s?</li>
+            <li>Why does deduplication of training data improve model quality?</li>
+            <li>What does "knowledge cutoff" mean operationally for your application?</li>
+            <li>Why can't you update a trained model's knowledge by showing it one new fact?</li>
+          </ul>
+        </div>
+        <details>
+          <summary>Suggested answers</summary>
+          <ul>
+            <li>Roughly $500K–$1M with modern H100s at scale — hardware efficiency improved dramatically.</li>
+            <li>Repeated content causes the model to over-weight those patterns, leading to memorization and reducing diversity of learned representations.</li>
+            <li>Your application should not rely on the model for information about events after the cutoff date — use RAG or tool calls for recent facts.</li>
+            <li>Weights encode compressed statistical patterns from millions of examples. One fact is a tiny signal that would be washed out; you'd need fine-tuning on many examples to reliably change behavior.</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>What are the three key ingredients for pre-training an LLM?</strong>
+              <p>Data (curated web-scale tokens), compute (thousands of GPUs for months), and architecture (transformer design). All three must scale together for optimal results.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>Why is data curation critical?</strong>
+              <p>The model learns statistical patterns from whatever data it sees. Toxic, duplicated, or low-quality data directly degrades model behavior and safety.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>What does the Chinchilla scaling law tell us?</strong>
+              <p>Optimal compute should be split between model size and training data proportionally. Many early LLMs were overtrained on too little data relative to their parameter count.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaway</div>
+          <p>LLM training requires curated data at scale, massive distributed compute, and careful architecture choices. The result is frozen weights encoding statistical patterns. You cannot update this knowledge post-training without fine-tuning. Most practitioners should use foundation models, not train from scratch.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="02-what-is-an-llm.html">
+        <span>←</span>
+        <div>
+          <div class="dir">Previous</div>
+          <div class="title">What is an LLM?</div>
+        </div>
+      </a>
+      <a class="next" href="04-transformer-basics.html">
+        <div>
+          <div class="dir">Next</div>
+          <div class="title">Transformer Basics</div>
+        </div>
+        <span>→</span>
+      </a>
+    </nav>
+
+    <footer class="footer">
+      AI Genius · Pillar 1 / Byte 3 · AI Foundations
+    </footer>
+  </div>
+</body>
+</html>

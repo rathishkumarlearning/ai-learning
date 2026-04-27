@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>pgvector — AI Genius Byte 12</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#code">Code</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 12 · Pillar 3 · AI Tools &amp; APIs</div>
+          <h1>pg<span class="gradient">vector</span></h1>
+          <p>pgvector is a Postgres extension that adds a native <code>vector</code> data type and similarity search operators. If you already run Postgres, you get vector search without adding a new service — just <code>CREATE EXTENSION vector</code> and a new column type.</p>
+          <div class="formula">pg_embedding &lt;=&gt; query_embedding ORDER BY LIMIT k</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the schema</a>
+            <a class="btn" href="#code">Jump to code</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="pgvector table schema showing id text and embedding columns with ANN index">
+            <defs>
+              <marker id="pgArr" markerWidth="6" markerHeight="5" refX="6" refY="2.5" orient="auto">
+                <polygon points="0,0 6,2.5 0,5" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <rect x="14" y="18" width="352" height="264" rx="18" fill="rgba(59,130,246,0.07)" stroke="rgba(59,130,246,0.25)" stroke-width="1.5"/>
+            <text x="190" y="44" text-anchor="middle" fill="#93c5fd" font-size="13" font-weight="900">documents table (Postgres)</text>
+            <!-- Table header -->
+            <rect x="28" y="56" width="310" height="30" rx="8" fill="rgba(59,130,246,0.2)" stroke="rgba(59,130,246,0.4)"/>
+            <text x="90" y="76" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="700">id</text>
+            <text x="190" y="76" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="700">content TEXT</text>
+            <text x="300" y="76" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="700">embedding vector(1536)</text>
+            <!-- Row 1 -->
+            <rect x="28" y="92" width="310" height="28" rx="6" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)"/>
+            <text x="90" y="110" text-anchor="middle" fill="#64748b" font-size="10">1</text>
+            <text x="190" y="110" text-anchor="middle" fill="#64748b" font-size="10">"RAG overview..."</text>
+            <text x="300" y="110" text-anchor="middle" fill="#64748b" font-size="10">[0.12,-0.45,...]</text>
+            <!-- Row 2 -->
+            <rect x="28" y="124" width="310" height="28" rx="6" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)"/>
+            <text x="90" y="142" text-anchor="middle" fill="#64748b" font-size="10">2</text>
+            <text x="190" y="142" text-anchor="middle" fill="#64748b" font-size="10">"LangChain guide..."</text>
+            <text x="300" y="142" text-anchor="middle" fill="#64748b" font-size="10">[0.33, 0.71,...]</text>
+            <!-- Index -->
+            <rect x="28" y="168" width="310" height="38" rx="10" fill="rgba(245,158,11,0.14)" stroke="rgba(245,158,11,0.3)"/>
+            <text x="183" y="192" text-anchor="middle" fill="#fde68a" font-size="11" class="mono">CREATE INDEX ON documents</text>
+            <!-- Query -->
+            <rect x="28" y="216" width="310" height="54" rx="10" fill="rgba(16,185,129,0.12)" stroke="rgba(16,185,129,0.3)"/>
+            <text x="183" y="236" text-anchor="middle" fill="#86efac" font-size="10" class="mono">SELECT content FROM documents</text>
+            <text x="183" y="252" text-anchor="middle" fill="#86efac" font-size="10" class="mono">ORDER BY embedding &lt;=&gt; $1</text>
+            <text x="183" y="268" text-anchor="middle" fill="#86efac" font-size="10" class="mono">LIMIT 5;</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 1</div><h2>The Pain</h2></div></div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">The "another service" tax</div>
+          <p>Adding a dedicated vector database (Pinecone, Weaviate, Qdrant) to your stack means another service to provision, authenticate, monitor, and pay for. If your app already runs on Postgres — which most apps do — pgvector gives you vector search inside the database you already have, with SQL joins, ACID transactions, and existing tooling for free.</p>
+        </div>
+        <table>
+          <thead><tr><th>Need</th><th>Dedicated vector DB</th><th>pgvector</th></tr></thead>
+          <tbody>
+            <tr><td>Vector storage</td><td>Separate service + API key</td><td>Same Postgres you already have</td></tr>
+            <tr><td>Filter by metadata</td><td>Metadata filter syntax</td><td>Standard SQL WHERE clause</td></tr>
+            <tr><td>Join with user data</td><td>Fetch vectors, join in app code</td><td>SQL JOIN directly in query</td></tr>
+            <tr><td>Transactions</td><td>Eventual consistency</td><td>Full ACID transactions</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 2</div><h2>The Intuition</h2></div></div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">The core idea</div>
+          <p>pgvector adds a <code>vector(n)</code> column type to Postgres. You store embeddings in this column alongside your regular text and metadata columns. Three distance operators: <code>&lt;-&gt;</code> (L2/Euclidean), <code>&lt;=&gt;</code> (cosine), <code>&lt;#&gt;</code> (negative inner product/dot product). Order by distance and LIMIT for top-k retrieval.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">L2 distance (&lt;-&gt;)</div>
+            <p>Measures Euclidean distance between vectors. Sensitive to vector magnitude — good when vectors are already normalized. Use for geometric similarity.</p>
+            <div class="chips"><span class="chip">Euclidean distance</span><span class="chip">magnitude-sensitive</span></div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Cosine distance (&lt;=&gt;)</div>
+            <p>Measures angle between vectors, ignoring magnitude. Best for text embeddings since text length shouldn't affect semantic similarity score.</p>
+            <div class="chips"><span class="chip">angle-based</span><span class="chip">magnitude-invariant</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 3</div><h2>The Formal Definition</h2></div></div>
+      <div class="card">
+        <p>pgvector extends Postgres with the <code>vector</code> type. Install via <code>CREATE EXTENSION vector</code>. Similarity search uses ORDER BY distance_operator. Two index types: <strong>ivfflat</strong> (inverted file, faster build, lower recall) and <strong>hnsw</strong> (slower build, higher recall, lower latency). For most use cases, hnsw is preferred.</p>
+        <table>
+          <thead><tr><th>Operator</th><th>Distance metric</th><th>Use when</th></tr></thead>
+          <tbody>
+            <tr><td><code>&lt;-&gt;</code></td><td>L2 (Euclidean)</td><td>Geometric similarity, normalized vectors</td></tr>
+            <tr><td><code>&lt;=&gt;</code></td><td>Cosine</td><td>Text embeddings (most common)</td></tr>
+            <tr><td><code>&lt;#&gt;</code></td><td>Negative inner product</td><td>When vectors are unit-normalized</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head"><div><div class="section-kicker">Section 4</div><h2>The Visual</h2></div></div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 280" role="img" aria-label="pgvector full workflow from enable extension to create table insert embed and query">
+            <defs>
+              <marker id="pgvArr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- Steps -->
+            <rect x="20" y="20" width="160" height="60" rx="14" fill="rgba(59,130,246,0.12)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="100" y="44" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="700">Enable Extension</text>
+            <text x="100" y="62" text-anchor="middle" fill="#64748b" font-size="10" class="mono">CREATE EXTENSION vector</text>
+            <line x1="182" y1="50" x2="216" y2="50" stroke="#22d3ee" stroke-width="2" marker-end="url(#pgvArr)"/>
+            <rect x="218" y="20" width="160" height="60" rx="14" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="298" y="44" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">Create Table</text>
+            <text x="298" y="62" text-anchor="middle" fill="#64748b" font-size="10" class="mono">vector(1536) column</text>
+            <line x1="380" y1="50" x2="414" y2="50" stroke="#22d3ee" stroke-width="2" marker-end="url(#pgvArr)"/>
+            <rect x="416" y="20" width="160" height="60" rx="14" fill="rgba(139,92,246,0.12)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="496" y="44" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="700">Create HNSW Index</text>
+            <text x="496" y="62" text-anchor="middle" fill="#64748b" font-size="10" class="mono">USING hnsw(emb vector_cosine_ops)</text>
+            <line x1="578" y1="50" x2="612" y2="50" stroke="#22d3ee" stroke-width="2" marker-end="url(#pgvArr)"/>
+            <rect x="614" y="20" width="126" height="60" rx="14" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="677" y="44" text-anchor="middle" fill="#86efac" font-size="11" font-weight="700">INSERT rows</text>
+            <text x="677" y="62" text-anchor="middle" fill="#64748b" font-size="10">text + embedding</text>
+            <!-- Query SQL -->
+            <rect x="100" y="150" width="560" height="100" rx="16" fill="rgba(16,185,129,0.08)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="380" y="176" text-anchor="middle" fill="#86efac" font-size="12" font-weight="700">Similarity Query with Metadata Filter</text>
+            <text x="380" y="198" text-anchor="middle" fill="#64748b" font-size="11" class="mono">SELECT id, content, 1 - (embedding &lt;=&gt; $1) AS score</text>
+            <text x="380" y="216" text-anchor="middle" fill="#64748b" font-size="11" class="mono">FROM documents WHERE category = 'AI'</text>
+            <text x="380" y="234" text-anchor="middle" fill="#64748b" font-size="11" class="mono">ORDER BY embedding &lt;=&gt; $1  LIMIT 5;</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="code">
+      <div class="section-head"><div><div class="section-kicker">Section 5</div><h2>The Code</h2></div></div>
+      <div class="card">
+        <div class="code"><span class="kw">import</span> psycopg2
+<span class="kw">from</span> psycopg2.extras <span class="kw">import</span> execute_values
+
+conn = psycopg2.connect(<span class="str">"postgresql://user:pass@localhost/mydb"</span>)
+cur = conn.cursor()
+
+<span class="cm"># 1. Enable extension (once per database)</span>
+cur.execute(<span class="str">"CREATE EXTENSION IF NOT EXISTS vector"</span>)
+
+<span class="cm"># 2. Create table</span>
+cur.execute(<span class="str">"""
+    CREATE TABLE IF NOT EXISTS documents (
+        id SERIAL PRIMARY KEY,
+        content TEXT,
+        category TEXT,
+        embedding vector(1536)
+    )
+"""</span>)
+
+<span class="cm"># 3. Create HNSW index (after inserting data)</span>
+cur.execute(<span class="str">"""
+    CREATE INDEX IF NOT EXISTS doc_hnsw ON documents
+    USING hnsw (embedding vector_cosine_ops)
+    WITH (m = 16, ef_construction = 64)
+"""</span>)
+
+<span class="cm"># 4. Insert with embedding</span>
+embedding = get_embedding(<span class="str">"RAG overview document"</span>)  <span class="cm"># 1536-dim list</span>
+cur.execute(<span class="str">"INSERT INTO documents (content, category, embedding) VALUES (%s, %s, %s)"</span>,
+            (<span class="str">"RAG overview document"</span>, <span class="str">"AI"</span>, embedding))
+
+<span class="cm"># 5. Semantic search with filter</span>
+query_vec = get_embedding(<span class="str">"how does retrieval augmented generation work?"</span>)
+cur.execute(<span class="str">"""
+    SELECT id, content, 1 - (embedding &lt;=&gt; %s) AS score
+    FROM documents WHERE category = 'AI'
+    ORDER BY embedding &lt;=&gt; %s  LIMIT 5
+"""</span>, (query_vec, query_vec))
+<span class="kw">for</span> row <span class="kw">in</span> cur.fetchall():
+    <span class="kw">print</span>(row)</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 6</div><h2>Under the Hood — IVFFlat vs HNSW</h2></div></div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">Choosing the right index type</div>
+          <p>pgvector offers two ANN index algorithms. <strong>IVFFlat</strong> divides vectors into Voronoi cells (lists) and searches only nearby cells — fast to build, lower recall. <strong>HNSW</strong> builds a multi-layer graph — slower to build, higher recall, faster query time. For production with quality requirements, use HNSW.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 150" role="img" aria-label="IVFFlat vs HNSW comparison showing trade-offs in build time recall and query latency">
+            <rect x="20" y="30" width="340" height="100" rx="16" fill="rgba(245,158,11,0.08)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="190" y="58" text-anchor="middle" fill="#fde68a" font-size="13" font-weight="700">IVFFlat</text>
+            <text x="190" y="80" text-anchor="middle" fill="#64748b" font-size="11">Fast build · lower recall · decent query speed</text>
+            <text x="190" y="100" text-anchor="middle" fill="#64748b" font-size="11">Good for: large datasets with acceptable recall tradeoff</text>
+            <text x="190" y="118" text-anchor="middle" fill="#64748b" font-size="10" class="mono">USING ivfflat (embedding vector_cosine_ops) WITH (lists=100)</text>
+            <rect x="400" y="30" width="340" height="100" rx="16" fill="rgba(16,185,129,0.08)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="570" y="58" text-anchor="middle" fill="#86efac" font-size="13" font-weight="700">HNSW</text>
+            <text x="570" y="80" text-anchor="middle" fill="#64748b" font-size="11">Slower build · high recall · lowest query latency</text>
+            <text x="570" y="100" text-anchor="middle" fill="#64748b" font-size="11">Best for: production quality requirements</text>
+            <text x="570" y="118" text-anchor="middle" fill="#64748b" font-size="10" class="mono">USING hnsw (embedding vector_cosine_ops) WITH (m=16)</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 7</div><h2>Mental Model</h2></div></div>
+      <div class="card">
+        <h3>pgvector = Postgres with a new superpower</h3>
+        <p>All the things you already know how to do in SQL — WHERE filters, JOINs, transactions, backups, user permissions — work exactly the same. The only thing that's new is the <code>vector</code> column type and three distance operators. You get vector search without leaving your existing database.</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>CREATE EXTENSION vector → add vector(n) column → CREATE INDEX USING hnsw → ORDER BY embedding &lt;=&gt; $query LIMIT k. Cosine distance (&lt;=&gt;) for text embeddings. SQL WHERE works for metadata filtering. No new service needed.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 8</div><h2>Using pgvector with Supabase / RDS</h2></div></div>
+      <div class="card">
+        <p>pgvector is available in managed Postgres services, making it production-ready without self-hosting.</p>
+        <table>
+          <thead><tr><th>Provider</th><th>pgvector support</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td>Supabase</td><td>Built-in, enabled by default</td><td>Also has REST API for vectors</td></tr>
+            <tr><td>AWS RDS / Aurora</td><td>Available on Postgres 15+</td><td>Enable via parameter group</td></tr>
+            <tr><td>Neon</td><td>Built-in</td><td>Serverless Postgres</td></tr>
+            <tr><td>Self-hosted Postgres</td><td>Install via apt/brew + CREATE EXTENSION</td><td>Full control</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 9</div><h2>Decision Framework</h2></div></div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Use pgvector when</div>
+            <ul>
+              <li>Already using Postgres — avoid a new service.</li>
+              <li>Need SQL JOINs between vectors and relational data.</li>
+              <li>ACID transactions around vector updates matter.</li>
+              <li>Less than ~1M vectors — HNSW performs well at this scale.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Consider Pinecone/Weaviate when</div>
+            <ul>
+              <li>Tens of millions of vectors — dedicated vector DBs scale better.</li>
+              <li>You need multi-region replication for vector data.</li>
+              <li>Your team doesn't manage Postgres.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head"><div><div class="section-kicker">Section 10</div><h2>Pitfalls</h2></div></div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — Creating index before inserting data</div>
+          <p>Build the HNSW index after your data is loaded. Creating it on an empty table and then inserting data forces the index to rebuild incrementally — it's more efficient to bulk load first, then create the index.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — Not setting work_mem for index creation</div>
+          <p>HNSW index creation is memory-intensive. Set <code>SET work_mem = '256MB'</code> before creating the index for faster build times on large datasets.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — Using L2 distance for text embeddings</div>
+          <p>Use cosine distance (<code>&lt;=&gt;</code>) for text embeddings — they are not magnitude-normalized, so L2 distance gives misleading results. Reserve L2 for vectors you've explicitly normalized to unit length.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Interview insight</div>
+          <p>Explain when you'd choose pgvector vs Pinecone: "pgvector for teams already on Postgres with moderate scale, SQL JOINs needs, and transactional requirements. Pinecone for massive scale, multi-tenant, zero-ops managed vector search." This shows architectural thinking.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 11</div><h2>Practice</h2></div></div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">SQL drill</div>
+          <p>Write the SQL to: (1) create a <code>chunks</code> table with id, doc_id, content, and a 1536-dim embedding, (2) create an HNSW index, (3) query for the top 5 similar chunks in document 42.</p>
+        </div>
+        <details>
+          <summary>Suggested answer</summary>
+          <div class="code"><span class="cm">-- 1. Table</span>
+CREATE TABLE chunks (
+  id SERIAL PRIMARY KEY,
+  doc_id INT,
+  content TEXT,
+  embedding vector(<span class="num">1536</span>)
+);
+<span class="cm">-- 2. HNSW index</span>
+CREATE INDEX ON chunks USING hnsw (embedding vector_cosine_ops);
+<span class="cm">-- 3. Query top-5 in doc 42</span>
+SELECT id, content, <span class="num">1</span> - (embedding &lt;=&gt; $<span class="num">1</span>) AS score
+FROM chunks WHERE doc_id = <span class="num">42</span>
+ORDER BY embedding &lt;=&gt; $<span class="num">1</span>  LIMIT <span class="num">5</span>;</div>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head"><div><div class="section-kicker">Section 12</div><h2>Quiz &amp; Takeaways</h2></div></div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>Which pgvector operator should you use for text embedding similarity?</strong>
+              <p>The cosine distance operator &lt;=&gt; — text embeddings are not magnitude-normalized, so cosine distance (angle-based) gives more reliable similarity scores.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>What is the main advantage of pgvector over a dedicated vector DB?</strong>
+              <p>It lives inside Postgres — you get SQL JOINs, WHERE filters, ACID transactions, and existing tooling without adding a new service to your stack.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>When should you prefer HNSW over IVFFlat?</strong>
+              <p>When query latency and recall quality matter more than index build time — HNSW has higher recall and lower query latency but takes longer to build.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaways</div>
+          <p>pgvector = CREATE EXTENSION vector → vector(n) column → HNSW index → ORDER BY embedding &lt;=&gt; query LIMIT k. Use cosine (&lt;=&gt;) for text. SQL WHERE for metadata filters. HNSW for production quality. Load data before creating index.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="11-pinecone.html">
+        <div><div class="dir">Previous</div><div class="title">← Pinecone</div></div>
+      </a>
+      <a class="next" href="13-chroma.html">
+        <div><div class="dir">Next</div><div class="title">Chroma →</div></div>
+      </a>
+    </nav>
+    <footer class="footer">AI Genius · Pillar 3 / Byte 12 · AI Tools &amp; APIs</footer>
+  </div>
+</body>
+</html>

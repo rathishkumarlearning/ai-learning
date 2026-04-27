@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Hallucinations — AI Genius Byte 11</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#detection">Detection</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 11 · Pillar 1 · AI Foundations</div>
+          <h1>LLM <span class="gradient">Hallucinations</span></h1>
+          <p>Hallucination is when an LLM generates confident, fluent text that is factually incorrect, unsupported, or entirely fabricated. It is not a bug — it is an inherent property of next-token prediction without grounding. Every AI system builder must understand and mitigate it.</p>
+          <div class="formula">confident output ≠ factual output</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See why it happens</a>
+            <a class="btn" href="#detection">Detection strategies</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 270" role="img" aria-label="Hero diagram showing gap between model confidence and factual accuracy with confident wrong outputs highlighted in red">
+            <rect x="20" y="20" width="320" height="230" rx="18" fill="rgba(244,63,94,0.05)" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="180" y="46" text-anchor="middle" fill="#fda4af" font-size="12" font-weight="900">Hallucination: High Confidence ≠ True</text>
+
+            <!-- Confidence vs Factuality chart -->
+            <line x1="50" y1="190" x2="310" y2="190" stroke="rgba(255,255,255,0.1)"/>
+            <line x1="50" y1="80" x2="50" y2="190" stroke="rgba(255,255,255,0.1)"/>
+            <text x="180" y="212" text-anchor="middle" fill="#64748b" font-size="10">Model Confidence →</text>
+            <text x="24" y="135" fill="#64748b" font-size="10" transform="rotate(-90 24 135)">Factual Acc →</text>
+
+            <!-- Ideal line (diagonal) -->
+            <line x1="50" y1="190" x2="310" y2="80" stroke="rgba(16,185,129,0.4)" stroke-width="1.5" stroke-dasharray="5,3"/>
+            <text x="285" y="76" fill="#6ee7b7" font-size="9">Ideal</text>
+
+            <!-- Hallucination zone (high confidence, low accuracy) -->
+            <rect x="210" y="155" width="80" height="32" rx="6" fill="rgba(244,63,94,0.2)" stroke="#f43f5e"/>
+            <text x="250" y="171" text-anchor="middle" fill="#fda4af" font-size="9" font-weight="700">Hallucination zone</text>
+            <text x="250" y="182" text-anchor="middle" fill="#64748b" font-size="8">high conf, wrong</text>
+
+            <!-- Dots -->
+            <circle cx="280" cy="170" r="5" fill="#f43f5e"/>
+            <circle cx="250" cy="165" r="5" fill="#f43f5e"/>
+            <circle cx="270" cy="178" r="4" fill="#f43f5e"/>
+            <circle cx="100" cy="150" r="4" fill="#22d3ee"/>
+            <circle cx="140" cy="135" r="4" fill="#22d3ee"/>
+            <circle cx="180" cy="115" r="4" fill="#22d3ee"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Real-world consequences of hallucinations</div>
+          <p>In 2023, lawyers submitted court briefs containing AI-invented case citations — cases that did not exist, but were written convincingly. Medical LLMs have hallucinated drug dosages. Financial chatbots have invented earnings figures. Hallucinations are not edge cases; they occur in production and cause real harm when systems lack grounding and verification.</p>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Domain</th><th>Hallucination example</th><th>Consequence</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Legal</td><td>Invented case citations with plausible names</td><td>Professional sanctions, legal errors</td></tr>
+            <tr><td>Medical</td><td>Fabricated drug interactions or dosages</td><td>Patient harm risk</td></tr>
+            <tr><td>Finance</td><td>Incorrect earnings or regulatory data</td><td>Investment decisions based on false data</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">The core idea</div>
+          <p>LLMs are trained to produce plausible continuations, not verified facts. When asked a question the model doesn't "know" (or was never trained on), it still generates a fluent, confident-sounding answer because that is exactly what it was trained to do. There is no internal "I don't know" signal — only probability over tokens.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">Hallucination triggers</div>
+            <p>Rare facts, recent events, specific numbers, proper nouns in narrow domains, user-provided false premises, complex multi-step calculations.</p>
+            <div class="chips">
+              <span class="chip">rare facts</span>
+              <span class="chip">recent events</span>
+              <span class="chip">specific numbers</span>
+            </div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Lower hallucination risk</div>
+            <p>Common, frequently reinforced facts. Well-established concepts. Tasks with verifiable constraints (math with chain-of-thought). Content grounded in retrieved documents.</p>
+            <div class="chips">
+              <span class="chip">common facts</span>
+              <span class="chip">with RAG</span>
+              <span class="chip">with citations</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>Types of Hallucination</h2>
+        </div>
+      </div>
+      <div class="card">
+        <table>
+          <thead>
+            <tr><th>Type</th><th>Description</th><th>Example</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Factual hallucination</td><td>Incorrect factual claims stated with confidence</td><td>"Einstein won the Nobel Prize in 1925" (it was 1921)</td></tr>
+            <tr><td>Entity fabrication</td><td>Inventing people, papers, cases, products that don't exist</td><td>Invented court case "Smith v. Jones (2019)"</td></tr>
+            <tr><td>Source fabrication</td><td>Citing real-sounding but non-existent sources</td><td>"According to a 2022 Harvard study..."</td></tr>
+            <tr><td>Instruction deviation</td><td>Ignoring user constraints and adding hallucinated content</td><td>"Summarize in 3 bullets" → produces 5 with invented points</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>The Visual</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 280" role="img" aria-label="Diagram showing why hallucinations occur from the gap between training data coverage and knowledge required for the query">
+            <text x="380" y="28" text-anchor="middle" fill="#fda4af" font-size="14" font-weight="900">Why Hallucinations Occur</text>
+
+            <!-- Training data coverage -->
+            <ellipse cx="260" cy="150" rx="200" ry="100" fill="rgba(59,130,246,0.08)" stroke="#3b82f6" stroke-width="2"/>
+            <text x="200" y="110" fill="#93c5fd" font-size="13" font-weight="900">Training Data</text>
+            <text x="200" y="128" fill="#64748b" font-size="10">Common knowledge:</text>
+            <text x="200" y="142" fill="#64748b" font-size="10">well represented</text>
+
+            <!-- Rare / recent area outside -->
+            <ellipse cx="540" cy="150" rx="180" ry="80" fill="rgba(244,63,94,0.08)" stroke="#f43f5e" stroke-width="2"/>
+            <text x="560" y="126" text-anchor="middle" fill="#fda4af" font-size="12" font-weight="900">Rare / Recent Facts</text>
+            <text x="560" y="144" text-anchor="middle" fill="#64748b" font-size="10">Low training frequency</text>
+            <text x="560" y="158" text-anchor="middle" fill="#64748b" font-size="10">→ model "guesses"</text>
+            <text x="560" y="172" text-anchor="middle" fill="#64748b" font-size="10">→ hallucination</text>
+
+            <!-- Arrow: query falls in rare zone -->
+            <line x1="380" y1="150" x2="460" y2="150" stroke="#f43f5e" stroke-width="2.5"/>
+            <text x="420" y="136" text-anchor="middle" fill="#fda4af" font-size="10">query → rare zone</text>
+
+            <!-- Grounding solutions -->
+            <rect x="100" y="220" width="560" height="40" rx="12" fill="rgba(16,185,129,0.08)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="380" y="244" text-anchor="middle" fill="#6ee7b7" font-size="12" font-weight="700">Mitigation: Ground with RAG · Citations · Tool Calls · Verification</text>
+          </svg>
+          <p style="font-size:12px; color:var(--soft); margin-top:8px; text-align:center;">Hallucinations are most common at the edges of training data — rare facts, recent events, and specialized domains where pattern coverage is thin.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="detection">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>Detection Strategies</h2>
+        </div>
+      </div>
+      <div class="card">
+        <table>
+          <thead>
+            <tr><th>Strategy</th><th>How it works</th><th>Limitation</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Self-consistency</td><td>Run same prompt multiple times; flag disagreements</td><td>Expensive; doesn't catch consistent hallucinations</td></tr>
+            <tr><td>RAG + attribution</td><td>Require model to cite source chunks; verify claims against sources</td><td>Only works for claims in retrieved documents</td></tr>
+            <tr><td>LLM-as-judge</td><td>Use a second LLM to fact-check the output</td><td>Both can hallucinate; circular if using same model</td></tr>
+            <tr><td>Structured output + validation</td><td>Constrain output to JSON; validate fields programmatically</td><td>Catches format errors, not factual errors</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Under the Hood</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">Why the model sounds so confident when wrong</div>
+          <p>Confidence in natural language is expressed through sentence structure, not through an explicit score. "The battle occurred in 1643" sounds equally confident whether correct or wrong. The model was trained on text where confident-sounding assertions are grammatically typical — it learned to mimic that style, not to calibrate confidence to knowledge.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 150" role="img" aria-label="Diagram contrasting calibrated vs uncalibrated model responses showing that fluency and confidence tone are independent of factual correctness">
+            <rect x="20" y="30" width="340" height="100" rx="14" fill="rgba(16,185,129,0.07)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="190" y="56" text-anchor="middle" fill="#6ee7b7" font-size="12" font-weight="900">Calibrated Response</text>
+            <text x="190" y="76" text-anchor="middle" fill="#94a3b8" font-size="11">"I'm not certain, but I believe the</text>
+            <text x="190" y="92" text-anchor="middle" fill="#94a3b8" font-size="11">battle was around 1640s. Please verify."</text>
+            <text x="190" y="116" text-anchor="middle" fill="#64748b" font-size="10">Uncertainty expressed → user can verify</text>
+
+            <rect x="400" y="30" width="340" height="100" rx="14" fill="rgba(244,63,94,0.07)" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="570" y="56" text-anchor="middle" fill="#fda4af" font-size="12" font-weight="900">Hallucination Response</text>
+            <text x="570" y="76" text-anchor="middle" fill="#94a3b8" font-size="11">"The Battle of Arras occurred on</text>
+            <text x="570" y="92" text-anchor="middle" fill="#94a3b8" font-size="11">April 12, 1643." (invented date)</text>
+            <text x="570" y="116" text-anchor="middle" fill="#64748b" font-size="10">Confident tone → user may not verify</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Mental Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>The overconfident student</h3>
+        <p>Imagine a student who learned history from 10,000 books but was never penalized for wrong answers — only for blank answers. They learn that writing something plausible always gets some credit. An LLM has the same dynamic: it was trained to produce fluent continuations, never to say "I don't know." Hallucinations are fluent guesses.</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>Confident ≠ correct. LLMs maximize token-prediction probability, not factual accuracy. Mitigate with: RAG (ground in retrieved facts), citations, tool calls for calculations, self-consistency checks, and always verify high-stakes facts independently.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>Mitigation Architecture</h2>
+        </div>
+      </div>
+      <div class="card">
+        <table>
+          <thead>
+            <tr><th>Mitigation</th><th>Reduces which hallucination type</th><th>Added cost</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>RAG with citations</td><td>Factual, source fabrication</td><td>Retrieval latency + cost</td></tr>
+            <tr><td>Tool use (calculator, search)</td><td>Numerical, recent events</td><td>Tool call latency</td></tr>
+            <tr><td>Chain-of-thought prompting</td><td>Reasoning errors</td><td>More output tokens</td></tr>
+            <tr><td>Output verification layer</td><td>All types (post-hoc)</td><td>Second model call</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Decision Framework</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Higher hallucination risk scenarios</div>
+            <ul>
+              <li>Specific factual claims about niche topics.</li>
+              <li>Anything after the model's knowledge cutoff.</li>
+              <li>Precise numbers, dates, citations.</li>
+              <li>Complex multi-step reasoning chains.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Lower hallucination risk scenarios</div>
+            <ul>
+              <li>Common, frequently repeated facts in training data.</li>
+              <li>Content grounded in retrieved documents.</li>
+              <li>Creative generation (accuracy not required).</li>
+              <li>Summarizing user-provided content (source is in context).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1</div>
+          <p>Deploying LLMs for high-stakes factual tasks without grounding. Medical diagnosis, legal advice, financial decisions — any domain where errors cause harm requires RAG, citations, and human review.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2</div>
+          <p>Assuming a newer, larger model hallucinates less. Larger models can hallucinate more convincingly because their outputs are more fluent. Model size reduces the rate of hallucination in well-covered domains, but doesn't eliminate it.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3</div>
+          <p>Instructing the model "don't make things up." This rarely works reliably — the model doesn't have an internal mechanism for distinguishing known from invented content. Architecture solutions (RAG, tool use) are more reliable than prompt instructions alone.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Hallucination risk assessment</div>
+          <p>Rate each prompt as low / medium / high hallucination risk and describe a mitigation strategy.</p>
+          <ul>
+            <li>"Summarize this paragraph:" [user provides 200-word paragraph]</li>
+            <li>"What were the specific clauses of the Treaty of Lisbon?"</li>
+            <li>"What is 2+2?"</li>
+            <li>"List the top 10 papers on transformer architecture published in 2024"</li>
+          </ul>
+        </div>
+        <details>
+          <summary>Suggested answers</summary>
+          <ul>
+            <li>Summarizing provided text: LOW — model works from content in context; can't invent what's not there</li>
+            <li>Treaty clauses: HIGH — specific legal details that may not be well represented; use RAG or direct user to official sources</li>
+            <li>2+2: LOW — trivial arithmetic, universally in training data</li>
+            <li>2024 papers: HIGH — may be past knowledge cutoff; model will invent convincing-sounding paper titles. Use search tool or RAG with real paper database.</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>Why do LLMs hallucinate — what is the root cause?</strong>
+              <p>LLMs are trained to produce statistically plausible next tokens, not verified facts. When asked about topics with sparse training coverage, the model generates a plausible-sounding continuation rather than signaling uncertainty — there is no internal "I don't know" mechanism.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>Why is RAG an effective hallucination mitigation?</strong>
+              <p>RAG grounds the model in retrieved source documents. When the model generates a claim, it can be required to cite a source chunk. If the claim can't be supported by retrieved content, it signals a potential hallucination — and the model can be instructed to say "I don't know" in that case.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>Why doesn't simply telling the model "don't make things up" reliably work?</strong>
+              <p>The model has no internal mechanism distinguishing facts it "knows" from facts it generates. The instruction competes with the trained behavior of producing fluent continuations. Architecture-level solutions (grounding, tool use) are more reliable than prompt-level instructions.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaway</div>
+          <p>Hallucinations are inherent to next-token prediction without grounding. Confident output ≠ factual output. Mitigate with RAG (cite sources), tool use (calculators, search), self-consistency checks, and human review for high-stakes domains. Never deploy LLMs for factual critical tasks without these safeguards.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="10-sampling-strategies.html">
+        <span>←</span>
+        <div>
+          <div class="dir">Previous</div>
+          <div class="title">Sampling Strategies</div>
+        </div>
+      </a>
+      <a class="next" href="12-bias-in-ai.html">
+        <div>
+          <div class="dir">Next</div>
+          <div class="title">Bias in AI</div>
+        </div>
+        <span>→</span>
+      </a>
+    </nav>
+
+    <footer class="footer">
+      AI Genius · Pillar 1 / Byte 11 · AI Foundations
+    </footer>
+  </div>
+</body>
+</html>

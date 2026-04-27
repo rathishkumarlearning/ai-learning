@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tool Use &amp; Function Calling — AI Genius Byte 4</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#code">Code</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 4 · Pillar 3 · AI Tools &amp; APIs</div>
+          <h1>Tool Use &amp; <span class="gradient">Function Calling</span></h1>
+          <p>Function calling lets LLMs request external actions — search, databases, calculators, APIs. The model does not execute code; it emits a structured JSON request that your code runs and feeds back. This turns an LLM into an agentic loop that can take actions in the real world.</p>
+          <div class="formula">tools definition + prompt → tool_calls → execute → feed back → final answer</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the loop</a>
+            <a class="btn" href="#code">Jump to code</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Agentic loop diagram: prompt to tool call to execution to result to final answer">
+            <defs>
+              <marker id="toolArr" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto">
+                <polygon points="0,0 7,2.5 0,5" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <rect x="120" y="18" width="140" height="44" rx="14" fill="rgba(139,92,246,0.18)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="190" y="45" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="700">User Prompt + Tools</text>
+            <line x1="190" y1="64" x2="190" y2="90" stroke="#22d3ee" stroke-width="2" marker-end="url(#toolArr)"/>
+            <rect x="100" y="92" width="180" height="44" rx="14" fill="rgba(59,130,246,0.18)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="190" y="119" text-anchor="middle" fill="#93c5fd" font-size="12" font-weight="700">LLM → tool_call JSON</text>
+            <line x1="190" y1="138" x2="190" y2="164" stroke="#22d3ee" stroke-width="2" marker-end="url(#toolArr)"/>
+            <rect x="80" y="166" width="220" height="44" rx="14" fill="rgba(245,158,11,0.18)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="190" y="193" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">Your Code Executes Tool</text>
+            <line x1="190" y1="212" x2="190" y2="238" stroke="#22d3ee" stroke-width="2" marker-end="url(#toolArr)"/>
+            <rect x="80" y="240" width="220" height="44" rx="14" fill="rgba(16,185,129,0.18)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="190" y="267" text-anchor="middle" fill="#86efac" font-size="12" font-weight="700">Result → LLM → Final Reply</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 1</div><h2>The Pain</h2></div></div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Why you need tool use</div>
+          <p>A bare LLM has no access to the internet, your database, or the current time. Without tool use, you must stuff all relevant context into the prompt — which is expensive and often insufficient. Tool use lets the model dynamically fetch exactly the data it needs, when it needs it, through your controlled execution layer.</p>
+        </div>
+        <table>
+          <thead><tr><th>Without tools</th><th>With tools</th></tr></thead>
+          <tbody>
+            <tr><td>Hallucinated facts</td><td>Model calls search tool, gets real data</td></tr>
+            <tr><td>Stale knowledge</td><td>Model calls weather/news API for live info</td></tr>
+            <tr><td>No side effects</td><td>Model can create tickets, send emails via tools</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 2</div><h2>The Intuition</h2></div></div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">The core idea</div>
+          <p>The LLM is a <strong>planner</strong>, not an executor. You describe available tools in JSON schema format. The model decides which tool to call and with what arguments. Your code executes the tool and returns the result. The model then reasons over the result to produce the final answer.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">Without tool use</div>
+            <p>All knowledge must be in the prompt or model weights. The model can only reason over what it was given at request time.</p>
+            <div class="chips"><span class="chip">static context</span><span class="chip">hallucination risk</span></div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">With tool use</div>
+            <p>Model dynamically requests data. Your code fetches it. Model uses the result. Real-time, accurate, extensible.</p>
+            <div class="chips"><span class="chip">dynamic data</span><span class="chip">real-time actions</span><span class="chip">agentic</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 3</div><h2>The Formal Definition</h2></div></div>
+      <div class="card">
+        <p>A <strong>tool definition</strong> is a JSON schema describing a function: its name, description, and parameters. At inference time, if the model decides to use a tool, it returns a <code>finish_reason: "tool_calls"</code> (OpenAI) or <code>stop_reason: "tool_use"</code> (Anthropic) with a structured <code>tool_call</code> payload. Your code parses this, runs the function, and sends the result back as a <code>tool</code> role message.</p>
+        <table>
+          <thead><tr><th>Step</th><th>Actor</th><th>What happens</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>You</td><td>Send prompt + tool definitions to LLM</td></tr>
+            <tr><td>2</td><td>LLM</td><td>Returns tool_call with name + arguments JSON</td></tr>
+            <tr><td>3</td><td>You</td><td>Execute the named function with the arguments</td></tr>
+            <tr><td>4</td><td>You</td><td>Append tool result to messages as tool role</td></tr>
+            <tr><td>5</td><td>LLM</td><td>Reasons over result, returns final answer</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head"><div><div class="section-kicker">Section 4</div><h2>The Visual</h2></div></div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" role="img" aria-label="Full agentic loop showing messages array evolution across tool use turns">
+            <defs>
+              <marker id="loopArr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- Turn 1 -->
+            <rect x="20" y="20" width="340" height="80" rx="14" fill="rgba(139,92,246,0.1)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="30" y="46" fill="#c4b5fd" font-size="12" font-weight="700">Turn 1 — Request</text>
+            <text x="30" y="68" fill="#64748b" font-size="11" class="mono">messages=[{user: "What's the weather in Paris?"}]</text>
+            <text x="30" y="88" fill="#64748b" font-size="11" class="mono">tools=[get_weather definition]</text>
+            <line x1="360" y1="60" x2="400" y2="60" stroke="#22d3ee" stroke-width="2" marker-end="url(#loopArr)"/>
+            <!-- LLM box -->
+            <rect x="402" y="20" width="340" height="80" rx="14" fill="rgba(59,130,246,0.1)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="412" y="46" fill="#93c5fd" font-size="12" font-weight="700">LLM Response — Tool Call</text>
+            <text x="412" y="68" fill="#64748b" font-size="11" class="mono">finish_reason: "tool_calls"</text>
+            <text x="412" y="88" fill="#64748b" font-size="11" class="mono">tool_call: get_weather(city="Paris")</text>
+            <!-- Arrow down -->
+            <line x1="572" y1="102" x2="572" y2="148" stroke="#22d3ee" stroke-width="2" marker-end="url(#loopArr)"/>
+            <!-- Execution -->
+            <rect x="402" y="150" width="340" height="70" rx="14" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="412" y="176" fill="#fde68a" font-size="12" font-weight="700">Your Code Executes Tool</text>
+            <text x="412" y="198" fill="#64748b" font-size="11" class="mono">result = get_weather("Paris") → "18°C, sunny"</text>
+            <!-- Arrow left and down -->
+            <line x1="400" y1="185" x2="360" y2="185" stroke="#22d3ee" stroke-width="2" marker-end="url(#loopArr)"/>
+            <!-- Turn 2 -->
+            <rect x="20" y="150" width="340" height="70" rx="14" fill="rgba(139,92,246,0.1)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="30" y="176" fill="#c4b5fd" font-size="12" font-weight="700">Turn 2 — Feed Result Back</text>
+            <text x="30" y="198" fill="#64748b" font-size="11" class="mono">[...history, {role:"tool", content:"18°C, sunny"}]</text>
+            <line x1="360" y1="245" x2="400" y2="245" stroke="#22d3ee" stroke-width="2" marker-end="url(#loopArr)"/>
+            <line x1="190" y1="222" x2="190" y2="268" stroke="#22d3ee" stroke-width="2" marker-end="url(#loopArr)"/>
+            <!-- Final -->
+            <rect x="20" y="270" width="720" height="80" rx="14" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="30" y="296" fill="#86efac" font-size="12" font-weight="700">LLM Final Answer</text>
+            <text x="30" y="316" fill="#64748b" font-size="11" class="mono">stop_reason: "end_turn" · content: "Paris is 18°C and sunny today!"</text>
+            <text x="30" y="336" fill="#64748b" font-size="10">No more tool calls — model is satisfied and returns a natural language reply</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="code">
+      <div class="section-head"><div><div class="section-kicker">Section 5</div><h2>The Code</h2></div></div>
+      <div class="card">
+        <p>Tool definitions are JSON schemas. The agentic loop keeps calling the LLM until there are no more tool calls.</p>
+        <div class="code"><span class="kw">from</span> openai <span class="kw">import</span> OpenAI
+<span class="kw">import</span> json
+
+client = OpenAI()
+
+tools = [{
+    <span class="str">"type"</span>: <span class="str">"function"</span>,
+    <span class="str">"function"</span>: {
+        <span class="str">"name"</span>: <span class="str">"get_weather"</span>,
+        <span class="str">"description"</span>: <span class="str">"Get the current weather for a city"</span>,
+        <span class="str">"parameters"</span>: {
+            <span class="str">"type"</span>: <span class="str">"object"</span>,
+            <span class="str">"properties"</span>: {<span class="str">"city"</span>: {<span class="str">"type"</span>: <span class="str">"string"</span>}},
+            <span class="str">"required"</span>: [<span class="str">"city"</span>]
+        }
+    }
+}]
+
+messages = [{<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: <span class="str">"What's the weather in Paris?"</span>}]
+
+<span class="kw">while</span> <span class="kw">True</span>:
+    resp = client.chat.completions.create(model=<span class="str">"gpt-4o-mini"</span>, messages=messages, tools=tools)
+    msg = resp.choices[<span class="num">0</span>].message
+    messages.append(msg)
+    <span class="kw">if</span> resp.choices[<span class="num">0</span>].finish_reason != <span class="str">"tool_calls"</span>:
+        <span class="kw">break</span>
+    <span class="kw">for</span> tc <span class="kw">in</span> msg.tool_calls:
+        args = json.loads(tc.function.arguments)
+        result = get_weather(args[<span class="str">"city"</span>])  <span class="cm"># your function</span>
+        messages.append({<span class="str">"role"</span>: <span class="str">"tool"</span>, <span class="str">"tool_call_id"</span>: tc.id, <span class="str">"content"</span>: result})
+
+<span class="kw">print</span>(messages[-<span class="num">1</span>].content)</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 6</div><h2>Under the Hood — Parallel Tool Calls</h2></div></div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">Parallel tool calls</div>
+          <p>GPT-4o and Claude 3 can emit multiple tool calls in a single response, enabling parallel execution. If the model needs weather for three cities simultaneously, it returns three tool_call objects. Your code can run them concurrently with <code>asyncio</code> or a thread pool, then return all results before the next LLM call.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 200" role="img" aria-label="Parallel tool calls showing LLM emitting three simultaneous tool requests">
+            <defs><marker id="pArr" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><polygon points="0,0 7,2.5 0,5" fill="#f59e0b"/></marker></defs>
+            <rect x="20" y="70" width="140" height="60" rx="14" fill="rgba(59,130,246,0.12)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="90" y="103" text-anchor="middle" fill="#93c5fd" font-size="12" font-weight="700">LLM Response</text>
+            <line x1="162" y1="80" x2="260" y2="50" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#pArr)"/>
+            <line x1="162" y1="100" x2="260" y2="100" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#pArr)"/>
+            <line x1="162" y1="120" x2="260" y2="150" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#pArr)"/>
+            <rect x="262" y="26" width="160" height="40" rx="10" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="342" y="50" text-anchor="middle" fill="#fde68a" font-size="11">get_weather("Paris")</text>
+            <rect x="262" y="80" width="160" height="40" rx="10" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="342" y="104" text-anchor="middle" fill="#fde68a" font-size="11">get_weather("Tokyo")</text>
+            <rect x="262" y="134" width="160" height="40" rx="10" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="342" y="158" text-anchor="middle" fill="#fde68a" font-size="11">get_weather("NYC")</text>
+            <line x1="424" y1="46" x2="520" y2="100" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#pArr)"/>
+            <line x1="424" y1="100" x2="520" y2="100" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#pArr)"/>
+            <line x1="424" y1="154" x2="520" y2="100" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#pArr)"/>
+            <rect x="522" y="70" width="180" height="60" rx="14" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="612" y="103" text-anchor="middle" fill="#86efac" font-size="12" font-weight="700">All results merged</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 7</div><h2>Mental Model</h2></div></div>
+      <div class="card">
+        <h3>The model is a planner, you are the executor</h3>
+        <p>Never let the model execute code directly. The tool loop is a safe boundary: the model describes what it wants, your code validates the request, runs it with proper error handling and permissions, and returns a controlled result. This keeps you in control of side effects and security.</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>Tool loop = LLM decides → your code runs → result feeds back → LLM reasons → repeat until no tool_calls. LLM never directly executes — it only requests. You are the executor with full control.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 8</div><h2>Tool Definition Best Practices</h2></div></div>
+      <div class="card">
+        <p>The quality of your tool descriptions directly affects how accurately the model calls them. Write descriptions as if explaining to a new developer.</p>
+        <table>
+          <thead><tr><th>Good practice</th><th>Why it matters</th></tr></thead>
+          <tbody>
+            <tr><td>Write a detailed description field</td><td>Model uses it to decide when to call the tool</td></tr>
+            <tr><td>Mark required parameters explicitly</td><td>Prevents calls with missing arguments</td></tr>
+            <tr><td>Use enum for constrained values</td><td>Model stays within valid inputs</td></tr>
+            <tr><td>Return structured JSON from tools</td><td>Model can parse and reason over it reliably</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 9</div><h2>Decision Framework</h2></div></div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Use tool calling when</div>
+            <ul>
+              <li>Model needs real-time or dynamic data.</li>
+              <li>You want the model to trigger actions (tickets, emails).</li>
+              <li>The task involves multi-step reasoning with external lookups.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Avoid tools when</div>
+            <ul>
+              <li>All needed information fits cleanly in the prompt.</li>
+              <li>You need guaranteed deterministic output (tools add variability).</li>
+              <li>Latency is critical — each tool call adds a round trip.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head"><div><div class="section-kicker">Section 10</div><h2>Pitfalls</h2></div></div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — Infinite tool loops</div>
+          <p>If your agentic loop has no maximum iteration cap, a confused model can keep calling tools forever. Always set a max_iterations guard and break if exceeded.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — Not validating tool arguments</div>
+          <p>The model's arguments are suggestions, not guarantees. Always validate and sanitize tool arguments before executing them — the model can hallucinate parameter values.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — Missing tool_call_id in response</div>
+          <p>When feeding tool results back, you must include the <code>tool_call_id</code> from the model's request. Omitting it causes API errors.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Interview insight</div>
+          <p>Explain the agentic loop clearly: prompt + tools → model requests tool → you run it → append result → model continues. Mentioning parallel tool calls and the security boundary shows senior-level understanding.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 11</div><h2>Practice</h2></div></div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Design drill</div>
+          <p>Design tool definitions for an agent that can: (1) look up a product price, (2) check inventory stock, and (3) create a purchase order. Write the JSON schemas for all three tools.</p>
+        </div>
+        <details>
+          <summary>Key points for the answer</summary>
+          <ul>
+            <li>Each tool needs name, description, and parameters with types and required fields.</li>
+            <li>get_price(product_id: string), check_inventory(product_id: string) → returns count, create_order(product_id: string, quantity: integer, customer_id: string).</li>
+            <li>Use enum for status values. Mark customer_id required on create_order only.</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head"><div><div class="section-kicker">Section 12</div><h2>Quiz &amp; Takeaways</h2></div></div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>Does the LLM execute tool functions directly?</strong>
+              <p>No — the model emits a structured JSON request. Your code runs the actual function and feeds the result back as a message.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>What signals that the model wants to use a tool (OpenAI)?</strong>
+              <p>The <code>finish_reason</code> field in the response will be <code>"tool_calls"</code> instead of <code>"stop"</code>.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>Why should you cap the number of agentic loop iterations?</strong>
+              <p>A confused model can loop indefinitely. A max_iterations guard prevents runaway loops and controls cost.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaways</div>
+          <p>Tool use = LLM plans, your code executes. Define tools as JSON schemas with clear descriptions. Feed results back with tool_call_id. Always cap iteration count. Parallel tool calls reduce latency for independent lookups.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="03-amazon-bedrock-multi-model.html">
+        <div><div class="dir">Previous</div><div class="title">← Amazon Bedrock Multi-Model</div></div>
+      </a>
+      <a class="next" href="05-streaming.html">
+        <div><div class="dir">Next</div><div class="title">Streaming →</div></div>
+      </a>
+    </nav>
+    <footer class="footer">AI Genius · Pillar 3 / Byte 4 · AI Tools &amp; APIs</footer>
+  </div>
+</body>
+</html>

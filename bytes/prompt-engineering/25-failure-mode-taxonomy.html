@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Failure Mode Taxonomy — AI Genius Byte 25</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 25 · Pillar 2 · Prompt Engineering</div>
+          <h1>Failure Mode <span class="gradient">Taxonomy</span></h1>
+          <p>Prompt failures cluster into six distinct types: refusal, hallucination, format violation, partial completion, over-compliance, and under-specification. Each has a different root cause and different fix. Diagnosing which failure type you're seeing is the first step to fixing it — treating a refusal like a hallucination leads to the wrong solution.</p>
+          <div class="formula">identify failure type → root cause → targeted fix</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See taxonomy</a>
+            <a class="btn" href="#quiz">Test yourself</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Six failure modes arranged in a hexagon: refusal, hallucination, format violation, partial completion, over-compliance, under-specification">
+            <text x="190" y="22" text-anchor="middle" fill="#a78bfa" font-size="11" font-weight="700">Six Failure Mode Types</text>
+            <!-- Hexagon arrangement of failure cards -->
+            <!-- Refusal (top left) -->
+            <rect x="10" y="38" width="170" height="52" rx="10" fill="rgba(244,63,94,0.12)" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="95" y="56" text-anchor="middle" fill="#fca5a5" font-size="10" font-weight="700">Refusal</text>
+            <text x="95" y="72" text-anchor="middle" fill="#fecdd3" font-size="8">Model declines to answer</text>
+            <text x="95" y="84" text-anchor="middle" fill="#f43f5e" font-size="8">Fix: rephrase, clarify intent</text>
+
+            <!-- Hallucination (top right) -->
+            <rect x="200" y="38" width="170" height="52" rx="10" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="285" y="56" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="700">Hallucination</text>
+            <text x="285" y="72" text-anchor="middle" fill="#fcd34d" font-size="8">Plausible but false facts</text>
+            <text x="285" y="84" text-anchor="middle" fill="#f59e0b" font-size="8">Fix: ground in RAG, verify</text>
+
+            <!-- Format violation (middle left) -->
+            <rect x="10" y="100" width="170" height="52" rx="10" fill="rgba(59,130,246,0.12)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="95" y="118" text-anchor="middle" fill="#93c5fd" font-size="10" font-weight="700">Format Violation</text>
+            <text x="95" y="134" text-anchor="middle" fill="#7dd3fc" font-size="8">Wrong structure / schema</text>
+            <text x="95" y="146" text-anchor="middle" fill="#3b82f6" font-size="8">Fix: structured outputs, JSON mode</text>
+
+            <!-- Partial completion (middle right) -->
+            <rect x="200" y="100" width="170" height="52" rx="10" fill="rgba(139,92,246,0.12)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="285" y="118" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="700">Partial Completion</text>
+            <text x="285" y="134" text-anchor="middle" fill="#a78bfa" font-size="8">Output truncated / incomplete</text>
+            <text x="285" y="146" text-anchor="middle" fill="#8b5cf6" font-size="8">Fix: increase max_tokens, break task</text>
+
+            <!-- Over-compliance (bottom left) -->
+            <rect x="10" y="162" width="170" height="52" rx="10" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="95" y="180" text-anchor="middle" fill="#86efac" font-size="10" font-weight="700">Over-compliance</text>
+            <text x="95" y="196" text-anchor="middle" fill="#6ee7b7" font-size="8">Follows letter, not spirit</text>
+            <text x="95" y="208" text-anchor="middle" fill="#10b981" font-size="8">Fix: clarify intent, add constraints</text>
+
+            <!-- Under-specification (bottom right) -->
+            <rect x="200" y="162" width="170" height="52" rx="10" fill="rgba(22,189,202,0.12)" stroke="#22d3ee" stroke-width="1.5"/>
+            <text x="285" y="180" text-anchor="middle" fill="#67e8f9" font-size="10" font-weight="700">Under-specification</text>
+            <text x="285" y="196" text-anchor="middle" fill="#a5f3fc" font-size="8">Ambiguous prompt → guessing</text>
+            <text x="285" y="208" text-anchor="middle" fill="#22d3ee" font-size="8">Fix: add examples, constraints</text>
+
+            <!-- Center label -->
+            <rect x="100" y="230" width="180" height="36" rx="10" fill="rgba(30,41,59,0.8)" stroke="#334155" stroke-width="1"/>
+            <text x="190" y="248" text-anchor="middle" fill="#94a3b8" font-size="9" font-weight="700">Each type = different root cause</text>
+            <text x="190" y="262" text-anchor="middle" fill="#64748b" font-size="8">= different fix strategy</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Applying the wrong fix wastes time and makes things worse</div>
+          <p>Your prompt is returning bad outputs. You spend a week adding more instructions — the real problem was hallucination caused by lack of grounding, not an underspecified task. Or you add RAG context when the actual failure was refusal due to a perceived policy violation. Without a taxonomy, debugging is random. Identifying which of the six failure types you're seeing narrows the solution space from hundreds of changes to a handful of targeted fixes.</p>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Symptom</th><th>Wrong diagnosis</th><th>Correct failure type</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>"Model made up facts"</td><td>Under-specification</td><td>Hallucination → add grounding context</td></tr>
+            <tr><td>"Model won't answer my question"</td><td>Format violation</td><td>Refusal → rephrase or clarify intent</td></tr>
+            <tr><td>"Output stops mid-sentence"</td><td>Hallucination</td><td>Partial completion → increase max_tokens</td></tr>
+            <tr><td>"Model technically did what I said but it's wrong"</td><td>Hallucination</td><td>Over-compliance → specify desired outcome, not just action</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">Every failure type has a distinct signature and fix ladder</div>
+          <p>Think of failure types like error codes. A 404 and a 500 both return "error" but have completely different fixes. Similarly, a hallucinated response and a partially completed response both feel like "bad output" but require opposite interventions: adding grounding context vs increasing max_tokens. Build a failure-type diagnostic checklist and run it on every failing prompt before changing anything.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">Undifferentiated debugging</div>
+            <div class="code"><span class="cm"># "Output is bad" → try everything</span>
+<span class="cm"># Add more context (wrong for refusals)</span>
+<span class="cm"># Add examples (wrong for truncation)</span>
+<span class="cm"># Increase temperature (wrong for hallucination)</span>
+<span class="cm"># Change model (wrong for format violation)</span>
+<span class="cm"># After 2 weeks: still broken, can't explain why</span>
+</div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Taxonomy-driven debugging</div>
+            <div class="code"><span class="cm"># Step 1: classify the failure type</span>
+<span class="cm"># Q: Did model refuse? → Refusal</span>
+<span class="cm"># Q: False facts stated? → Hallucination</span>
+<span class="cm"># Q: Wrong format? → Format violation</span>
+<span class="cm"># Q: Output cut short? → Partial completion</span>
+<span class="cm"># Q: Followed instructions literally but wrong result?</span>
+<span class="cm">#    → Over-compliance</span>
+<span class="cm"># Q: Output too generic / missed key constraints?</span>
+<span class="cm">#    → Under-specification</span>
+<span class="cm"># Step 2: apply targeted fix for that type only</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>The Formal Definition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>The six canonical prompt failure modes, with root causes and primary fixes:</p>
+        <table>
+          <thead>
+            <tr><th>Failure type</th><th>Definition</th><th>Root cause</th><th>Primary fix</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Refusal</td><td>Model declines to produce output for the requested task</td><td>Policy classifier trigger; perceived harmful intent; missing permission signals</td><td>Rephrase to clarify benign intent; add system-level permission; use role context</td></tr>
+            <tr><td>Hallucination</td><td>Model generates plausible-sounding but factually incorrect information</td><td>No grounding; model fills gaps with memorized patterns; high temperature</td><td>RAG / retrieval grounding; lower temperature; ask model to cite sources</td></tr>
+            <tr><td>Format violation</td><td>Output structure doesn't match specified format (wrong JSON, missing fields)</td><td>Model treats format as suggestion; no schema enforcement; ambiguous spec</td><td>JSON mode / structured outputs; explicit schema; retry on parse failure</td></tr>
+            <tr><td>Partial completion</td><td>Output is cut off before the task is complete</td><td>max_tokens too low; task too long for single output; context window overflow</td><td>Increase max_tokens; decompose task into subtasks; use streaming</td></tr>
+            <tr><td>Over-compliance</td><td>Model follows instructions literally but misses the actual intent</td><td>Prompt specifies action, not outcome; Goodhart's Law — optimizing the metric not the goal</td><td>Specify desired outcome; add "do not" constraints for known literal misinterpretations</td></tr>
+            <tr><td>Under-specification</td><td>Prompt is ambiguous; model makes wrong assumptions to fill gaps</td><td>Missing examples; no constraints on scope, format, or audience; vague task description</td><td>Add 2–3 concrete examples; specify audience, scope, length; add output constraints</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>The Visual</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" role="img" aria-label="Failure type diagnostic flowchart: questions to identify which failure mode you have">
+            <defs>
+              <marker id="ftArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <text x="380" y="18" text-anchor="middle" fill="#a78bfa" font-size="11" font-weight="700">Failure Type Diagnostic Flowchart</text>
+
+            <!-- Start -->
+            <rect x="310" y="28" width="140" height="34" rx="14" fill="rgba(139,92,246,0.15)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="380" y="50" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="700">Bad output observed</text>
+            <line x1="380" y1="62" x2="380" y2="80" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#ftArrow)"/>
+
+            <!-- Q1: Did model refuse? -->
+            <polygon points="380,80 450,102 380,124 310,102" fill="rgba(30,41,59,0.6)" stroke="#475569" stroke-width="1.5"/>
+            <text x="380" y="98" text-anchor="middle" fill="#94a3b8" font-size="9" font-weight="700">Model refused</text>
+            <text x="380" y="112" text-anchor="middle" fill="#94a3b8" font-size="9">to answer?</text>
+            <!-- Yes → Refusal -->
+            <line x1="310" y1="102" x2="200" y2="102" stroke="#f43f5e" stroke-width="1.5" marker-end="url(#ftArrow)"/>
+            <text x="255" y="95" text-anchor="middle" fill="#f43f5e" font-size="8">Yes</text>
+            <rect x="80" y="82" width="120" height="40" rx="10" fill="rgba(244,63,94,0.15)" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="140" y="105" text-anchor="middle" fill="#fca5a5" font-size="10" font-weight="700">REFUSAL</text>
+
+            <!-- No → Q2 -->
+            <line x1="380" y1="124" x2="380" y2="148" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#ftArrow)"/>
+            <text x="390" y="140" fill="#64748b" font-size="8">No</text>
+            <polygon points="380,148 450,170 380,192 310,170" fill="rgba(30,41,59,0.6)" stroke="#475569" stroke-width="1.5"/>
+            <text x="380" y="166" text-anchor="middle" fill="#94a3b8" font-size="9" font-weight="700">Output cut off</text>
+            <text x="380" y="180" text-anchor="middle" fill="#94a3b8" font-size="9">mid-sentence?</text>
+            <!-- Yes → Partial -->
+            <line x1="310" y1="170" x2="200" y2="170" stroke="#8b5cf6" stroke-width="1.5" marker-end="url(#ftArrow)"/>
+            <text x="255" y="163" text-anchor="middle" fill="#8b5cf6" font-size="8">Yes</text>
+            <rect x="80" y="150" width="120" height="40" rx="10" fill="rgba(139,92,246,0.15)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="140" y="173" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="700">PARTIAL COMP.</text>
+
+            <!-- No → Q3 -->
+            <line x1="380" y1="192" x2="380" y2="216" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#ftArrow)"/>
+            <text x="390" y="208" fill="#64748b" font-size="8">No</text>
+            <polygon points="380,216 450,238 380,260 310,238" fill="rgba(30,41,59,0.6)" stroke="#475569" stroke-width="1.5"/>
+            <text x="380" y="234" text-anchor="middle" fill="#94a3b8" font-size="9" font-weight="700">Wrong format</text>
+            <text x="380" y="248" text-anchor="middle" fill="#94a3b8" font-size="9">/ schema?</text>
+            <!-- Yes → Format -->
+            <line x1="310" y1="238" x2="200" y2="238" stroke="#3b82f6" stroke-width="1.5" marker-end="url(#ftArrow)"/>
+            <text x="255" y="231" text-anchor="middle" fill="#3b82f6" font-size="8">Yes</text>
+            <rect x="80" y="218" width="120" height="40" rx="10" fill="rgba(59,130,246,0.15)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="140" y="241" text-anchor="middle" fill="#93c5fd" font-size="10" font-weight="700">FORMAT VIOLATION</text>
+
+            <!-- No → right side Q4/Q5/Q6 -->
+            <line x1="450" y1="238" x2="560" y2="238" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#ftArrow)"/>
+            <text x="505" y="231" fill="#64748b" font-size="8">No</text>
+            <rect x="562" y="88" width="180" height="170" rx="10" fill="rgba(30,41,59,0.3)" stroke="#334155" stroke-width="1" stroke-dasharray="3,2"/>
+            <text x="652" y="110" text-anchor="middle" fill="#94a3b8" font-size="9" font-weight="700">Correct format, wrong content:</text>
+            <rect x="572" y="118" width="160" height="34" rx="8" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="1"/>
+            <text x="652" y="138" text-anchor="middle" fill="#fde68a" font-size="9" font-weight="700">False facts → HALLUCINATION</text>
+            <rect x="572" y="162" width="160" height="34" rx="8" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="1"/>
+            <text x="652" y="182" text-anchor="middle" fill="#86efac" font-size="9" font-weight="700">Right action, wrong intent → OVER-COMPLIANCE</text>
+            <rect x="572" y="206" width="160" height="34" rx="8" fill="rgba(22,189,202,0.12)" stroke="#22d3ee" stroke-width="1"/>
+            <text x="652" y="226" text-anchor="middle" fill="#67e8f9" font-size="9" font-weight="700">Too generic / missed constraints → UNDER-SPEC.</text>
+          </svg>
+          <p style="font-size:12px;color:var(--soft);margin-top:8px;text-align:center;">Run through the diagnostic flow before writing a single new prompt word. The fix for each type is different — sometimes opposite.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>The Code</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>An automated failure classifier that categorizes model output into the six types for eval tracking.</p>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-blue">Refusal detector + format validator</div>
+            <div class="code"><span class="kw">import</span> re, json
+
+REFUSAL_PATTERNS = [
+  <span class="str">r"I (can't|cannot|won't) (help|assist)"</span>,
+  <span class="str">r"I'm not able to"</span>,
+  <span class="str">r"This (request|topic) (is|may be)"</span>,
+]
+
+<span class="kw">def</span> <span class="fn">is_refusal</span>(text: str) -&gt; bool:
+  <span class="kw">return</span> any(re.search(p, text, re.I)
+    <span class="kw">for</span> p <span class="kw">in</span> REFUSAL_PATTERNS)
+
+<span class="kw">def</span> <span class="fn">is_format_violation</span>(text: str, schema: dict) -&gt; bool:
+  <span class="kw">try</span>:
+    obj = json.loads(text)
+    <span class="cm"># Validate required keys</span>
+    <span class="kw">return</span> <span class="kw">not</span> all(k <span class="kw">in</span> obj
+      <span class="kw">for</span> k <span class="kw">in</span> schema[<span class="str">"required"</span>])
+  <span class="kw">except</span>:
+    <span class="kw">return</span> <span class="kw">True</span>  <span class="cm"># Not valid JSON at all</span></div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Full failure classifier</div>
+            <div class="code"><span class="kw">def</span> <span class="fn">classify_failure</span>(output, expected, schema, max_tokens):
+  <span class="kw">if</span> is_refusal(output):
+    <span class="kw">return</span> <span class="str">"refusal"</span>
+  <span class="kw">if</span> len(output.split()) &lt; <span class="num">10</span> <span class="kw">or</span> output.endswith(<span class="str">"..."</span>):
+    <span class="kw">return</span> <span class="str">"partial_completion"</span>  <span class="cm"># likely truncated</span>
+  <span class="kw">if</span> schema <span class="kw">and</span> is_format_violation(output, schema):
+    <span class="kw">return</span> <span class="str">"format_violation"</span>
+  <span class="kw">if</span> is_hallucinated(output, expected):
+    <span class="kw">return</span> <span class="str">"hallucination"</span>
+  <span class="kw">if</span> semantically_similar(output, expected) &lt; <span class="num">0.5</span>:
+    <span class="cm"># Correct format but wrong meaning → two sub-types</span>
+    <span class="kw">return</span> <span class="str">"under_specification"</span>
+  <span class="kw">if</span> semantically_similar(output, expected) &gt; <span class="num">0.8</span>
+      <span class="kw">and</span> violates_intent_check(output):
+    <span class="kw">return</span> <span class="str">"over_compliance"</span>
+  <span class="kw">return</span> <span class="str">"pass"</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Under the Hood</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">Hallucination mechanics: why models confidently lie</div>
+          <p>LLMs generate tokens by predicting the most probable next token given the context. When the model doesn't have grounding facts in context, it generates "plausible" completions from memorized statistical patterns — patterns that look like facts but aren't. The model has no "I don't know" signal by default; it fills knowledge gaps by extrapolating from training data correlations. Fix: always ground factual claims in retrieved context and instruct the model to say "I don't have information about this" rather than guessing.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 160" role="img" aria-label="Root cause to fix mapping for all six failure types">
+            <text x="380" y="18" text-anchor="middle" fill="#a78bfa" font-size="10" font-weight="700">Failure Type → Root Cause → Targeted Fix</text>
+            <rect x="10" y="28" width="220" height="124" rx="12" fill="rgba(244,63,94,0.06)" stroke="#f43f5e" stroke-width="1"/>
+            <text x="120" y="48" text-anchor="middle" fill="#fca5a5" font-size="10" font-weight="700">Refusal</text>
+            <text x="120" y="66" text-anchor="middle" fill="#fecdd3" font-size="8">Cause: policy classifier trigger</text>
+            <text x="120" y="82" text-anchor="middle" fill="#fecdd3" font-size="8">Cause: perceived harmful framing</text>
+            <text x="120" y="102" text-anchor="middle" fill="#10b981" font-size="8" font-weight="700">Fix: rephrase to clarify intent</text>
+            <text x="120" y="118" text-anchor="middle" fill="#10b981" font-size="8">Fix: add system permission context</text>
+            <text x="120" y="134" text-anchor="middle" fill="#10b981" font-size="8">Fix: use professional role framing</text>
+            <rect x="240" y="28" width="240" height="124" rx="12" fill="rgba(245,158,11,0.06)" stroke="#f59e0b" stroke-width="1"/>
+            <text x="360" y="48" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="700">Hallucination</text>
+            <text x="360" y="66" text-anchor="middle" fill="#fcd34d" font-size="8">Cause: no grounding; model extrapolates</text>
+            <text x="360" y="82" text-anchor="middle" fill="#fcd34d" font-size="8">Cause: high temperature; ambiguous query</text>
+            <text x="360" y="102" text-anchor="middle" fill="#10b981" font-size="8" font-weight="700">Fix: provide facts in context (RAG)</text>
+            <text x="360" y="118" text-anchor="middle" fill="#10b981" font-size="8">Fix: lower temperature (0.1–0.3)</text>
+            <text x="360" y="134" text-anchor="middle" fill="#10b981" font-size="8">Fix: instruct "say I don't know if unsure"</text>
+            <rect x="490" y="28" width="260" height="124" rx="12" fill="rgba(139,92,246,0.06)" stroke="#8b5cf6" stroke-width="1"/>
+            <text x="620" y="48" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="700">Over-compliance / Under-spec</text>
+            <text x="620" y="66" text-anchor="middle" fill="#a78bfa" font-size="8">OC cause: action-specified not outcome-specified</text>
+            <text x="620" y="82" text-anchor="middle" fill="#a78bfa" font-size="8">US cause: missing examples, no constraints</text>
+            <text x="620" y="102" text-anchor="middle" fill="#10b981" font-size="8" font-weight="700">OC fix: add intent + negative constraints</text>
+            <text x="620" y="118" text-anchor="middle" fill="#10b981" font-size="8">US fix: add 2–3 worked examples</text>
+            <text x="620" y="134" text-anchor="middle" fill="#10b981" font-size="8">US fix: specify audience, scope, length</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Mental Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Error codes for prompts</h3>
+        <p>Just as HTTP status codes (404, 500, 429) tell you exactly what went wrong in a request, failure type codes tell you what went wrong in a prompt interaction. You wouldn't try to fix a 404 (not found) by increasing server memory (a 500 fix). Similarly, adding more context to fix a refusal is misdiagnosed effort — you need to rephrase, not add information. Build a mental lookup table: symptom → type → fix.</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>identify failure type → root cause → targeted fix. Six types: Refusal (rephrase), Hallucination (ground in RAG), Format violation (JSON mode/schema), Partial completion (increase max_tokens), Over-compliance (specify outcome not action), Under-specification (add examples + constraints). Wrong diagnosis = wrong fix = wasted time.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>Failure Type Reference</h2>
+        </div>
+      </div>
+      <div class="card">
+        <table>
+          <thead>
+            <tr><th>Type</th><th>Signature symptom</th><th>Root cause</th><th>First fix to try</th><th>Escalation</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Refusal</td><td>"I can't help with that"</td><td>Policy trigger / perceived harm</td><td>Rephrase to clarify benign intent</td><td>Add system permission / role context</td></tr>
+            <tr><td>Hallucination</td><td>Plausible facts that are wrong</td><td>No grounding; high temperature</td><td>Add retrieved facts in context</td><td>Self-verification prompt; lower temp</td></tr>
+            <tr><td>Format violation</td><td>JSON malformed; missing fields</td><td>No schema enforcement</td><td>JSON mode or structured outputs</td><td>Retry with parse error in context</td></tr>
+            <tr><td>Partial completion</td><td>Output ends abruptly</td><td>max_tokens too low</td><td>Increase max_tokens</td><td>Decompose task; use streaming</td></tr>
+            <tr><td>Over-compliance</td><td>Technically correct, wrong result</td><td>Prompt specifies action not outcome</td><td>Specify desired end-state</td><td>Add negative constraints ("do not...")</td></tr>
+            <tr><td>Under-specification</td><td>Output too generic / wrong scope</td><td>Missing examples or constraints</td><td>Add 2–3 concrete examples</td><td>Add explicit scope, audience, format</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Decision Framework</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Effective failure debugging</div>
+            <ul>
+              <li>Run the diagnostic flowchart before changing anything — classify first.</li>
+              <li>Log failure type distribution in production — which type is most common?</li>
+              <li>Build automated classifiers for refusal and format violation — they're pattern-matchable.</li>
+              <li>For hallucination: always add "say 'I don't have information' if unsure" to system prompt.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Failure debugging anti-patterns</div>
+            <ul>
+              <li>Adding more instructions when the real issue is a refusal — makes system prompt longer and no better.</li>
+              <li>Raising temperature to "fix" hallucination — temperature controls creativity, not accuracy.</li>
+              <li>Treating over-compliance as hallucination — completely different root cause and fix.</li>
+              <li>Changing the model when the prompt is under-specified — new model, same garbage in, garbage out.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — Conflating hallucination with under-specification</div>
+          <p>Both produce wrong content, but the mechanisms differ. Hallucination: the model invents specific facts that are false (wrong date, wrong statistic, nonexistent citation). Under-specification: the model guesses at your intent and produces generic or off-scope output. Fix for hallucination = ground in facts. Fix for under-specification = add examples and constraints. Confusing them leads to adding context (wrong fix for under-spec) or adding examples (wrong fix for hallucination).</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — Ignoring over-compliance in instruction-following tasks</div>
+          <p>You ask the model to "shorten this email." It removes all sentences with more than 10 words. Now the email is 3 sentences and loses the entire context. The model followed the letter of the instruction but violated the intent. Over-compliance is particularly common for editing, summarization, and transformation tasks. Fix: always specify the desired outcome ("keep all key points, reduce word count by 30%") not just the action.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — Not tracking failure type distribution in production</div>
+          <p>Prompt engineering without failure tracking is reactive — you only fix what users report. Instrument your pipeline to classify every output as one of the six types. When refusal rate spikes, investigate policy trigger patterns. When hallucination rate spikes, check if retrieval quality degraded. Failure type distribution is a leading indicator of prompt health.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Interview question</div>
+          <p>Your customer support bot suddenly starts refusing 30% of queries that it previously answered. Describe how you would diagnose which failure type(s) are occurring and what your first three remediation steps would be.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Failure diagnosis drill</div>
+          <p>Classify each failure and state the first fix: (1) "Sorry, I'm not able to provide information about medication dosages." (2) "The French Revolution began in 1776 when Louis XIV declared independence." (3) Output: <code>{"name": "Alice"}</code> — expected: <code>{"name": "Alice", "age": 30, "role": "admin"}</code>. (4) "In conclusion, AI is a rapidly evolving field with many opportunities and..." [output ends here, task was a 5-section report]. (5) Asked to "fix the bug in this code" — model rewrites the entire function instead of the 3-line fix.</p>
+        </div>
+        <details>
+          <summary>Diagnosis answers</summary>
+          <ul>
+            <li><strong>(1) Refusal.</strong> Policy classifier triggered on "medication dosages." Fix: add system context: "You are a pharmacist assistant for healthcare professionals." Clarify the professional framing.</li>
+            <li><strong>(2) Hallucination.</strong> French Revolution was 1789; Louis XVI, not XIV. Fix: add grounding context with the correct historical facts. Add instruction: "Only state facts supported by the provided documents."</li>
+            <li><strong>(3) Format violation.</strong> Missing required fields age and role. Fix: use structured outputs with JSON Schema enforcing required fields. Add retry: if parse fails or fields missing, re-call with parse error in context.</li>
+            <li><strong>(4) Partial completion.</strong> Output truncated mid-task. Fix: increase max_tokens. Or decompose into 5 separate section calls.</li>
+            <li><strong>(5) Over-compliance.</strong> Model followed "fix" literally by rewriting everything. Fix: change to "Fix only the specific bug on line X. Do not change any other code."</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>What distinguishes over-compliance from under-specification?</strong>
+              <p>Over-compliance: the model followed the instructions exactly but violated the intent (action-specified, outcome not specified). Under-specification: the prompt was too vague and the model guessed at an interpretation that missed your actual goal. Both produce wrong output, but OC requires adding intent/constraints while US requires adding examples and scope.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>Why does raising temperature NOT fix hallucination?</strong>
+              <p>Temperature controls the randomness/creativity of token sampling — it doesn't affect whether the model has accurate factual knowledge. Raising temperature makes hallucinations more creative, not more accurate. Hallucination is fixed by grounding: providing the correct facts in the context window (RAG) and instructing the model to say "I don't know" rather than generating plausible guesses.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>What is the primary value of tracking failure type distribution in production?</strong>
+              <p>It turns reactive debugging into proactive prompt health monitoring. A refusal rate spike signals a policy or phrasing issue. A hallucination rate increase signals retrieval quality degradation. Format violation spikes indicate schema drift or model update effects. Without failure type tracking, you only see a single "error rate" metric that doesn't tell you what to fix.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaway</div>
+          <p>identify failure type → root cause → targeted fix. Six types: Refusal → rephrase; Hallucination → RAG + low temp; Format violation → JSON mode; Partial completion → max_tokens; Over-compliance → specify outcome; Under-specification → add examples. Track failure type distribution in production as a prompt health metric.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="24-cost-optimization-for-prompts.html">
+        <div>
+          <div class="dir">Previous</div>
+          <div class="title">Cost Optimization for Prompts</div>
+        </div>
+      </a>
+      <a class="next" href="#">
+        <div>
+          <div class="dir">Next Pillar</div>
+          <div class="title">Pillar 3 — AI Tools and APIs</div>
+        </div>
+      </a>
+    </nav>
+
+    <footer class="footer">AI Genius · Pillar 2 / Byte 25 · Failure Mode Taxonomy</footer>
+  </div>
+</body>
+</html>

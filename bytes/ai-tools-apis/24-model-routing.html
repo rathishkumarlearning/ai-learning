@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Model Routing — AI Genius Byte 24</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#code">Code</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 24 · Pillar 3 · AI Tools &amp; APIs</div>
+          <h1>Model <span class="gradient">Routing</span></h1>
+          <p>Not all queries need GPT-4o. A simple FAQ lookup costs 17× more than gpt-4o-mini for no quality gain. Model routing classifies the task complexity and routes to the cheapest model that can handle it — using keyword rules, a fast classifier, or a semantic router.</p>
+          <div class="formula">classify intent → select model tier → call → return</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the routing tiers</a>
+            <a class="btn" href="#code">Jump to code</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Model routing diagram showing classifier routing simple medium and complex queries to different model tiers">
+            <defs>
+              <marker id="mrArr" markerWidth="6" markerHeight="5" refX="6" refY="2.5" orient="auto">
+                <polygon points="0,0 6,2.5 0,5" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <text x="190" y="26" text-anchor="middle" fill="#64748b" font-size="11" font-weight="700">Model Routing Tiers</text>
+            <!-- Query -->
+            <rect x="130" y="42" width="120" height="36" rx="8" fill="rgba(99,102,241,0.15)" stroke="#6366f1" stroke-width="1.5"/>
+            <text x="190" y="64" text-anchor="middle" fill="#a5b4fc" font-size="12" font-weight="700">User Query</text>
+            <line x1="190" y1="80" x2="190" y2="100" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#mrArr)"/>
+            <!-- Classifier -->
+            <rect x="100" y="102" width="180" height="36" rx="8" fill="rgba(245,158,11,0.15)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="190" y="124" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">Router / Classifier</text>
+            <!-- Branches -->
+            <line x1="140" y1="140" x2="80" y2="170" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#mrArr)"/>
+            <line x1="190" y1="140" x2="190" y2="170" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#mrArr)"/>
+            <line x1="240" y1="140" x2="300" y2="170" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#mrArr)"/>
+            <!-- Model tiers -->
+            <rect x="20" y="172" width="120" height="50" rx="10" fill="rgba(16,185,129,0.15)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="80" y="192" text-anchor="middle" fill="#86efac" font-size="10" font-weight="700">Simple</text>
+            <text x="80" y="208" text-anchor="middle" fill="#64748b" font-size="9">gpt-4o-mini</text>
+            <text x="80" y="220" text-anchor="middle" fill="#64748b" font-size="9">$0.15/1M in</text>
+            <rect x="130" y="172" width="120" height="50" rx="10" fill="rgba(245,158,11,0.15)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="190" y="192" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="700">Medium</text>
+            <text x="190" y="208" text-anchor="middle" fill="#64748b" font-size="9">gpt-4o</text>
+            <text x="190" y="220" text-anchor="middle" fill="#64748b" font-size="9">$2.50/1M in</text>
+            <rect x="240" y="172" width="120" height="50" rx="10" fill="rgba(244,63,94,0.15)" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="300" y="192" text-anchor="middle" fill="#fca5a5" font-size="10" font-weight="700">Complex</text>
+            <text x="300" y="208" text-anchor="middle" fill="#64748b" font-size="9">o3 / claude opus</text>
+            <text x="300" y="220" text-anchor="middle" fill="#64748b" font-size="9">$15+/1M in</text>
+            <!-- Savings callout -->
+            <rect x="60" y="248" width="260" height="36" rx="8" fill="rgba(99,102,241,0.1)" stroke="#6366f1" stroke-width="1"/>
+            <text x="190" y="266" text-anchor="middle" fill="#a5b4fc" font-size="11" font-weight="700">Simple tier: 17× cheaper than GPT-4o</text>
+            <text x="190" y="279" text-anchor="middle" fill="#64748b" font-size="9">most queries are simpler than you think</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 1</div><h2>The Pain</h2></div></div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Paying Ferrari prices for bicycle rides</div>
+          <p>A customer support chatbot uses GPT-4o for every query. 80% of queries are FAQ lookups: "What are your business hours?" and "How do I reset my password?" These trivially easy questions cost $2.50/M input tokens when gpt-4o-mini handles them perfectly at $0.15/M — a 17× overpayment. Without routing, quality optimization inadvertently creates massive cost waste on simple requests.</p>
+        </div>
+        <table>
+          <thead><tr><th>Query type</th><th>Example</th><th>Needs GPT-4o?</th><th>Savings</th></tr></thead>
+          <tbody>
+            <tr><td>Simple FAQ</td><td>"What are your hours?"</td><td>No — mini suffices</td><td>17×</td></tr>
+            <tr><td>Classification</td><td>Sentiment: positive/negative</td><td>No — mini or finetune</td><td>17×</td></tr>
+            <tr><td>Summarization</td><td>Summarize 500-word article</td><td>Maybe — medium tier</td><td>5-10×</td></tr>
+            <tr><td>Complex reasoning</td><td>Multi-step code review</td><td>Yes — full model needed</td><td>0×</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 2</div><h2>The Intuition</h2></div></div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">Use a cheaper model to decide which model to use</div>
+          <p>The router itself can be an LLM call — but to a cheap, fast model. Ask gpt-4o-mini: "Classify this query as simple, medium, or complex." The cost of the routing call is minimal (the query itself is short). The savings from correctly routing 80% of traffic to the cheap model far exceed the routing overhead. Alternatively, use keyword rules or a lightweight fine-tuned classifier for zero marginal routing cost.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">All traffic to GPT-4o</div>
+            <p>1,000 requests/day × 1,500 avg tokens × $2.50/1M = $3.75/day. 80% were simple queries that gpt-4o-mini handles equally well.</p>
+            <div class="chips"><span class="chip">$3.75/day</span><span class="chip">17× waste on simple</span></div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Routed: 80% mini, 20% GPT-4o</div>
+            <p>800 mini + 200 gpt-4o = $0.18 + $0.75 = $0.93/day. Same quality on complex queries. 4× cost reduction overall.</p>
+            <div class="chips"><span class="chip">$0.93/day</span><span class="chip">4× savings</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 3</div><h2>The Formal Definition</h2></div></div>
+      <div class="card">
+        <p>Model routing strategies range from simple to sophisticated: <strong>keyword rules</strong> (if query contains "hello" → mini), <strong>length heuristics</strong> (short query → mini), <strong>LLM classifier</strong> (fast model classifies complexity), and <strong>semantic router</strong> (embed query and nearest-neighbor match to route categories). The <code>semantic-router</code> Python library provides a production-ready semantic routing implementation.</p>
+        <table>
+          <thead><tr><th>Strategy</th><th>Accuracy</th><th>Latency overhead</th><th>Implementation</th></tr></thead>
+          <tbody>
+            <tr><td>Keyword rules</td><td>Low</td><td>0ms</td><td>if/else</td></tr>
+            <tr><td>Length heuristic</td><td>Medium</td><td>0ms</td><td>len(query) &lt; N</td></tr>
+            <tr><td>LLM classifier</td><td>High</td><td>~100ms (mini)</td><td>one extra API call</td></tr>
+            <tr><td>Semantic router</td><td>High</td><td>~20ms (embedding)</td><td>semantic-router lib</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head"><div><div class="section-kicker">Section 4</div><h2>The Visual</h2></div></div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" role="img" aria-label="Semantic router pipeline showing query embedding compared to route embeddings to select model tier">
+            <defs>
+              <marker id="srArr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <rect x="20" y="80" width="120" height="60" rx="12" fill="rgba(99,102,241,0.1)" stroke="#6366f1" stroke-width="1.5"/>
+            <text x="80" y="107" text-anchor="middle" fill="#a5b4fc" font-size="12" font-weight="700">Query</text>
+            <text x="80" y="125" text-anchor="middle" fill="#64748b" font-size="10">"What time do..."</text>
+            <line x1="142" y1="110" x2="172" y2="110" stroke="#22d3ee" stroke-width="2" marker-end="url(#srArr)"/>
+            <rect x="174" y="80" width="140" height="60" rx="12" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="244" y="107" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">Embed query</text>
+            <text x="244" y="125" text-anchor="middle" fill="#64748b" font-size="10">text-embedding-3-small</text>
+            <line x1="316" y1="110" x2="346" y2="110" stroke="#22d3ee" stroke-width="2" marker-end="url(#srArr)"/>
+            <rect x="348" y="80" width="160" height="60" rx="12" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="428" y="107" text-anchor="middle" fill="#86efac" font-size="12" font-weight="700">Cosine similarity</text>
+            <text x="428" y="125" text-anchor="middle" fill="#64748b" font-size="10">vs route utterances</text>
+            <line x1="510" y1="110" x2="540" y2="110" stroke="#22d3ee" stroke-width="2" marker-end="url(#srArr)"/>
+            <rect x="542" y="80" width="180" height="60" rx="12" fill="rgba(244,63,94,0.1)" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="632" y="100" text-anchor="middle" fill="#fca5a5" font-size="12" font-weight="700">Route: "simple_faq"</text>
+            <text x="632" y="118" text-anchor="middle" fill="#64748b" font-size="10">→ gpt-4o-mini</text>
+            <text x="632" y="134" text-anchor="middle" fill="#64748b" font-size="10">$0.15 / 1M</text>
+          </svg>
+          <p style="font-size:12px;color:var(--soft);margin-top:8px;text-align:center;">Semantic router embeds the query and finds the nearest pre-defined route by cosine similarity. No LLM call needed for routing — just an embedding lookup.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="code">
+      <div class="section-head"><div><div class="section-kicker">Section 5</div><h2>The Code</h2></div></div>
+      <div class="card">
+        <p>Simple rule-based router first — upgrade to semantic if accuracy demands it.</p>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">No routing — always expensive</div>
+            <div class="code"><span class="cm"># Same model regardless of complexity</span>
+<span class="kw">def</span> <span class="fn">answer</span>(query: str) -&gt; str:
+    resp = client.chat.completions.create(
+        model=<span class="str">"gpt-4o"</span>,  <span class="cm"># $2.50/1M — always</span>
+        messages=[{<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: query}]
+    )
+    <span class="kw">return</span> resp.choices[<span class="num">0</span>].message.content</div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">LLM classifier routing</div>
+            <div class="code">SIMPLE_KEYWORDS = [<span class="str">"hello"</span>, <span class="str">"hi"</span>, <span class="str">"hours"</span>, <span class="str">"price"</span>, <span class="str">"help"</span>]
+
+<span class="kw">def</span> <span class="fn">classify</span>(query: str) -&gt; str:
+    <span class="cm"># Fast heuristic first</span>
+    <span class="kw">if</span> len(query) &lt; <span class="num">80</span> <span class="kw">and</span> any(k <span class="kw">in</span> query.lower() <span class="kw">for</span> k <span class="kw">in</span> SIMPLE_KEYWORDS):
+        <span class="kw">return</span> <span class="str">"simple"</span>
+    <span class="cm"># LLM classifier for ambiguous cases</span>
+    resp = client.chat.completions.create(
+        model=<span class="str">"gpt-4o-mini"</span>,  <span class="cm"># cheap classifier</span>
+        messages=[{<span class="str">"role"</span>: <span class="str">"system"</span>, <span class="str">"content"</span>: <span class="str">"Classify as: simple | medium | complex"</span>},
+                  {<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: query}],
+        max_tokens=<span class="num">5</span>
+    )
+    <span class="kw">return</span> resp.choices[<span class="num">0</span>].message.content.strip().lower()
+
+<span class="kw">def</span> <span class="fn">answer</span>(query: str) -&gt; str:
+    model = {
+        <span class="str">"simple"</span>:  <span class="str">"gpt-4o-mini"</span>,
+        <span class="str">"medium"</span>:  <span class="str">"gpt-4o"</span>,
+        <span class="str">"complex"</span>: <span class="str">"o3"</span>,
+    }.get(classify(query), <span class="str">"gpt-4o"</span>)
+    resp = client.chat.completions.create(
+        model=model,
+        messages=[{<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: query}]
+    )
+    <span class="kw">return</span> resp.choices[<span class="num">0</span>].message.content</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 6</div><h2>Under the Hood — Semantic Router</h2></div></div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">semantic-router library</div>
+          <p>The <code>semantic-router</code> library (pip install semantic-router) lets you define routes as named collections of example utterances. On each query, it embeds the query and finds the nearest route by cosine similarity. If no route exceeds the threshold, it falls back to a default. Routes are defined once at startup and cached as embeddings for near-zero routing latency.</p>
+        </div>
+        <div class="code"><span class="kw">from</span> semantic_router <span class="kw">import</span> Route
+<span class="kw">from</span> semantic_router.routers <span class="kw">import</span> SemanticRouter
+<span class="kw">from</span> semantic_router.encoders <span class="kw">import</span> OpenAIEncoder
+
+simple_faq = Route(
+    name=<span class="str">"simple_faq"</span>,
+    utterances=[
+        <span class="str">"What are your business hours?"</span>,
+        <span class="str">"How much does it cost?"</span>,
+        <span class="str">"Where are you located?"</span>,
+        <span class="str">"How do I contact support?"</span>,
+    ]
+)
+complex_task = Route(
+    name=<span class="str">"complex_task"</span>,
+    utterances=[
+        <span class="str">"Analyze this code for security vulnerabilities"</span>,
+        <span class="str">"Design a database schema for this use case"</span>,
+    ]
+)
+
+router = SemanticRouter(routes=[simple_faq, complex_task], encoder=OpenAIEncoder())
+
+<span class="kw">def</span> <span class="fn">route_and_call</span>(query: str) -&gt; str:
+    match = router(query)  <span class="cm"># returns Route object or None</span>
+    model = <span class="str">"gpt-4o-mini"</span> <span class="kw">if</span> match <span class="kw">and</span> match.name == <span class="str">"simple_faq"</span> <span class="kw">else</span> <span class="str">"gpt-4o"</span>
+    <span class="kw">return</span> call_model(model, query)</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 7</div><h2>Mental Model</h2></div></div>
+      <div class="card">
+        <h3>Route by complexity, not by default</h3>
+        <p>The default behavior (no router) is the most expensive path for everything. Start by identifying your query distribution: what percentage are clearly simple (greetings, FAQs, single-fact lookups)? If 50%+ are simple, even a basic length+keyword heuristic gives massive savings. Add complexity only when accuracy demands it. The router should be the cheapest component in the pipeline — embedding lookup or a 5-token LLM classification call.</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>classify intent → select model tier → call. Three tiers: simple (gpt-4o-mini $0.15/1M), medium (gpt-4o $2.50/1M), complex (o3/opus $15+/1M). Routing strategies: keyword rules (0ms), length heuristic (0ms), LLM classifier (~100ms), semantic router (~20ms). The classifier itself should be cheap — use gpt-4o-mini with max_tokens=5. LiteLLM Router also supports routing_strategy="least-cost".</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 8</div><h2>LiteLLM Cost-Based Routing</h2></div></div>
+      <div class="card">
+        <p>LiteLLM's Router supports <code>routing_strategy="cost-based"</code> to automatically pick the cheapest available model meeting your latency requirements.</p>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 160" role="img" aria-label="LiteLLM cost-based routing comparing three models and selecting cheapest available">
+            <defs><marker id="cbArr2" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><polygon points="0,0 7,2.5 0,5" fill="#22d3ee"/></marker></defs>
+            <rect x="20" y="50" width="160" height="60" rx="10" fill="rgba(99,102,241,0.1)" stroke="#6366f1" stroke-width="1.5"/>
+            <text x="100" y="78" text-anchor="middle" fill="#a5b4fc" font-size="12" font-weight="700">Request</text>
+            <text x="100" y="96" text-anchor="middle" fill="#64748b" font-size="10">no explicit model</text>
+            <line x1="182" y1="80" x2="212" y2="80" stroke="#22d3ee" stroke-width="2" marker-end="url(#cbArr2)"/>
+            <rect x="214" y="30" width="340" height="100" rx="12" fill="rgba(245,158,11,0.08)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="384" y="58" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">LiteLLM Router — cost-based</text>
+            <text x="290" y="82" text-anchor="middle" fill="#64748b" font-size="11">gpt-4o-mini: $0.15</text>
+            <text x="384" y="100" text-anchor="middle" fill="#64748b" font-size="11">gpt-4o: $2.50</text>
+            <text x="478" y="82" text-anchor="middle" fill="#64748b" font-size="11">claude-haiku: $0.25</text>
+            <line x1="556" y1="80" x2="586" y2="80" stroke="#22d3ee" stroke-width="2" marker-end="url(#cbArr2)"/>
+            <rect x="588" y="50" width="150" height="60" rx="10" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="663" y="78" text-anchor="middle" fill="#86efac" font-size="12" font-weight="700">gpt-4o-mini</text>
+            <text x="663" y="96" text-anchor="middle" fill="#64748b" font-size="10">cheapest available</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 9</div><h2>Decision Framework</h2></div></div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Implement routing when</div>
+            <ul>
+              <li>Volume is high enough that cost matters (&gt;1,000 calls/day).</li>
+              <li>Query distribution is mixed — some clearly simple, some complex.</li>
+              <li>You've identified that &gt;30% of queries could use a cheaper model.</li>
+              <li>Different feature areas have different quality requirements.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Skip routing when</div>
+            <ul>
+              <li>All queries require the same quality level (all complex or all simple).</li>
+              <li>Volume is low — routing overhead not worth the complexity.</li>
+              <li>Start simple: profile cost first, then add routing where it helps most.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head"><div><div class="section-kicker">Section 10</div><h2>Pitfalls</h2></div></div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — Misclassifying complex queries as simple</div>
+          <p>Routing a complex multi-step reasoning query to gpt-4o-mini produces a low-quality answer that the user may accept without knowing it was wrong. Err on the side of over-routing to capable models — the cost of a wrong answer often exceeds the cost savings from routing.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — Router latency exceeds savings</div>
+          <p>An LLM classification call adds ~100-200ms latency. For real-time chat where P99 latency matters, this overhead may be unacceptable. Use embedding-based semantic routing (~20ms) or keyword heuristics (0ms) for latency-sensitive paths.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — Not measuring routing accuracy</div>
+          <p>Log both the route decision and the actual model used on every call. Periodically sample routed-to-mini calls and validate quality. If 5% of "simple" classifications are actually complex, that's a significant quality degradation you'd miss without monitoring.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Interview insight</div>
+          <p>On routing strategy selection: "Start with keyword + length heuristics — zero latency, easy to tune, often 60-70% accurate. For the remaining ambiguous queries, use a semantic router with pre-embedded utterances — embedding lookup adds ~20ms and achieves 90%+ accuracy. LLM classification is the most accurate but adds ~100ms — use only for high-stakes routing decisions."</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 11</div><h2>Practice</h2></div></div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Coding drill</div>
+          <p>Build a two-tier router that: (1) uses a keyword heuristic to detect simple queries (greetings, FAQ keywords like "hours", "price", "help"), (2) falls back to an LLM classifier (gpt-4o-mini, max_tokens=5) for ambiguous queries, (3) routes simple → gpt-4o-mini, complex → gpt-4o. Return both the answer and which model was used.</p>
+        </div>
+        <details>
+          <summary>Suggested answer</summary>
+          <div class="code">SIMPLE_KEYWORDS = {<span class="str">"hi"</span>, <span class="str">"hello"</span>, <span class="str">"hours"</span>, <span class="str">"price"</span>, <span class="str">"help"</span>, <span class="str">"contact"</span>, <span class="str">"thanks"</span>}
+MODELS = {<span class="str">"simple"</span>: <span class="str">"gpt-4o-mini"</span>, <span class="str">"complex"</span>: <span class="str">"gpt-4o"</span>}
+
+<span class="kw">def</span> <span class="fn">classify</span>(query: str) -&gt; str:
+    q = query.lower().strip()
+    <span class="kw">if</span> len(q) &lt; <span class="num">80</span> <span class="kw">and</span> any(k <span class="kw">in</span> q <span class="kw">for</span> k <span class="kw">in</span> SIMPLE_KEYWORDS):
+        <span class="kw">return</span> <span class="str">"simple"</span>
+    resp = client.chat.completions.create(
+        model=<span class="str">"gpt-4o-mini"</span>,
+        messages=[
+            {<span class="str">"role"</span>: <span class="str">"system"</span>, <span class="str">"content"</span>: <span class="str">"Reply with exactly: simple OR complex"</span>},
+            {<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: query}
+        ],
+        max_tokens=<span class="num">5</span>
+    )
+    label = resp.choices[<span class="num">0</span>].message.content.strip().lower()
+    <span class="kw">return</span> label <span class="kw">if</span> label <span class="kw">in</span> MODELS <span class="kw">else</span> <span class="str">"complex"</span>
+
+<span class="kw">def</span> <span class="fn">routed_answer</span>(query: str) -&gt; tuple[str, str]:
+    tier = classify(query)
+    model = MODELS[tier]
+    resp = client.chat.completions.create(
+        model=model,
+        messages=[{<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: query}]
+    )
+    <span class="kw">return</span> resp.choices[<span class="num">0</span>].message.content, model</div>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head"><div><div class="section-kicker">Section 12</div><h2>Quiz &amp; Takeaways</h2></div></div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>What is the cost multiplier of gpt-4o vs gpt-4o-mini for input tokens?</strong>
+              <p>gpt-4o costs $2.50/1M input tokens, gpt-4o-mini costs $0.15/1M — approximately 17× more expensive. Routing 80% of simple queries to mini while keeping 20% on gpt-4o gives ~4× overall cost reduction.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>Why is keyword/length heuristic preferred over LLM classification as the first routing check?</strong>
+              <p>Keyword heuristics run in 0ms with no API cost. LLM classification adds ~100ms latency and an extra API call. Always apply zero-cost heuristics first — escalate to LLM classification only for ambiguous cases that pass the heuristic filter.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>How does semantic router differ from LLM-based classification for routing?</strong>
+              <p>Semantic router uses vector similarity between the query embedding and pre-defined route utterance embeddings — no LLM call needed after setup. It adds ~20ms (embedding only) vs ~100-200ms for an LLM classification call, while achieving comparable accuracy to a classifier.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaways</div>
+          <p>classify intent → select model tier → call. gpt-4o-mini is 17× cheaper than gpt-4o. Routing strategy hierarchy: keyword rules (0ms) → length heuristic (0ms) → semantic router (20ms) → LLM classifier (100ms). semantic-router library: define Route with utterances, embed once, similarity at query time. Log routing decisions + validate quality. Err towards capable models — wrong answers cost more than routing savings.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="23-provider-failover.html">
+        <div><div class="dir">Previous</div><div class="title">← Provider Failover</div></div>
+      </a>
+      <a class="next" href="25-sdk-ergonomics.html">
+        <div><div class="dir">Next</div><div class="title">SDK Ergonomics →</div></div>
+      </a>
+    </nav>
+    <footer class="footer">AI Genius · Pillar 3 / Byte 24 · AI Tools &amp; APIs</footer>
+  </div>
+</body>
+</html>

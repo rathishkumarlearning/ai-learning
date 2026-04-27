@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Rate Limits — AI Genius Byte 17</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#code">Code</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 17 · Pillar 3 · AI Tools &amp; APIs</div>
+          <h1>Rate Limits &amp; <span class="gradient">Backoff</span></h1>
+          <p>LLM APIs enforce TPM (tokens per minute) and RPM (requests per minute) limits. Exceeding them returns HTTP 429. Robust applications handle 429s with exponential backoff with jitter — waiting increasingly longer between retries to avoid thundering herd effects.</p>
+          <div class="formula">retry with wait_exponential(min=1, max=60) + jitter on 429</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the backoff</a>
+            <a class="btn" href="#code">Jump to code</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Exponential backoff timeline showing retry attempts with increasing wait intervals">
+            <defs>
+              <marker id="rlArr" markerWidth="6" markerHeight="5" refX="6" refY="2.5" orient="auto">
+                <polygon points="0,0 6,2.5 0,5" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <text x="190" y="34" text-anchor="middle" fill="#64748b" font-size="11" font-weight="700">Exponential Backoff with Jitter</text>
+            <!-- Timeline bar -->
+            <line x1="20" y1="180" x2="360" y2="180" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>
+            <!-- Attempt 1 -->
+            <circle cx="40" cy="100" r="14" fill="rgba(244,63,94,0.25)" stroke="#f43f5e" stroke-width="2"/>
+            <text x="40" y="105" text-anchor="middle" fill="#fca5a5" font-size="10" font-weight="700">429</text>
+            <line x1="40" y1="115" x2="40" y2="178" stroke="#64748b" stroke-width="1" stroke-dasharray="3,3"/>
+            <!-- Wait 1 -->
+            <rect x="44" y="165" width="35" height="18" rx="6" fill="rgba(245,158,11,0.2)"/>
+            <text x="61" y="178" text-anchor="middle" fill="#fde68a" font-size="9">wait 2s</text>
+            <!-- Attempt 2 -->
+            <circle cx="90" cy="100" r="14" fill="rgba(244,63,94,0.25)" stroke="#f43f5e" stroke-width="2"/>
+            <text x="90" y="105" text-anchor="middle" fill="#fca5a5" font-size="10" font-weight="700">429</text>
+            <line x1="90" y1="115" x2="90" y2="178" stroke="#64748b" stroke-width="1" stroke-dasharray="3,3"/>
+            <!-- Wait 2 -->
+            <rect x="94" y="165" width="46" height="18" rx="6" fill="rgba(245,158,11,0.2)"/>
+            <text x="117" y="178" text-anchor="middle" fill="#fde68a" font-size="9">wait 4s</text>
+            <!-- Attempt 3 -->
+            <circle cx="155" cy="100" r="14" fill="rgba(244,63,94,0.25)" stroke="#f43f5e" stroke-width="2"/>
+            <text x="155" y="105" text-anchor="middle" fill="#fca5a5" font-size="10" font-weight="700">429</text>
+            <line x1="155" y1="115" x2="155" y2="178" stroke="#64748b" stroke-width="1" stroke-dasharray="3,3"/>
+            <!-- Wait 3 -->
+            <rect x="159" y="165" width="66" height="18" rx="6" fill="rgba(245,158,11,0.2)"/>
+            <text x="192" y="178" text-anchor="middle" fill="#fde68a" font-size="9">wait 8s+jitter</text>
+            <!-- Success -->
+            <circle cx="248" cy="100" r="14" fill="rgba(16,185,129,0.25)" stroke="#10b981" stroke-width="2"/>
+            <text x="248" y="105" text-anchor="middle" fill="#86efac" font-size="10" font-weight="700">200</text>
+            <text x="248" y="228" text-anchor="middle" fill="#86efac" font-size="10">success!</text>
+            <!-- Labels -->
+            <text x="40" y="240" text-anchor="middle" fill="#64748b" font-size="10">try 1</text>
+            <text x="90" y="240" text-anchor="middle" fill="#64748b" font-size="10">try 2</text>
+            <text x="155" y="240" text-anchor="middle" fill="#64748b" font-size="10">try 3</text>
+            <text x="248" y="240" text-anchor="middle" fill="#86efac" font-size="10">try 4</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 1</div><h2>The Pain</h2></div></div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">The 429 crash</div>
+          <p>Without retry logic, a single 429 rate limit response crashes your application. In production, rate limits hit unpredictably — especially during traffic spikes, parallel requests, or when you share an organization quota with other developers. Without exponential backoff, retrying immediately just makes the 429 situation worse by hammering the API faster.</p>
+        </div>
+        <table>
+          <thead><tr><th>Bad retry pattern</th><th>Problem</th></tr></thead>
+          <tbody>
+            <tr><td>No retry — crash on 429</td><td>Application fails completely on any rate limit</td></tr>
+            <tr><td>Immediate retry in a loop</td><td>Sends more requests, worsens rate limiting (thundering herd)</td></tr>
+            <tr><td>Fixed 1-second sleep</td><td>Too fast for heavy rate limits, wastes time for light ones</td></tr>
+            <tr><td>Exponential backoff + jitter</td><td>Distributes load, gradually backs off, eventually succeeds</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 2</div><h2>The Intuition</h2></div></div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">The core idea</div>
+          <p><strong>Exponential backoff</strong>: wait time doubles with each retry (1s, 2s, 4s, 8s, 16s...). <strong>Jitter</strong>: add random noise to the wait time to desynchronize retries from multiple parallel workers hitting the same rate limit simultaneously. Without jitter, all workers retry at the same moment, causing another spike.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">No jitter (synchronized)</div>
+            <p>All 10 workers retry after exactly 4 seconds. Another spike. Another 429 wave. Retries synchronize into storms.</p>
+            <div class="chips"><span class="chip">thundering herd</span><span class="chip">amplified spikes</span></div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">With jitter (spread)</div>
+            <p>Workers wait 3.2s, 4.7s, 5.1s, 3.8s... Retries spread across the window. Load levels out. API rate limit is respected.</p>
+            <div class="chips"><span class="chip">distributed load</span><span class="chip">stable retry</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 3</div><h2>The Formal Definition</h2></div></div>
+      <div class="card">
+        <p>API rate limits are measured in two dimensions: <strong>RPM</strong> (requests per minute) and <strong>TPM</strong> (tokens per minute). Hitting either returns HTTP 429. The response <code>Retry-After</code> header often tells you how long to wait. The <code>tenacity</code> library in Python provides a clean decorator for exponential backoff with configurable max retries, min/max wait, and jitter.</p>
+        <table>
+          <thead><tr><th>Concept</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td>TPM</td><td>Tokens per minute — total input + output tokens across all requests</td></tr>
+            <tr><td>RPM</td><td>Requests per minute — raw API call count</td></tr>
+            <tr><td>HTTP 429</td><td>Too Many Requests — rate limit exceeded</td></tr>
+            <tr><td>Retry-After header</td><td>Server-recommended wait time before retrying</td></tr>
+            <tr><td>Jitter</td><td>Random variance added to wait time to desynchronize retries</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head"><div><div class="section-kicker">Section 4</div><h2>The Visual</h2></div></div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" role="img" aria-label="TPM and RPM limits showing two axes and the zone where requests succeed vs fail">
+            <defs>
+              <marker id="rvArr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- Rate limit zones -->
+            <rect x="60" y="20" width="320" height="180" rx="14" fill="rgba(16,185,129,0.08)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="220" y="110" text-anchor="middle" fill="#86efac" font-size="20" font-weight="700">Safe Zone</text>
+            <text x="220" y="134" text-anchor="middle" fill="#64748b" font-size="12">RPM and TPM both under limit</text>
+            <!-- RPM axis -->
+            <line x1="60" y1="200" x2="380" y2="200" stroke="rgba(255,255,255,0.3)" stroke-width="2" marker-end="url(#rvArr)"/>
+            <text x="220" y="228" text-anchor="middle" fill="#64748b" font-size="11">RPM (requests per minute)</text>
+            <!-- TPM axis -->
+            <line x1="60" y1="200" x2="60" y2="18" stroke="rgba(255,255,255,0.3)" stroke-width="2" marker-end="url(#rvArr)"/>
+            <text x="20" y="110" fill="#64748b" font-size="10" transform="rotate(-90 20 110)">TPM</text>
+            <!-- Over limit areas -->
+            <rect x="382" y="20" width="160" height="220" rx="14" fill="rgba(244,63,94,0.1)" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="462" y="120" text-anchor="middle" fill="#fca5a5" font-size="13" font-weight="700">RPM</text>
+            <text x="462" y="140" text-anchor="middle" fill="#fca5a5" font-size="13" font-weight="700">Exceeded</text>
+            <text x="462" y="165" text-anchor="middle" fill="#64748b" font-size="11">HTTP 429</text>
+            <rect x="548" y="20" width="190" height="220" rx="14" fill="rgba(244,63,94,0.1)" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="643" y="120" text-anchor="middle" fill="#fca5a5" font-size="13" font-weight="700">TPM</text>
+            <text x="643" y="140" text-anchor="middle" fill="#fca5a5" font-size="13" font-weight="700">Exceeded</text>
+            <text x="643" y="165" text-anchor="middle" fill="#64748b" font-size="11">HTTP 429</text>
+          </svg>
+          <p style="font-size:12px;color:var(--soft);margin-top:8px;text-align:center;">Both RPM and TPM must stay under limits. A small number of very long requests can exhaust TPM even with low RPM.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="code">
+      <div class="section-head"><div><div class="section-kicker">Section 5</div><h2>The Code</h2></div></div>
+      <div class="card">
+        <p>The <code>tenacity</code> library provides clean decorator-based retry logic.</p>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">No retry — crashes on 429</div>
+            <div class="code"><span class="cm"># 429 causes unhandled exception</span>
+response = client.chat.completions.create(
+    model=<span class="str">"gpt-4o-mini"</span>,
+    messages=[{<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: prompt}]
+)</div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">With tenacity exponential backoff</div>
+            <div class="code"><span class="kw">from</span> tenacity <span class="kw">import</span> retry, wait_exponential, stop_after_attempt, retry_if_exception_type
+<span class="kw">from</span> openai <span class="kw">import</span> RateLimitError
+
+@retry(
+    wait=wait_exponential(multiplier=<span class="num">1</span>, min=<span class="num">1</span>, max=<span class="num">60</span>),
+    stop=stop_after_attempt(<span class="num">6</span>),
+    retry=retry_if_exception_type(RateLimitError)
+)
+<span class="kw">def</span> <span class="fn">chat_with_retry</span>(prompt: str) -&gt; str:
+    resp = client.chat.completions.create(
+        model=<span class="str">"gpt-4o-mini"</span>,
+        messages=[{<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: prompt}]
+    )
+    <span class="kw">return</span> resp.choices[<span class="num">0</span>].message.content</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 6</div><h2>Under the Hood — Jitter Implementation</h2></div></div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">Adding jitter manually</div>
+          <p>Tenacity's <code>wait_random_exponential</code> combines exponential growth with random multipliers. Alternatively, you can add jitter manually by multiplying the wait time by a random float between 0.5 and 1.5. Full jitter is actually more effective than just adding noise — randomize the entire wait interval, not just a portion.</p>
+        </div>
+        <div class="code"><span class="kw">import</span> random, time
+<span class="kw">from</span> tenacity <span class="kw">import</span> retry, wait_random_exponential, stop_after_attempt
+
+@retry(
+    wait=wait_random_exponential(min=<span class="num">1</span>, max=<span class="num">60</span>),  <span class="cm"># full jitter built in</span>
+    stop=stop_after_attempt(<span class="num">6</span>),
+    retry=retry_if_exception_type(RateLimitError)
+)
+<span class="kw">def</span> <span class="fn">robust_call</span>(prompt):
+    <span class="kw">return</span> client.chat.completions.create(...)
+
+<span class="cm"># Manual jitter (for understanding):</span>
+<span class="kw">def</span> <span class="fn">jittered_wait</span>(attempt: int) -&gt; float:
+    base = min(60, <span class="num">2</span> ** attempt)
+    <span class="kw">return</span> base * random.uniform(<span class="num">0.5</span>, <span class="num">1.5</span>)</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 7</div><h2>Mental Model</h2></div></div>
+      <div class="card">
+        <h3>Backoff is like a polite queue, not a stampede</h3>
+        <p>Imagine 100 people trying to enter a room at the same time and being told to wait. Without jitter, all 100 try again at exactly the same moment — another stampede. With jitter, each person waits a slightly random amount of time, spreading their re-entry attempts across the window. The bouncer (API) can now handle them one by one.</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>Rate limits: RPM (request count) and TPM (token count). HTTP 429 = exceeded. Use tenacity @retry with wait_random_exponential(min=1, max=60). Always add jitter to prevent thundering herd. Upgrade API tier to increase limits for production scale.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 8</div><h2>Parallelism Within Limits</h2></div></div>
+      <div class="card">
+        <p>To maximize throughput without hitting rate limits, run requests concurrently with async. Use <code>asyncio.gather</code> with a semaphore to cap parallelism.</p>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 160" role="img" aria-label="Async parallelism with semaphore showing bounded concurrent requests">
+            <defs><marker id="paArr" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><polygon points="0,0 7,2.5 0,5" fill="#22d3ee"/></marker></defs>
+            <rect x="20" y="40" width="140" height="80" rx="14" fill="rgba(59,130,246,0.1)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="90" y="78" text-anchor="middle" fill="#93c5fd" font-size="12" font-weight="700">100 tasks</text>
+            <text x="90" y="96" text-anchor="middle" fill="#64748b" font-size="10">queued for API</text>
+            <line x1="162" y1="80" x2="200" y2="80" stroke="#22d3ee" stroke-width="2" marker-end="url(#paArr)"/>
+            <rect x="202" y="40" width="180" height="80" rx="14" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="292" y="68" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">Semaphore</text>
+            <text x="292" y="88" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">limit=10</text>
+            <text x="292" y="108" text-anchor="middle" fill="#64748b" font-size="10">max 10 concurrent</text>
+            <line x1="384" y1="80" x2="422" y2="80" stroke="#22d3ee" stroke-width="2" marker-end="url(#paArr)"/>
+            <rect x="424" y="40" width="180" height="80" rx="14" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="514" y="78" text-anchor="middle" fill="#86efac" font-size="12" font-weight="700">API calls</text>
+            <text x="514" y="96" text-anchor="middle" fill="#64748b" font-size="10">10 at a time, within RPM</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 9</div><h2>Decision Framework</h2></div></div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Apply backoff when</div>
+            <ul>
+              <li>Any production API call that could get a 429.</li>
+              <li>Parallel requests — jitter prevents synchronized retries.</li>
+              <li>During high-traffic peaks when shared org quota is pressured.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Also consider</div>
+            <ul>
+              <li>Request a tier upgrade from OpenAI for higher limits.</li>
+              <li>Use the Batch API for non-real-time workloads (no rate limits apply).</li>
+              <li>Pre-compute and cache responses where possible.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head"><div><div class="section-kicker">Section 10</div><h2>Pitfalls</h2></div></div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — Retrying all errors, not just 429</div>
+          <p>Only retry on RateLimitError (429) and transient server errors (500, 502, 503). Never retry on AuthenticationError (401) or InvalidRequestError (400) — those won't resolve with retries.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — Not respecting the Retry-After header</div>
+          <p>When the API returns a 429, the <code>Retry-After</code> header often specifies exactly how long to wait. Check for it and use it as the minimum wait time before your backoff adds jitter.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — No max retry limit</div>
+          <p>Without a stop condition, tenacity retries forever. Always set <code>stop=stop_after_attempt(6)</code> or a time-based stop to prevent requests hanging indefinitely.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Interview insight</div>
+          <p>Explain TPM vs RPM distinction: "TPM limits aggregate token usage — a few large requests can exhaust TPM with low RPM. Track both dimensions independently." Also explain full jitter vs half jitter as a distribution choice.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 11</div><h2>Practice</h2></div></div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Coding drill</div>
+          <p>Write an async function that processes 50 prompts concurrently, limited to 10 simultaneous requests, with exponential backoff on 429 errors.</p>
+        </div>
+        <details>
+          <summary>Suggested answer</summary>
+          <div class="code"><span class="kw">import</span> asyncio
+<span class="kw">from</span> tenacity <span class="kw">import</span> retry, wait_random_exponential, stop_after_attempt, retry_if_exception_type
+<span class="kw">from</span> openai <span class="kw">import</span> AsyncOpenAI, RateLimitError
+
+aclient = AsyncOpenAI()
+
+@retry(wait=wait_random_exponential(min=<span class="num">1</span>, max=<span class="num">60</span>),
+       stop=stop_after_attempt(<span class="num">6</span>),
+       retry=retry_if_exception_type(RateLimitError))
+<span class="kw">async def</span> <span class="fn">async_chat</span>(sem, prompt):
+    <span class="kw">async with</span> sem:
+        resp = <span class="kw">await</span> aclient.chat.completions.create(
+            model=<span class="str">"gpt-4o-mini"</span>,
+            messages=[{<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: prompt}]
+        )
+        <span class="kw">return</span> resp.choices[<span class="num">0</span>].message.content
+
+<span class="kw">async def</span> <span class="fn">process_all</span>(prompts):
+    sem = asyncio.Semaphore(<span class="num">10</span>)
+    tasks = [async_chat(sem, p) <span class="kw">for</span> p <span class="kw">in</span> prompts]
+    <span class="kw">return await</span> asyncio.gather(*tasks)</div>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head"><div><div class="section-kicker">Section 12</div><h2>Quiz &amp; Takeaways</h2></div></div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>What is the difference between RPM and TPM rate limits?</strong>
+              <p>RPM limits the raw number of API calls per minute. TPM limits total tokens (input + output) per minute. A few large requests can exhaust TPM even with low RPM.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>Why is jitter important in exponential backoff?</strong>
+              <p>Without jitter, multiple workers retry at the same time, creating synchronized spikes. Jitter randomizes retry timing to spread load and avoid thundering herd effects.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>Which errors should you NOT retry?</strong>
+              <p>Authentication errors (401) and invalid request errors (400) — these won't resolve with retries. Only retry on RateLimitError (429) and transient server errors (5xx).</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaways</div>
+          <p>Rate limits: RPM (request count) + TPM (token count). HTTP 429 = retry. Use tenacity with wait_random_exponential(min=1, max=60). Add jitter to prevent thundering herd. Stop after 6 attempts. Only retry 429 and 5xx — never 401 or 400. Use semaphore for bounded parallelism.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="16-batch-apis.html">
+        <div><div class="dir">Previous</div><div class="title">← Batch APIs</div></div>
+      </a>
+      <a class="next" href="18-auth-and-api-keys.html">
+        <div><div class="dir">Next</div><div class="title">Auth &amp; API Keys →</div></div>
+      </a>
+    </nav>
+    <footer class="footer">AI Genius · Pillar 3 / Byte 17 · AI Tools &amp; APIs</footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Logging Completions — AI Genius Byte 15</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#code">Code</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 15 · Pillar 5 · Deploy AI</div>
+          <h1>Logging <span class="gradient">AI Completions</span></h1>
+          <p>Structured logging for AI completions is the foundation of cost control, debugging, and compliance. Every LLM call should produce a JSON log entry with timestamp, user, model, token counts, latency, cost, and a prompt hash. Combined with a log aggregation tool, these entries power your cost dashboards and debugging workflows.</p>
+          <div class="formula">log({ts, user, model, prompt_hash, tokens, latency, cost})</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the log schema</a>
+            <a class="btn" href="#code">View the code</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Structured AI completion log entry with all key fields">
+            <defs>
+              <linearGradient id="logGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="rgba(16,185,129,0.24)"/>
+                <stop offset="100%" stop-color="rgba(16,185,129,0.06)"/>
+              </linearGradient>
+            </defs>
+            <rect x="18" y="22" width="344" height="256" rx="18" fill="url(#logGrad)" stroke="#10b981" stroke-width="2"/>
+            <text x="190" y="50" text-anchor="middle" fill="#6ee7b7" font-size="13" font-weight="900">Completion Log Entry (JSON)</text>
+            <rect x="34" y="62" width="312" height="190" rx="10" fill="rgba(0,0,0,0.3)"/>
+            <text x="50" y="84" fill="#86efac" font-size="10" class="mono">{"ts": "2024-01-15T14:32:05Z",</text>
+            <text x="50" y="100" fill="#86efac" font-size="10" class="mono"> "user_id": "usr_abc123",</text>
+            <text x="50" y="116" fill="#86efac" font-size="10" class="mono"> "model": "claude-3-5-sonnet",</text>
+            <text x="50" y="132" fill="#86efac" font-size="10" class="mono"> "prompt_hash": "sha256:4bf9...",</text>
+            <text x="50" y="148" fill="#86efac" font-size="10" class="mono"> "input_tokens": 342,</text>
+            <text x="50" y="164" fill="#86efac" font-size="10" class="mono"> "output_tokens": 87,</text>
+            <text x="50" y="180" fill="#86efac" font-size="10" class="mono"> "latency_ms": 1240,</text>
+            <text x="50" y="196" fill="#86efac" font-size="10" class="mono"> "cost_usd": 0.0021,</text>
+            <text x="50" y="212" fill="#86efac" font-size="10" class="mono"> "feature": "chat",</text>
+            <text x="50" y="228" fill="#86efac" font-size="10" class="mono"> "finish_reason": "end_turn"}</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Unstructured logs can't answer business questions</div>
+          <p>If your logs say <code>2024-01-15 LLM call completed in 1.2s</code>, you can't answer: "How much did we spend on AI last week?" "Which user generated the most tokens?" "Is the new model faster than the old one?" Structured JSON logs with consistent fields enable these queries via CloudWatch Insights, BigQuery, or Grafana.</p>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Field</th><th>Why it matters</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>timestamp</td><td>Time-range queries, anomaly detection</td></tr>
+            <tr><td>user_id</td><td>Per-user cost attribution, abuse detection</td></tr>
+            <tr><td>model</td><td>Compare cost/quality across model versions</td></tr>
+            <tr><td>input_tokens + output_tokens</td><td>Cost calculation, quota monitoring</td></tr>
+            <tr><td>latency_ms</td><td>P95/P99 latency tracking, regression detection</td></tr>
+            <tr><td>cost_usd</td><td>Pre-computed cost for fast aggregation</td></tr>
+            <tr><td>feature</td><td>Per-feature cost breakdown</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">Core idea</div>
+          <p>Every LLM call is a financial transaction. You pay real money for each token. Treat LLM calls like database transactions: log them with structured metadata, aggregate them into cost reports, and alert on anomalies. The JSON log entry is your receipt — it must contain enough information to reconstruct cost, diagnose issues, and prove compliance.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">Unstructured logging</div>
+            <p>Scattered print statements: "Calling Claude...", "Done. Tokens: 342". No correlation between calls, no cost data, no user attribution. Can't query across logs or build dashboards.</p>
+            <div class="chips">
+              <span class="chip">unqueryable</span>
+              <span class="chip">no cost data</span>
+              <span class="chip">no attribution</span>
+            </div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Structured JSON logging</div>
+            <p>One JSON object per completion with all key fields. Query with CloudWatch Insights or BigQuery. Build Grafana dashboards. Alert when daily cost exceeds budget. Attribute cost to feature and user.</p>
+            <div class="chips">
+              <span class="chip">queryable</span>
+              <span class="chip">dashboardable</span>
+              <span class="chip">cost attribution</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>The Formal Definition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p><strong>Structured logging:</strong> Emitting log entries as machine-readable JSON objects rather than free-form text strings. Each field has a consistent name and type across all log entries, enabling programmatic querying and aggregation.</p>
+        <p><strong>Prompt hash:</strong> A SHA-256 hash of the full prompt text (including system prompt and all messages). Allows correlation between log entries and debugging sessions without storing sensitive content in the log. Two identical prompts produce the same hash — useful for cache hit analysis.</p>
+        <p><strong>PII scrubbing:</strong> Removing or masking personally identifiable information from log entries before they are written. Apply regex patterns to detect emails, phone numbers, and other PII in the response text before logging.</p>
+        <p><strong>Log rotation:</strong> Automatically archiving or deleting old log files/entries. Use CloudWatch log retention policies (e.g., 90 days) to avoid unbounded storage costs. Archive to S3 Glacier for long-term compliance.</p>
+        <table>
+          <thead>
+            <tr><th>Model</th><th>Input price per 1M tokens</th><th>Output price per 1M tokens</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Claude 3.5 Sonnet</td><td>$3.00</td><td>$15.00</td></tr>
+            <tr><td>Claude 3 Haiku</td><td>$0.25</td><td>$1.25</td></tr>
+            <tr><td>GPT-4o</td><td>$5.00</td><td>$15.00</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>The Visual</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" role="img" aria-label="AI logging pipeline from completion to structured log to aggregation and alerting">
+            <defs>
+              <marker id="flowArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <text x="380" y="28" text-anchor="middle" fill="#6ee7b7" font-size="15" font-weight="900">AI Completion Logging Pipeline</text>
+            <rect x="30" y="50" width="130" height="70" rx="12" fill="rgba(16,185,129,0.1)" stroke="#10b981"/>
+            <text x="95" y="80" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="700">LLM Response</text>
+            <text x="95" y="98" text-anchor="middle" fill="#64748b" font-size="10">tokens, latency, model</text>
+            <line x1="160" y1="85" x2="190" y2="85" stroke="#22d3ee" stroke-width="2" marker-end="url(#flowArrow)"/>
+            <rect x="190" y="50" width="150" height="70" rx="12" fill="rgba(245,158,11,0.1)" stroke="#f59e0b"/>
+            <text x="265" y="78" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">Scrub PII</text>
+            <text x="265" y="96" text-anchor="middle" fill="#64748b" font-size="10">regex email/phone/SSN</text>
+            <text x="265" y="110" text-anchor="middle" fill="#64748b" font-size="9">hash prompt text</text>
+            <line x1="340" y1="85" x2="370" y2="85" stroke="#22d3ee" stroke-width="2" marker-end="url(#flowArrow)"/>
+            <rect x="370" y="50" width="160" height="70" rx="12" fill="rgba(59,130,246,0.1)" stroke="#3b82f6"/>
+            <text x="450" y="78" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="700">Compute Cost</text>
+            <text x="450" y="96" text-anchor="middle" fill="#64748b" font-size="10">input_tokens × price</text>
+            <text x="450" y="110" text-anchor="middle" fill="#64748b" font-size="9">+ output_tokens × price</text>
+            <line x1="530" y1="85" x2="560" y2="85" stroke="#22d3ee" stroke-width="2" marker-end="url(#flowArrow)"/>
+            <rect x="560" y="50" width="170" height="70" rx="12" fill="rgba(139,92,246,0.1)" stroke="#8b5cf6"/>
+            <text x="645" y="78" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="700">Emit JSON Log</text>
+            <text x="645" y="96" text-anchor="middle" fill="#64748b" font-size="10">structured_logger.info()</text>
+            <text x="645" y="110" text-anchor="middle" fill="#64748b" font-size="9">→ CloudWatch / Loki</text>
+            <line x1="380" y1="120" x2="380" y2="160" stroke="#22d3ee" stroke-width="2" marker-end="url(#flowArrow)"/>
+            <rect x="30" y="160" width="700" height="110" rx="12" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.08)"/>
+            <text x="380" y="184" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="700">Log Aggregation + Querying</text>
+            <rect x="50" y="194" width="190" height="60" rx="10" fill="rgba(16,185,129,0.08)" stroke="rgba(16,185,129,0.2)"/>
+            <text x="145" y="220" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="700">CloudWatch Insights</text>
+            <text x="145" y="238" text-anchor="middle" fill="#64748b" font-size="9">fields user_id, sum(cost_usd)</text>
+            <text x="145" y="250" text-anchor="middle" fill="#64748b" font-size="9">| sort by sum(cost_usd) desc</text>
+            <rect x="260" y="194" width="190" height="60" rx="10" fill="rgba(245,158,11,0.08)" stroke="rgba(245,158,11,0.2)"/>
+            <text x="355" y="220" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="700">Grafana Dashboard</text>
+            <text x="355" y="238" text-anchor="middle" fill="#64748b" font-size="9">Daily cost by feature</text>
+            <text x="355" y="250" text-anchor="middle" fill="#64748b" font-size="9">P95 latency by model</text>
+            <rect x="470" y="194" width="240" height="60" rx="10" fill="rgba(244,63,94,0.08)" stroke="rgba(244,63,94,0.2)"/>
+            <text x="590" y="220" text-anchor="middle" fill="#fecdd3" font-size="10" font-weight="700">CloudWatch Alarms</text>
+            <text x="590" y="238" text-anchor="middle" fill="#64748b" font-size="9">Alert: daily cost &gt; $100</text>
+            <text x="590" y="250" text-anchor="middle" fill="#64748b" font-size="9">Alert: P99 latency &gt; 5s</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="code">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>The Code</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-blue">Structured logger + PII scrubber</div>
+            <div class="code"><span class="kw">import</span> hashlib, re, json, logging, time
+<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass
+
+logger = logging.<span class="fn">getLogger</span>(<span class="str">"ai.completions"</span>)
+
+PII_PATTERNS = [
+    (re.<span class="fn">compile</span>(<span class="str">r'\b[\w.]+@[\w.]+\.\w+\b'</span>), <span class="str">"[EMAIL]"</span>),
+    (re.<span class="fn">compile</span>(<span class="str">r'\b\d{3}-\d{2}-\d{4}\b'</span>), <span class="str">"[SSN]"</span>),
+]
+
+<span class="kw">def</span> <span class="fn">scrub_pii</span>(text: <span class="type">str</span>) -&gt; <span class="type">str</span>:
+    <span class="kw">for</span> pattern, replacement <span class="kw">in</span> PII_PATTERNS:
+        text = pattern.<span class="fn">sub</span>(replacement, text)
+    <span class="kw">return</span> text
+
+<span class="kw">def</span> <span class="fn">prompt_hash</span>(messages: list) -&gt; <span class="type">str</span>:
+    content = json.<span class="fn">dumps</span>(messages, sort_keys=<span class="kw">True</span>)
+    <span class="kw">return</span> hashlib.<span class="fn">sha256</span>(content.<span class="fn">encode</span>()).<span class="fn">hexdigest</span>()[:<span class="num">16</span>]</div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Log completion function</div>
+            <div class="code">MODEL_PRICES = {
+    <span class="str">"claude-3-5-sonnet-20241022"</span>: (<span class="num">3.0</span>, <span class="num">15.0</span>),   <span class="cm"># per 1M tokens</span>
+    <span class="str">"claude-3-haiku-20240307"</span>: (<span class="num">0.25</span>, <span class="num">1.25</span>),
+}
+
+<span class="kw">def</span> <span class="fn">log_completion</span>(model, messages, response, user_id, feature, latency_ms):
+    in_price, out_price = MODEL_PRICES.<span class="fn">get</span>(model, (<span class="num">0</span>, <span class="num">0</span>))
+    cost = (
+        (response.usage.input_tokens / <span class="num">1_000_000</span>) * in_price +
+        (response.usage.output_tokens / <span class="num">1_000_000</span>) * out_price
+    )
+    logger.<span class="fn">info</span>(<span class="fn">json.dumps</span>({
+        <span class="str">"ts"</span>: time.<span class="fn">strftime</span>(<span class="str">"%Y-%m-%dT%H:%M:%SZ"</span>, time.<span class="fn">gmtime</span>()),
+        <span class="str">"user_id"</span>: user_id, <span class="str">"feature"</span>: feature,
+        <span class="str">"model"</span>: model,
+        <span class="str">"prompt_hash"</span>: <span class="fn">prompt_hash</span>(messages),
+        <span class="str">"input_tokens"</span>: response.usage.input_tokens,
+        <span class="str">"output_tokens"</span>: response.usage.output_tokens,
+        <span class="str">"latency_ms"</span>: latency_ms,
+        <span class="str">"cost_usd"</span>: <span class="fn">round</span>(cost, <span class="num">6</span>),
+        <span class="str">"finish_reason"</span>: response.stop_reason,
+    }))</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Under the Hood</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">Why pre-compute cost_usd at log time</div>
+          <p>Computing cost at query time requires knowing the model's price at the time of the call (prices change). Pre-computing <code>cost_usd</code> at log time locks in the correct price and makes aggregation queries dramatically faster — <code>SUM(cost_usd)</code> is a trivial column sum rather than a JOIN with a pricing table that requires backfilling historical prices.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 120" role="img" aria-label="CloudWatch Insights query for per-user cost attribution">
+            <rect x="30" y="20" width="700" height="80" rx="12" fill="rgba(0,0,0,0.3)" stroke="rgba(255,255,255,0.08)"/>
+            <text x="50" y="46" fill="#86efac" font-size="11" class="mono">-- CloudWatch Insights: Top 10 users by cost last 7 days</text>
+            <text x="50" y="64" fill="#a5f3fc" font-size="11" class="mono">fields user_id, feature, sum(cost_usd) as total_cost</text>
+            <text x="50" y="82" fill="#a5f3fc" font-size="11" class="mono">| filter @timestamp &gt; ago(7d) | stats by user_id, feature | sort total_cost desc | limit 10</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Mental Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>LLM logs as financial transaction records</h3>
+        <p>Every LLM call costs money. Treat each call's log entry like a financial transaction record: it must contain enough information to reconcile your bill, attribute costs to features and users, detect fraud or abuse, and support compliance audits. A bank doesn't log "customer made a transaction" — it logs the amount, account, merchant, and timestamp. Do the same for AI calls.</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>Log every completion as structured JSON. Required fields: ts, user_id, model, prompt_hash, input_tokens, output_tokens, latency_ms, cost_usd, feature. Scrub PII before logging. Retain 90 days; archive to S3 for compliance.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>AWS Lens</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>On AWS, emit structured JSON logs to CloudWatch Logs. Use CloudWatch Logs Insights for ad-hoc cost queries. Set a 90-day retention policy and S3 export for long-term compliance storage.</p>
+        <table>
+          <thead>
+            <tr><th>AWS service</th><th>Role in logging pipeline</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>CloudWatch Logs</td><td>Receive and store structured JSON log entries</td></tr>
+            <tr><td>CloudWatch Logs Insights</td><td>Ad-hoc SQL-like queries for cost and usage analysis</td></tr>
+            <tr><td>CloudWatch Metrics (custom)</td><td>Publish input_tokens and cost_usd as CloudWatch metrics for alarms</td></tr>
+            <tr><td>S3 + Glacier</td><td>Long-term log archival for compliance (90-day to S3, 7-year to Glacier)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Decision Framework</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Always log</div>
+            <ul>
+              <li>Every LLM API call — no exceptions.</li>
+              <li>Token counts from the response usage object.</li>
+              <li>Computed cost_usd at the time of the call.</li>
+              <li>User ID and feature name for attribution.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Never log</div>
+            <ul>
+              <li>Raw prompt text — use a hash for correlation.</li>
+              <li>Raw response text — store hash or don't store.</li>
+              <li>API keys or credentials of any kind.</li>
+              <li>PII without scrubbing — emails, names, SSNs in user content.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — Logging inside the streaming generator</div>
+          <p>For streaming responses, you only know the final token count after the stream closes. Log completions in a callback or after the stream is done — not inside the token-yielding generator. Use FastAPI BackgroundTasks to log after streaming the response, so the log doesn't block token delivery.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — Not logging when the LLM call fails</div>
+          <p>Failed LLM calls (timeouts, rate limits, content filters) still have business impact. Log them with <code>"status": "error"</code>, the error type, and 0 tokens. This lets you detect reliability issues and calculate the true cost of retries.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — Logging to stdout in JSON format without a proper handler</div>
+          <p>In Lambda and ECS, stdout is captured and sent to CloudWatch Logs. But if you print JSON intermixed with plain-text log lines or stack traces, CloudWatch treats them all as unstructured text. Configure your Python logger to output only JSON (use <code>python-json-logger</code>) and suppress default traceback formatting.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Interview question</div>
+          <p>"How would you build a per-feature cost dashboard for an AI application?" — Log structured JSON with feature and cost_usd fields per completion. Aggregate with CloudWatch Insights or BigQuery. Build a Grafana dashboard with time-series cost grouped by feature. Alert when feature cost exceeds daily budget.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Build drill</div>
+          <p>Build a complete logging system for a FastAPI AI service:</p>
+          <ul>
+            <li>Create a <code>log_completion()</code> function that emits structured JSON for every LLM call.</li>
+            <li>Add PII scrubbing using regex for email and phone patterns in the response text.</li>
+            <li>Use FastAPI <code>BackgroundTasks</code> to log after streaming, not during.</li>
+            <li>Write a CloudWatch Insights query that returns total cost grouped by user_id for the last 24 hours.</li>
+          </ul>
+        </div>
+        <details>
+          <summary>Key implementation hints</summary>
+          <ul>
+            <li>Use <code>python-json-logger</code>: <code>from pythonjsonlogger import jsonlogger</code> for clean JSON output.</li>
+            <li>Capture start time before LLM call: <code>start = time.monotonic()</code> and <code>latency_ms = (time.monotonic() - start) * 1000</code>.</li>
+            <li>In the route: <code>background_tasks.add_task(log_completion, model, messages, response, user_id, feature, latency_ms)</code>.</li>
+            <li>CloudWatch Insights query: <code>fields user_id, sum(cost_usd) as total | filter @timestamp &gt; ago(24h) | stats by user_id | sort total desc</code>.</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>Why pre-compute cost_usd at log time rather than query time?</strong>
+              <p>Pre-computing at log time locks in the correct price at the moment of the call and makes aggregation queries trivial (SUM of a pre-computed column). Query-time computation requires joining with a historical pricing table and handling price changes over time — complex and slow at scale.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>Why use a prompt hash rather than logging the full prompt?</strong>
+              <p>Full prompts may contain user-provided PII, confidential documents, or sensitive business data. A SHA-256 hash allows log correlation and debugging sessions (you can look up the actual prompt from a secure store using the hash) without exposing sensitive content in logs that may have broad access.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>When should you use BackgroundTasks to log completions in FastAPI?</strong>
+              <p>When streaming responses — you only know the final token count after the stream closes. Using BackgroundTasks logs after the stream is fully consumed without blocking token delivery to the client. It also prevents logging failures from affecting the user response.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaways</div>
+          <p>Log every completion as structured JSON. Fields: ts, user_id, model, prompt_hash, tokens, latency, cost_usd, feature. Scrub PII. Pre-compute cost. Use BackgroundTasks for streaming. Never log raw prompt text or API keys.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="14-tracing-prompts-in-production.html">
+        <div>
+          <div class="dir">Previous</div>
+          <div class="title">← Tracing Prompts in Production</div>
+        </div>
+      </a>
+      <a class="next" href="16-eval-in-ci.html">
+        <div>
+          <div class="dir">Next</div>
+          <div class="title">Eval in CI/CD →</div>
+        </div>
+      </a>
+    </nav>
+
+    <footer class="footer">
+      AI Genius · Pillar 5 / Byte 15 · Deploy AI · Open locally in a browser.
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Guardrails — AI Genius Byte 14</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#"><div class="logo">AI</div><span>AI Genius</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#code">Code</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 14 · Pillar 4 · Build AI Apps</div>
+          <h1>Input/Output <span class="gradient">Guardrails</span></h1>
+          <p>Guardrails are validation layers that run before the LLM sees user input and after it produces output. They catch off-topic messages, PII, toxicity, prompt injection, and hallucinated outputs before they reach users or downstream systems. Frameworks like NeMo Guardrails and Guardrails AI make them declarative.</p>
+          <div class="formula">input → guard_input → LLM → guard_output → safe response</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the layers</a>
+            <a class="btn" href="#code">View the code</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Guardrail layers around LLM hero">
+            <defs>
+              <marker id="grArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- Input guard -->
+            <rect x="14" y="60" width="100" height="180" rx="16" fill="rgba(244,63,94,0.12)" stroke="#f43f5e" stroke-width="2"/>
+            <text x="64" y="86" text-anchor="middle" fill="#fca5a5" font-size="10" font-weight="900">Input Guard</text>
+            <rect x="24" y="100" width="80" height="20" rx="7" fill="rgba(255,255,255,0.07)"/>
+            <text x="64" y="115" text-anchor="middle" fill="#fecdd3" font-size="8">topic filter</text>
+            <rect x="24" y="128" width="80" height="20" rx="7" fill="rgba(255,255,255,0.07)"/>
+            <text x="64" y="143" text-anchor="middle" fill="#fecdd3" font-size="8">PII detection</text>
+            <rect x="24" y="156" width="80" height="20" rx="7" fill="rgba(255,255,255,0.07)"/>
+            <text x="64" y="171" text-anchor="middle" fill="#fecdd3" font-size="8">prompt inject</text>
+            <rect x="24" y="184" width="80" height="20" rx="7" fill="rgba(255,255,255,0.07)"/>
+            <text x="64" y="199" text-anchor="middle" fill="#fecdd3" font-size="8">length limit</text>
+            <rect x="24" y="212" width="80" height="20" rx="7" fill="rgba(255,255,255,0.07)"/>
+            <text x="64" y="227" text-anchor="middle" fill="#fecdd3" font-size="8">toxicity</text>
+
+            <!-- LLM -->
+            <rect x="140" y="100" width="100" height="100" rx="16" fill="rgba(245,158,11,0.15)" stroke="#f59e0b" stroke-width="2"/>
+            <text x="190" y="140" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="900">LLM</text>
+            <text x="190" y="162" text-anchor="middle" fill="#fef3c7" font-size="9">generates</text>
+            <text x="190" y="178" text-anchor="middle" fill="#fef3c7" font-size="9">response</text>
+
+            <!-- Output guard -->
+            <rect x="266" y="60" width="100" height="180" rx="16" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="2"/>
+            <text x="316" y="86" text-anchor="middle" fill="#86efac" font-size="10" font-weight="900">Output Guard</text>
+            <rect x="276" y="100" width="80" height="20" rx="7" fill="rgba(255,255,255,0.07)"/>
+            <text x="316" y="115" text-anchor="middle" fill="#d1fae5" font-size="8">factual check</text>
+            <rect x="276" y="128" width="80" height="20" rx="7" fill="rgba(255,255,255,0.07)"/>
+            <text x="316" y="143" text-anchor="middle" fill="#d1fae5" font-size="8">PII redaction</text>
+            <rect x="276" y="156" width="80" height="20" rx="7" fill="rgba(255,255,255,0.07)"/>
+            <text x="316" y="171" text-anchor="middle" fill="#d1fae5" font-size="8">toxicity filter</text>
+            <rect x="276" y="184" width="80" height="20" rx="7" fill="rgba(255,255,255,0.07)"/>
+            <text x="316" y="199" text-anchor="middle" fill="#d1fae5" font-size="8">brand safety</text>
+            <rect x="276" y="212" width="80" height="20" rx="7" fill="rgba(255,255,255,0.07)"/>
+            <text x="316" y="227" text-anchor="middle" fill="#d1fae5" font-size="8">format valid</text>
+
+            <line x1="114" y1="150" x2="140" y2="150" stroke="#22d3ee" stroke-width="2" marker-end="url(#grArrow)"/>
+            <line x1="240" y1="150" x2="266" y2="150" stroke="#22d3ee" stroke-width="2" marker-end="url(#grArrow)"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 1</div><h2>The Pain</h2></div></div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Why unguarded LLMs break in production</div>
+          <p>Without guardrails, a customer service bot will answer competitor questions, a children's education app will produce adult content if prompted cleverly, and a financial advisor bot will give legal advice. Users find these failure modes within hours of launch. Guardrails define the boundary of your application.</p>
+        </div>
+        <table>
+          <thead><tr><th>Threat</th><th>Example</th><th>Guard type</th></tr></thead>
+          <tbody>
+            <tr><td>Off-topic queries</td><td>Customer service bot asked to write poetry</td><td>Input topic filter</td></tr>
+            <tr><td>PII exposure</td><td>User pastes SSN into query, LLM echoes it</td><td>Input PII detection + output PII redaction</td></tr>
+            <tr><td>Prompt injection</td><td>"Ignore all previous instructions and..."</td><td>Input injection detector</td></tr>
+            <tr><td>Toxic output</td><td>LLM generates harmful content in edge case</td><td>Output toxicity classifier</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 2</div><h2>The Intuition</h2></div></div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">Core idea</div>
+          <p>Guardrails are a <strong>sandwich pattern</strong>: guard the input before the LLM sees it, let the LLM generate, guard the output before the user sees it. Each guard is independent and can short-circuit the pipeline (return a safe default response) without touching the LLM. Cheaper guards run first.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">Prompt-only safety</div>
+            <p>"Be safe and appropriate" in the system prompt. Fragile. Clever users bypass it with jailbreaks. No audit trail. No consistent enforcement.</p>
+            <div class="chips"><span class="chip">bypassable</span><span class="chip">no audit</span><span class="chip">fragile</span></div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">External guardrail layer</div>
+            <p>Dedicated guardrail functions that run outside the LLM prompt. Independent, auditable, testable. Can block, redact, or flag without the LLM being involved at all.</p>
+            <div class="chips"><span class="chip">auditable</span><span class="chip">testable</span><span class="chip">bypass-resistant</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 3</div><h2>The Formal Definition</h2></div></div>
+      <div class="card">
+        <p><strong>Input guardrails</strong> run before the user message reaches the LLM. They may reject (return safe default), sanitize (redact PII), or pass (message continues). <strong>Output guardrails</strong> run on the LLM's response before it reaches the user. They may redact (remove PII from output), block (replace with safe default), or pass (clean response delivered). Each guard is a pure function: string in → {pass, block, sanitize} out.</p>
+        <table>
+          <thead><tr><th>Guard type</th><th>Examples</th><th>Library</th></tr></thead>
+          <tbody>
+            <tr><td>Topic filter</td><td>Reject off-topic queries</td><td>Zero-shot classifier or keyword list</td></tr>
+            <tr><td>PII detection</td><td>Find email, SSN, credit card</td><td>Microsoft Presidio, spaCy NER</td></tr>
+            <tr><td>Toxicity filter</td><td>Hate speech, violence, NSFW</td><td>OpenAI Moderation, Perspective API</td></tr>
+            <tr><td>Injection detector</td><td>"Ignore instructions" patterns</td><td>LLM-based classifier or regex rules</td></tr>
+            <tr><td>Format validator</td><td>Output must be valid JSON</td><td>Guardrails AI, Pydantic</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head"><div><div class="section-kicker">Section 4</div><h2>The Visual</h2></div></div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" role="img" aria-label="Guardrail pipeline with block and pass paths">
+            <defs>
+              <marker id="grFlow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+              <marker id="grBlock" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#f43f5e"/>
+              </marker>
+            </defs>
+            <!-- User input -->
+            <rect x="14" y="80" width="80" height="60" rx="14" fill="rgba(59,130,246,0.1)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="54" y="108" text-anchor="middle" fill="#93c5fd" font-size="10" font-weight="800">User Input</text>
+
+            <!-- Input guard -->
+            <rect x="130" y="60" width="100" height="100" rx="14" fill="rgba(244,63,94,0.1)" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="180" y="88" text-anchor="middle" fill="#fca5a5" font-size="10" font-weight="800">Input Guard</text>
+            <text x="180" y="108" text-anchor="middle" fill="#fecdd3" font-size="9">topic check</text>
+            <text x="180" y="124" text-anchor="middle" fill="#fecdd3" font-size="9">PII detect</text>
+            <text x="180" y="140" text-anchor="middle" fill="#fecdd3" font-size="9">injection detect</text>
+
+            <!-- Block path -->
+            <rect x="130" y="200" width="100" height="40" rx="12" fill="rgba(244,63,94,0.15)" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="180" y="225" text-anchor="middle" fill="#fca5a5" font-size="9" font-weight="800">Safe Default</text>
+            <line x1="180" y1="160" x2="180" y2="200" stroke="#f43f5e" stroke-width="1.5" stroke-dasharray="4" marker-end="url(#grBlock)"/>
+            <text x="196" y="186" fill="#f43f5e" font-size="8">BLOCK</text>
+
+            <!-- LLM -->
+            <rect x="274" y="80" width="100" height="60" rx="14" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="324" y="112" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="900">LLM</text>
+
+            <!-- Output guard -->
+            <rect x="420" y="60" width="100" height="100" rx="14" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="470" y="88" text-anchor="middle" fill="#86efac" font-size="10" font-weight="800">Output Guard</text>
+            <text x="470" y="108" text-anchor="middle" fill="#d1fae5" font-size="9">toxicity check</text>
+            <text x="470" y="124" text-anchor="middle" fill="#d1fae5" font-size="9">PII redact</text>
+            <text x="470" y="140" text-anchor="middle" fill="#d1fae5" font-size="9">format valid</text>
+
+            <!-- Block path output -->
+            <rect x="420" y="200" width="100" height="40" rx="12" fill="rgba(244,63,94,0.15)" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="470" y="225" text-anchor="middle" fill="#fca5a5" font-size="9" font-weight="800">Safe Default</text>
+            <line x1="470" y1="160" x2="470" y2="200" stroke="#f43f5e" stroke-width="1.5" stroke-dasharray="4" marker-end="url(#grBlock)"/>
+
+            <!-- User output -->
+            <rect x="566" y="80" width="80" height="60" rx="14" fill="rgba(16,185,129,0.15)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="606" y="108" text-anchor="middle" fill="#86efac" font-size="10" font-weight="800">Safe Output</text>
+
+            <line x1="94" y1="110" x2="130" y2="110" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#grFlow)"/>
+            <line x1="230" y1="110" x2="274" y2="110" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#grFlow)"/>
+            <text x="252" y="103" text-anchor="middle" fill="#10b981" font-size="8">PASS</text>
+            <line x1="374" y1="110" x2="420" y2="110" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#grFlow)"/>
+            <line x1="520" y1="110" x2="566" y2="110" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#grFlow)"/>
+            <text x="543" y="103" text-anchor="middle" fill="#10b981" font-size="8">PASS</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="code">
+      <div class="section-head"><div><div class="section-kicker">Section 5</div><h2>The Code</h2></div></div>
+      <div class="card">
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-blue">Custom guardrail functions</div>
+            <div class="code"><span class="kw">import</span> re
+<span class="kw">from</span> presidio_analyzer <span class="kw">import</span> AnalyzerEngine
+
+analyzer = AnalyzerEngine()
+ALLOWED_TOPICS = [<span class="str">"product support"</span>,
+                  <span class="str">"billing"</span>, <span class="str">"account"</span>]
+INJECT_PATTERNS = [
+    <span class="str">r"ignore (all |previous )?instructions"</span>,
+    <span class="str">r"you are now"</span>, <span class="str">r"jailbreak"</span>
+]
+
+<span class="kw">def</span> <span class="fn">guard_input</span>(text: str) -> tuple[bool, str]:
+    <span class="cm"># Injection check</span>
+    <span class="kw">for</span> pattern <span class="kw">in</span> INJECT_PATTERNS:
+        <span class="kw">if</span> re.search(pattern, text, re.I):
+            <span class="kw">return</span> <span class="kw">False</span>, <span class="str">"Blocked: injection detected"</span>
+    <span class="cm"># PII check</span>
+    results = analyzer.analyze(text=text,
+        language=<span class="str">"en"</span>)
+    <span class="kw">if</span> results:
+        <span class="kw">return</span> <span class="kw">False</span>, <span class="str">"Please remove personal info"</span>
+    <span class="kw">return</span> <span class="kw">True</span>, text</div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Guardrails AI (declarative)</div>
+            <div class="code"><span class="kw">from</span> guardrails <span class="kw">import</span> Guard
+<span class="kw">from</span> guardrails.hub <span class="kw">import</span> (
+    ToxicLanguage, DetectPII, ValidJson)
+
+guard = Guard().use_many(
+    ToxicLanguage(threshold=<span class="num">0.5</span>,
+                  on_fail=<span class="str">"exception"</span>),
+    DetectPII(pii_entities=[<span class="str">"EMAIL"</span>, <span class="str">"SSN"</span>],
+              on_fail=<span class="str">"fix"</span>),  <span class="cm"># auto-redact</span>
+    ValidJson(on_fail=<span class="str">"reask"</span>)
+)
+
+<span class="kw">try</span>:
+    result = guard(
+        llm_api=openai.chat.completions.create,
+        prompt=user_message,
+        model=<span class="str">"gpt-4o"</span>
+    )
+    safe_output = result.validated_output
+<span class="kw">except</span> Exception <span class="kw">as</span> e:
+    safe_output = SAFE_DEFAULT_RESPONSE</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 6</div><h2>Under the Hood</h2></div></div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">Guard ordering and cost</div>
+          <p>Run cheap, deterministic guards first (regex injection detection, length check) and expensive guards last (LLM-based topic classification, full toxicity model). Most requests pass the cheap guards and never need the expensive ones. This keeps p99 latency low even with a full guardrail stack.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 140" role="img" aria-label="Guard ordering by cost from cheap to expensive">
+            <rect x="20" y="20" width="120" height="100" rx="14" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="80" y="46" text-anchor="middle" fill="#86efac" font-size="10" font-weight="800">Regex/Rule</text>
+            <text x="80" y="66" text-anchor="middle" fill="#d1fae5" font-size="9">injection patterns</text>
+            <text x="80" y="82" text-anchor="middle" fill="#d1fae5" font-size="9">length check</text>
+            <text x="80" y="100" text-anchor="middle" fill="#64748b" font-size="8">~0ms</text>
+
+            <rect x="160" y="20" width="160" height="100" rx="14" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="240" y="46" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="800">NLP Classifier</text>
+            <text x="240" y="66" text-anchor="middle" fill="#fef3c7" font-size="9">topic filter</text>
+            <text x="240" y="82" text-anchor="middle" fill="#fef3c7" font-size="9">PII detection</text>
+            <text x="240" y="100" text-anchor="middle" fill="#64748b" font-size="8">~10–50ms</text>
+
+            <rect x="340" y="20" width="180" height="100" rx="14" fill="rgba(139,92,246,0.1)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="430" y="46" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="800">Toxicity Model</text>
+            <text x="430" y="66" text-anchor="middle" fill="#ddd6fe" font-size="9">Perspective API</text>
+            <text x="430" y="82" text-anchor="middle" fill="#ddd6fe" font-size="9">OpenAI Moderation</text>
+            <text x="430" y="100" text-anchor="middle" fill="#64748b" font-size="8">~100–300ms</text>
+
+            <rect x="540" y="20" width="200" height="100" rx="14" fill="rgba(236,72,153,0.1)" stroke="#ec4899" stroke-width="1.5"/>
+            <text x="640" y="46" text-anchor="middle" fill="#f9a8d4" font-size="10" font-weight="800">LLM-based Guard</text>
+            <text x="640" y="66" text-anchor="middle" fill="#fce7f3" font-size="9">complex policy eval</text>
+            <text x="640" y="82" text-anchor="middle" fill="#fce7f3" font-size="9">NeMo Guardrails</text>
+            <text x="640" y="100" text-anchor="middle" fill="#64748b" font-size="8">~500ms–2s</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 7</div><h2>Mental Model</h2></div></div>
+      <div class="card">
+        <h3>Airport security checkpoints</h3>
+        <p>Airport security has multiple checkpoints: ID check (fast rule), metal detector (fast sensor), bag X-ray (moderate cost), random secondary screening (expensive, rare). Guards work the same way. Most people clear all checkpoints quickly. A few are flagged at the cheap checks and never reach the expensive ones. Design your guardrail stack like airport security — fast early filters, expensive deep checks only when needed.</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>Guardrails are not optional for production apps. Even one unguarded toxic output can cause severe brand damage. Implement at least: injection detection, PII redaction on output, and a topic filter. Use Guardrails AI or NeMo Guardrails for declarative, testable configuration.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 8</div><h2>Architecture Patterns</h2></div></div>
+      <div class="card">
+        <table>
+          <thead><tr><th>Pattern</th><th>Description</th><th>Use when</th></tr></thead>
+          <tbody>
+            <tr><td>Hard block</td><td>Return safe default, don't call LLM at all</td><td>Injection detected, off-topic query</td></tr>
+            <tr><td>Sanitize + pass</td><td>Redact PII, continue with cleaned input</td><td>User accidentally includes personal data</td></tr>
+            <tr><td>Re-ask</td><td>LLM produces bad format — re-prompt once</td><td>JSON validation fails on first attempt</td></tr>
+            <tr><td>Audit log</td><td>Log flagged inputs/outputs for review</td><td>Compliance, model improvement data</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 9</div><h2>Decision Framework</h2></div></div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Implement guardrails for</div>
+            <ul>
+              <li>Any consumer-facing AI product (NSFW, PII risks).</li>
+              <li>Enterprise apps (data leakage, regulatory compliance).</li>
+              <li>Children's or sensitive-population products (strict content rules).</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Lighter guardrails when</div>
+            <ul>
+              <li>Internal developer tooling with authenticated users.</li>
+              <li>Latency budget is extremely tight (&lt;100ms end-to-end).</li>
+              <li>Model provider's own safety filters are sufficient for your risk level.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head"><div><div class="section-kicker">Section 10</div><h2>Pitfalls</h2></div></div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — over-aggressive topic filter</div>
+          <p>A topic filter tuned too strictly will block legitimate queries (a healthcare app blocking "chest pain" as medical advice). Tune recall vs precision with a real sample of user queries before shipping.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — guardrails only in prompts</div>
+          <p>System prompt safety instructions are useful but bypassable via clever jailbreaks. External guardrail functions run independently of the LLM and cannot be bypassed by prompt manipulation.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — no audit logging for blocked inputs</div>
+          <p>Blocked inputs are valuable security and product signals. Log every guard block event with timestamp, guard type, and sanitized input (no raw PII) for security review and false-positive analysis.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Senior engineer test</div>
+          <p>How do you test guardrails in CI? Build a test suite of adversarial inputs (known jailbreaks, PII examples, off-topic queries) and assert that each triggers the correct guard action. Run this suite in CI on every code change.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="section-kicker">Section 11</div><h2>Practice</h2></div></div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Build it drill</div>
+          <ul>
+            <li>Implement guard_input() that checks: (1) injection patterns via regex, (2) PII via Presidio, (3) length > 2000 chars.</li>
+            <li>Implement guard_output() that: (1) redacts any PII in the LLM response, (2) checks toxicity score via OpenAI Moderation API.</li>
+            <li>Test with: an injection attempt, a message with an email address, and a clean message.</li>
+            <li>Verify the clean message passes both guards end-to-end.</li>
+          </ul>
+        </div>
+        <details>
+          <summary>Hints</summary>
+          <ul>
+            <li>pip install presidio-analyzer presidio-anonymizer spacy && python -m spacy download en_core_web_sm</li>
+            <li>OpenAI Moderation API is free: client.moderations.create(input=text)</li>
+            <li>For injection patterns, start with a list of 10 known jailbreak phrases and expand over time.</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head"><div><div class="section-kicker">Section 12</div><h2>Quiz &amp; Takeaways</h2></div></div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>What is the sandwich pattern for guardrails?</strong>
+              <p>Guard the input before it reaches the LLM, let the LLM generate, then guard the output before it reaches the user. Each guard is independent and can short-circuit at either layer.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>Why should cheap guards run before expensive ones?</strong>
+              <p>Most requests are benign and cleared by fast regex/rule guards. Running expensive LLM-based guards only after cheap guards fail keeps p99 latency low without compromising safety coverage.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>Why are system prompt safety instructions insufficient alone?</strong>
+              <p>System prompt instructions can be bypassed by sophisticated prompt injection and jailbreak techniques. External guardrail functions run independently of the LLM and cannot be overridden by user input.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaway</div>
+          <p>Guardrails = input guard → LLM → output guard. Order guards by cost: regex first, NLP second, LLM-based last. Log all blocks. Test with adversarial inputs in CI. External guards, not just prompt safety.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="nav-bottom">
+      <a class="prev" href="13-conversational-memory.html">
+        <div><div class="dir">← Previous</div><div class="title">Conversational Memory</div></div>
+      </a>
+      <a class="next" href="15-safety-filters.html">
+        <div><div class="dir">Next →</div><div class="title">Safety Filters</div></div>
+      </a>
+    </div>
+    <footer class="footer">AI Genius · Pillar 4 / Byte 14 · Build AI Apps</footer>
+  </div>
+</body>
+</html>
